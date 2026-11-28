@@ -3,7 +3,7 @@ title: "TikTok Photos"
 description: "Sell tiktok.photos on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
 ---
 
-Get every image in a TikTok photo-mode (slideshow) post by URL, in order, with pixel dimensions and both the clean and watermarked variant of each. Videos carry no images - use tiktok.video_download for those.
+Get every image in a TikTok photo-mode (slideshow) post by URL, in order, with pixel dimensions. Every image comes without TikTok's watermark, and the watermarked version of each is included too when the serving source has it. Videos carry no images - use tiktok.video_download for those.
 
 This page is the seller-facing summary of one catalog API, `tiktok.photos`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
 
@@ -45,7 +45,8 @@ AnyAPI publishes this API from **$1.18 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
-          "authorFollowers"
+          "authorFollowers",
+          "watermarkedImage"
         ]
       },
       "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `authorFollowers`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
@@ -74,7 +75,7 @@ AnyAPI publishes this API from **$1.18 per 1,000 requests**. That is the price a
 | `data.images` | array | yes | Every image in the post, in the order the creator arranged them. |
 | `data.images[].height` | integer | no | Pixel height of the image. |
 | `data.images[].image` | string | yes | The image without TikTok's watermark or the creator's handle. A signed, short-lived TikTok CDN URL, so fetch it promptly; the query params are the signature and must be kept intact. Despite the .jpeg in the path this is often served as HEIC, so transcode if you need broad browser support. |
-| `data.images[].watermarkedImage` | string | no | The same image carrying TikTok's watermark and the creator's handle. Signed and short-lived on the same terms as image. |
+| `data.images[].watermarkedImage` | string | no | The same image carrying TikTok's watermark and the creator's handle. Signed and short-lived on the same terms as image. Absent when the serving source does not return it. |
 | `data.images[].width` | integer | no | Pixel width of the image. |
 | `data.likes` | integer | no | Like count. |
 | `data.region` | string | no | Two-letter region code the post was published from. |
@@ -163,7 +164,8 @@ Extra fields are kept, missing declared fields fail.
                     ],
                     "type": "string",
                     "format": "uri",
-                    "description": "The same image carrying TikTok's watermark and the creator's handle. Signed and short-lived on the same terms as image."
+                    "x-anyapi-source-dependent": true,
+                    "description": "The same image carrying TikTok's watermark and the creator's handle. Signed and short-lived on the same terms as image. Absent when the serving source does not return it."
                   },
                   "width": {
                     "type": "integer",
