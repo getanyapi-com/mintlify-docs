@@ -285,7 +285,12 @@ Through the API, the same figures come from two reads that take `?range=7d`, `30
 - `GET /v1/operator/endpoint-stats` returns `endpoints`, one per endpoint: `id`, `check` (its
   newest real-request check: `status`, `clean`, `misses`, `callsUsed`, `callsCap`,
   `failReason`; `null` before the first), `pricePosition` (below), and `answered`, `failed`
-  and `uptimePct` over the range.
+  and `uptimePct` over the range. This read also takes `range=1h` or `24h`. Those count
+  complete UTC hours, and the response adds `from` and `asOf`, the start and end of the hours
+  counted. Hours with requests still in flight are left out, so `asOf` can end a few hours
+  back. A request that finishes late is counted in the hour it was asked, so a recent hour's
+  figures can still rise slightly. It answers 503 `stats_not_ready` when no hour can be
+  counted yet.
 
 **One endpoint.** An endpoint's page opens with its price, where that price puts it, its
 uptime and what it earned, and then has one section per subject: **Overview** (where it is on
