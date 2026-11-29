@@ -116,10 +116,10 @@ AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a
 | `data.posts[].numComments` | integer | yes | Total number of comments on the post. |
 | `data.posts[].permalink` | string | yes | Canonical reddit.com thread path for the post (e.g. "/r/golang/comments/abc123/..."). Differs from url, which is the destination link. Empty if the upstream omits it. |
 | `data.posts[].score` | integer | yes | Net score (upvotes minus downvotes) at fetch time. |
-| `data.posts[].selftext` | string | no | Body text of a self post, as Markdown. Empty on a link post, which has no body. |
+| `data.posts[].selftext` | string | no | Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body. |
 | `data.posts[].subreddit` | string | yes | Subreddit name, without the r/ prefix. |
 | `data.posts[].title` | string | yes | Post title. |
-| `data.posts[].url` | string | yes | The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. A text post that also carries an image may give either its thread URL or the image URL. |
+| `data.posts[].url` | string | yes | The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread. |
 | `found` | boolean | yes |  |
 
 Extra fields are kept, missing declared fields fail.
@@ -196,7 +196,7 @@ Extra fields are kept, missing declared fields fail.
                   "url": {
                     "x-anyapi-must-populate": true,
                     "type": "string",
-                    "description": "The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. A text post that also carries an image may give either its thread URL or the image URL."
+                    "description": "The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread."
                   },
                   "permalink": {
                     "x-anyapi-must-populate": true,
@@ -222,7 +222,7 @@ Extra fields are kept, missing declared fields fail.
                   },
                   "selftext": {
                     "type": "string",
-                    "description": "Body text of a self post, as Markdown. Empty on a link post, which has no body."
+                    "description": "Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body."
                   },
                   "media": {
                     "type": "array",
