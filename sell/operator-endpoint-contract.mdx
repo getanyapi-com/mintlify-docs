@@ -315,8 +315,8 @@ product fails.
   only. A result with another value gets you an email with a subject starting `[Warning]`,
   and the answer is listed on the endpoint's page and in `liveWrongAnswers` with kind
   `request_filter` (see [Wrong answers to customer requests](/sell/become-an-operator#see-how-your-endpoints-are-doing)).
-  This warning stops nothing: it does not pause your endpoint, hold its traffic share, or
-  restart its count of clean spot checks.
+  This warning stops nothing: it does not pause your endpoint, start its 24 hours at the
+  current traffic share again, or restart its count of clean spot checks.
 - **A field your answers never fill stops the endpoint.** <a id="a-field-your-answers-never-fill"></a>
   Every output field the API's output schema lists and does not require is owed whenever the
   platform shows it. A `requireFields` option is owed only if you ticked it (see
@@ -365,13 +365,16 @@ same price your endpoint is not sure to go first: list below a source's price to
 it on price. Your endpoint gets at most its **capacity** in requests at
 once; further requests go to the next cheapest source until one of yours finishes.
 
-An endpoint can receive a share of that traffic below all of it, which grows as its spot
-checks stay clean: 5% of the requests it is the cheapest for, then 25%, then 50%, then all of them. Each
-move up takes at least 24 hours at the current share and 299 clean spot checks in a row; a
-spot check that looks wrong restarts that count. An answer that was empty or said nothing was
-found, where AnyAPI's own answer had results and a second AnyAPI source confirmed them, always
-restarts it; on a search API, an empty answer restarts it only when it counts as a false "not
-found" there, and so does an answer confirmed wrong for a different list (see
+An endpoint can receive a share of that traffic below all of it, which grows a step at a
+time: 5% of the requests it is the cheapest for, then 25%, then 50%, then all of them. Each
+move up takes 24 hours at the current share with no wrong answer AnyAPI confirms in that time,
+while the endpoint is not failing often enough to be paused. A confirmed wrong answer starts
+the 24 hours again at the same share; if AnyAPI withdraws that ruling, the time counts again.
+Time while you have paused the endpoint does not count. The share never goes down, but an
+endpoint turned back on after a stop starts again at 5%. An answer that was empty or said
+nothing was found, where AnyAPI's own answer had results and a second AnyAPI source confirmed
+them, always starts the 24 hours again; on a search API, an empty answer does so only when it
+counts as a false "not found" there, and so does an answer confirmed wrong for a different list (see
 [False "not found" answers](#false-not-found-answers)). `GET /v1/operator/endpoints/{id}` reports
 it as `traffic` (`sharePercent`, `growing`, `nextSharePercent`). While the share is growing
 the endpoint gets at most 5 requests at once, whatever capacity it declared.
