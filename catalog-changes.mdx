@@ -1,11 +1,11 @@
 ---
 title: "Catalog changes"
-description: "Poll one free endpoint to learn when an API or source is added or removed, a price changes, or a schema changes."
+description: "Poll one free endpoint to learn when an API or source is added or removed, a price changes or will rise, or a schema changes."
 ---
 
 The catalog changes over time. APIs and sources are added and removed, prices move, and
-input and output schemas change. `GET /catalog/changes` lists each of those changes when
-it goes live, oldest first. Reading it is free and needs no key.
+input and output schemas change. `GET /catalog/changes` lists each of those changes,
+oldest first. Reading it is free and needs no key.
 
 ## Do you need it?
 
@@ -17,7 +17,8 @@ If you name a source in `source`, poll this feed. A request that names a source 
 that source: when it is removed, those requests are refused, and when its price changes,
 they cost the new price. See [Choose sources](/choose-sources) for how pinning works.
 
-There is no advance notice. A change appears in the feed when it goes live, not before.
+Most changes appear in the feed when they go live. A price increase can be announced
+ahead instead: see [Announced price increases](#announced-price-increases).
 
 ## Poll the feed
 
@@ -71,14 +72,56 @@ the one you sent. When `hasMore` is `true`, poll again right away with the new `
 | `source_added` | A new source serves this API | Nothing; you may name it in `source` |
 | `source_removed` | A call that names this source is now refused | Stop naming it, or leave `source` out |
 | `source_price_changed` | The source's published price changed | Check the new price in `after` |
+| `source_price_increase_scheduled` | The source's price will rise at `effectiveAt` | Decide before `effectiveAt` whether to keep naming it |
+| `source_price_increase_cancelled` | A scheduled increase will not happen | Nothing; the source keeps its price |
 | `input_schema_changed` | The API's input schema changed | Read the new schema from `GET /v1/apis/{sku}` |
 | `output_schema_changed` | The API's output schema changed | Read the new schema from `GET /v1/apis/{sku}` |
 
 `source` and `before` and `after` appear only on source changes. `before` is the source as it
-was, on `source_removed` and `source_price_changed`. `after` is the source as it is now, on
-`source_added` and `source_price_changed`. Each holds the source's identity and its `offers`,
+was, on `source_removed` and `source_price_changed`, and its current price on
+`source_price_increase_scheduled`. `after` is the source as it is now, on `source_added` and
+`source_price_changed`, and the price it will charge on `source_price_increase_scheduled`. Each holds the source's identity and its `offers`,
 priced in USD in the same shape as `lanes[].pricing` on `GET /catalog`. Most sources have one
 offer.
+
+## Announced price increases
+
+A price increase can arrive in three steps, tied together by the same `changeId`:
+
+1. `source_price_increase_scheduled` announces it. `before` holds the price the source charges
+   now and `after` the price it will charge. `effectiveAt` is when the new price applies. Until
+   then, requests that name the source keep paying the current price.
+2. `source_price_changed` reports it applying, with the same `changeId` and `effectiveAt`.
+3. Or `source_price_increase_cancelled` withdraws it, with the same `changeId` and a short
+   `reason` code. The source keeps its price.
+
+A `source_price_changed` with no `changeId` was not announced ahead; it went live when it
+appears.
+
+```json
+{
+  "id": 42,
+  "at": "2026-12-02T10:00:00Z",
+  "kind": "source_price_increase_scheduled",
+  "api": "tiktok.profile",
+  "source": "anonymous-flamingo",
+  "changeId": "pc_118",
+  "effectiveAt": "2026-12-04T12:00:00Z",
+  "before": {
+    "source": { "id": "anonymous-flamingo", "name": "Flamingo", "kind": "anonymous", "artworkKey": "flamingo" },
+    "offers": [{ "model": "flat", "unit": "request", "maxUsd": 0.0005, "maxPer1kUsd": 0.5 }]
+  },
+  "after": {
+    "source": { "id": "anonymous-flamingo", "name": "Flamingo", "kind": "anonymous", "artworkKey": "flamingo" },
+    "offers": [{ "model": "flat", "unit": "request", "maxUsd": 0.0006, "maxPer1kUsd": 0.6 }]
+  }
+}
+```
+
+What you pay for a failed request that the upstream bills is the upstream's own charge for that
+attempt. It is not a source's price, and the feed does not announce changes to it.
+
+## Sources that pause
 
 A source that has stopped serving for a while after failures is not a change, and does not
 appear here. It stays listed on `GET /catalog` under `notServingSources` and returns on its own.
