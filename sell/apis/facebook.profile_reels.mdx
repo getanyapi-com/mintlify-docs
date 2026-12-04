@@ -1,0 +1,305 @@
+---
+title: "Facebook Profile Reels"
+description: "Sell facebook.profile_reels on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List a Facebook page's reels by URL with cursor pagination (caption, view count, permalink, thumbnail).
+
+This page is the seller-facing summary of one catalog API, `facebook.profile_reels`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `feedbackId` or `authorVerified`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a reel that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
+| `url` | string | yes | Full Facebook page/profile URL. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.profile_reels.input.json",
+  "example": {
+    "url": "https://www.facebook.com/nike"
+  },
+  "title": "Facebook profile reels input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "description": "Full Facebook page/profile URL."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "authorVerified",
+          "comments",
+          "feedbackId",
+          "likes",
+          "shares",
+          "videoUrl"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `feedbackId` or `authorVerified`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a reel that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Wrapper holding the reels array, or null when nothing was found. |
+| `data.nextCursor` | string or null | no | Opaque cursor for the next page of reels, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.reels` | array | yes | The profile's reels. |
+| `data.reels[].authorId` | string | no | Numeric Facebook id of the page or profile that posted the reel, as a string. |
+| `data.reels[].authorImage` | string | no | Profile picture URL of the page or profile that posted the reel. |
+| `data.reels[].authorName` | string | no | Display name of the page or profile that posted the reel. |
+| `data.reels[].authorVerified` | boolean | no | Whether the posting page or profile carries a Facebook verification badge. |
+| `data.reels[].caption` | string | yes | Reel caption text. |
+| `data.reels[].comments` | integer or null | no | Comment count on the reel. Null when this source does not report it. |
+| `data.reels[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.reels[].durationSeconds` | number | no | Length of the reel in seconds. |
+| `data.reels[].feedbackId` | string | no | Facebook feedback id of the reel, used to fetch its comments. |
+| `data.reels[].id` | string | yes | Facebook post id of the reel, the same id facebook.post returns for it. This is NOT the id in the reel's /reel/ URL; that one is videoId. |
+| `data.reels[].likes` | integer or null | no | Total reaction count on the reel. Null when this source does not report it. |
+| `data.reels[].shares` | integer or null | no | Number of times the reel was shared. Null when this source does not report it. |
+| `data.reels[].thumbnail` | string | yes | URL of the reel thumbnail image. |
+| `data.reels[].url` | string | yes | Canonical URL of the reel. |
+| `data.reels[].videoId` | string | yes | Facebook video id of the reel, the id that appears in its /reel/&lt;id&gt; URL. |
+| `data.reels[].videoUrl` | string or null | no | Playable video file URL of the reel. Null when this source cannot read it. |
+| `data.reels[].views` | integer | yes | Number of views on the reel. |
+| `found` | boolean | yes | True when reels were found; false when the lookup returned nothing. |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.profile_reels.output.json",
+  "title": "Facebook profile reels output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "found",
+    "data"
+  ],
+  "properties": {
+    "found": {
+      "type": "boolean",
+      "description": "True when reels were found; false when the lookup returned nothing."
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reels"
+          ],
+          "properties": {
+            "nextCursor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Opaque cursor for the next page of reels, or null when this lane has no more. Pass it back as cursor to continue."
+            },
+            "reels": {
+              "x-anyapi-must-populate": true,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "url",
+                  "caption",
+                  "views",
+                  "thumbnail",
+                  "createdUtc",
+                  "videoId"
+                ],
+                "properties": {
+                  "id": {
+                    "x-anyapi-must-populate": true,
+                    "type": "string",
+                    "description": "Facebook post id of the reel, the same id facebook.post returns for it. This is NOT the id in the reel's /reel/ URL; that one is videoId."
+                  },
+                  "url": {
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true,
+                    "type": "string",
+                    "description": "Canonical URL of the reel."
+                  },
+                  "caption": {
+                    "x-anyapi-must-populate": true,
+                    "type": "string",
+                    "description": "Reel caption text."
+                  },
+                  "views": {
+                    "type": "integer",
+                    "description": "Number of views on the reel."
+                  },
+                  "thumbnail": {
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ],
+                    "x-anyapi-must-populate": true,
+                    "type": "string",
+                    "description": "URL of the reel thumbnail image."
+                  },
+                  "createdUtc": {
+                    "x-anyapi-must-populate": true,
+                    "type": "number",
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
+                  },
+                  "durationSeconds": {
+                    "type": "number",
+                    "description": "Length of the reel in seconds."
+                  },
+                  "authorId": {
+                    "type": "string",
+                    "description": "Numeric Facebook id of the page or profile that posted the reel, as a string."
+                  },
+                  "authorName": {
+                    "type": "string",
+                    "description": "Display name of the page or profile that posted the reel."
+                  },
+                  "authorImage": {
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ],
+                    "type": "string",
+                    "description": "Profile picture URL of the page or profile that posted the reel."
+                  },
+                  "authorVerified": {
+                    "type": "boolean",
+                    "description": "Whether the posting page or profile carries a Facebook verification badge."
+                  },
+                  "feedbackId": {
+                    "type": "string",
+                    "description": "Facebook feedback id of the reel, used to fetch its comments."
+                  },
+                  "videoId": {
+                    "type": "string",
+                    "description": "Facebook video id of the reel, the id that appears in its /reel/<id> URL."
+                  },
+                  "videoUrl": {
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Playable video file URL of the reel. Null when this source cannot read it."
+                  },
+                  "likes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Total reaction count on the reel. Null when this source does not report it."
+                  },
+                  "comments": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Comment count on the reel. Null when this source does not report it."
+                  },
+                  "shares": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Number of times the reel was shared. Null when this source does not report it."
+                  }
+                }
+              },
+              "description": "The profile's reels."
+            }
+          }
+        }
+      ],
+      "description": "Wrapper holding the reels array, or null when nothing was found."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `caption`
+- `createdUtc`
+- `id`
+- `reels`
+- `thumbnail`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> True when reels were found; false when the lookup returned nothing.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `reels` array.
+
+This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+
+## Example request
+
+```json
+{
+  "url": "https://www.facebook.com/nike"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
