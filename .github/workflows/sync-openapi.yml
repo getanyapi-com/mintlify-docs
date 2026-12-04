@@ -30,12 +30,23 @@ jobs:
 
       # Compact JSON: Mintlify skips an OpenAPI file over about 20 MiB, and the
       # pretty-printed spec is past that.
+      # Prices are dropped: AnyAPI's production database owns them and changes
+      # them without a deploy, so a committed copy goes stale. Each operation's
+      # **Catalog:** link reaches the live price.
       - name: regenerate from live gateway
-        run: curl -fsS https://api.getanyapi.com/openapi.json | python3 -m json.tool --compact > openapi.json
+        run: |
+          set -o pipefail
+          curl -fsS https://api.getanyapi.com/openapi.json | python3 scripts/strip-openapi-prices.py > openapi.json
 
       - name: sanity check (refuse a truncated/broken spec)
         run: |
           python3 -c "import json,sys; d=json.load(open('openapi.json')); n=len(d.get('paths',{})); print('paths:',n); sys.exit(1) if n < 100 else None"
+
+      # A gateway wording change the strip misses fails the sync instead of
+      # committing a price.
+      - name: refuse a committed price
+        run: |
+          python3 -c "import json,sys; d=json.load(open('openapi.json')); bad=[p for p,i in d['paths'].items() for o in i.values() if isinstance(o,dict) and ('**Price:**' in o.get('description','') or 'price' in o.get('x-payment-info',{}) or any(isinstance(r,dict) and 'pricing' in r for r in o.get('x-payment-info',{}).get('rails',[])))]; print('priced operations:',len(bad)); sys.exit(1) if bad else None"
 
       # Run check.yml's Mintlify gate (same Node, CLI install, and invocation)
       # on the regenerated tree before anything is committed. Mintlify deploys
