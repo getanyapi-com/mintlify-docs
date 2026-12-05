@@ -1,0 +1,274 @@
+---
+title: "TikTok User Search"
+description: "Sell tiktok.search_users on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search TikTok accounts by keyword (handle, nickname, follower count) with cursor pagination.
+
+This page is the seller-facing summary of one catalog API, `tiktok.search_users`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response's nextCursor. |
+| `query` | string | yes | The keyword to search TikTok accounts for. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `secUid` or `bio`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a record that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/tiktok.search_users.input.json",
+  "example": {
+    "query": "chef"
+  },
+  "title": "TikTok user search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "The keyword to search TikTok accounts for."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response's nextCursor."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "bio",
+          "instagramUrl",
+          "nextCursor",
+          "region",
+          "secUid",
+          "youtubeUrl"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `secUid` or `bio`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a record that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of users, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.users` | array | yes |  |
+| `data.users[].avatarUrl` | string | no | Account avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact. |
+| `data.users[].bio` | string or null | no | Profile biography text. Null when the serving source does not report it. |
+| `data.users[].followers` | integer | yes |  |
+| `data.users[].following` | integer | yes |  |
+| `data.users[].handle` | string | yes |  |
+| `data.users[].instagramUrl` | string or null | no | Instagram profile the account links on TikTok. Null when it links none or the serving source does not report it. |
+| `data.users[].likes` | integer | no | Total likes the account has received. |
+| `data.users[].nickname` | string | yes |  |
+| `data.users[].region` | string or null | no | Two-letter country code TikTok assigns the account. Null when the serving source does not report it. |
+| `data.users[].secUid` | string or null | no | TikTok's sec_uid for the account. Pass it to tiktok.profile_reposts or tiktok.profile_playlists. Null when the serving source does not report it. |
+| `data.users[].userId` | string | yes |  |
+| `data.users[].verified` | boolean | no | Whether the account carries a TikTok verification badge. |
+| `data.users[].videos` | integer | no | Number of videos the account has posted. |
+| `data.users[].youtubeUrl` | string or null | no | YouTube channel the account links on TikTok. Null when it links none or the serving source does not report it. |
+| `found` | boolean | yes |  |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/tiktok.search_users.output.json",
+  "title": "TikTok user search output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "found",
+    "data"
+  ],
+  "properties": {
+    "found": {
+      "type": "boolean"
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "users",
+            "nextCursor"
+          ],
+          "properties": {
+            "nextCursor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Opaque cursor for the next page of users, or null when this lane has no more. Pass it back as cursor to continue."
+            },
+            "users": {
+              "x-anyapi-must-populate": true,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "handle",
+                  "nickname",
+                  "userId",
+                  "followers",
+                  "following"
+                ],
+                "properties": {
+                  "handle": {
+                    "x-anyapi-must-populate": true,
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "x-anyapi-must-populate": true,
+                    "type": "string"
+                  },
+                  "userId": {
+                    "x-anyapi-must-populate": true,
+                    "type": "string"
+                  },
+                  "followers": {
+                    "type": "integer"
+                  },
+                  "following": {
+                    "type": "integer"
+                  },
+                  "videos": {
+                    "type": "integer",
+                    "description": "Number of videos the account has posted."
+                  },
+                  "likes": {
+                    "type": "integer",
+                    "description": "Total likes the account has received."
+                  },
+                  "avatarUrl": {
+                    "x-anyapi-domain": [
+                      "tiktokcdn.com",
+                      "tiktokcdn-us.com",
+                      "tiktokcdn-eu.com",
+                      "ibytedtos.com",
+                      "lh3.googleusercontent.com",
+                      "platform-lookaside.fbsbx.com",
+                      "graph.facebook.com"
+                    ],
+                    "type": "string",
+                    "description": "Account avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact."
+                  },
+                  "verified": {
+                    "type": "boolean",
+                    "description": "Whether the account carries a TikTok verification badge."
+                  },
+                  "secUid": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "TikTok's sec_uid for the account. Pass it to tiktok.profile_reposts or tiktok.profile_playlists. Null when the serving source does not report it."
+                  },
+                  "instagramUrl": {
+                    "x-anyapi-domain": "instagram.com",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Instagram profile the account links on TikTok. Null when it links none or the serving source does not report it."
+                  },
+                  "youtubeUrl": {
+                    "x-anyapi-domain": "youtube.com",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "YouTube channel the account links on TikTok. Null when it links none or the serving source does not report it."
+                  },
+                  "bio": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Profile biography text. Null when the serving source does not report it."
+                  },
+                  "region": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Two-letter country code TikTok assigns the account. Null when the serving source does not report it."
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `handle`
+- `nickname`
+- `userId`
+- `users`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `users` array.
+
+This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+
+## Example request
+
+```json
+{
+  "query": "chef"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
