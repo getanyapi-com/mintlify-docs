@@ -360,9 +360,9 @@ product fails.
 
 ## How requests reach your endpoint
 
-AnyAPI sends each request to the cheapest source on the API first, whoever runs it. At the
-same price your endpoint is not sure to go first: list below a source's price to be ahead of
-it on price. Your endpoint gets at most its **capacity** in requests at
+AnyAPI sends each request to the cheapest source on the API first, whoever runs it. Sources
+at the same price take turns going first, AnyAPI's own included: list below a source's price
+to go before it on every request. Your endpoint gets at most its **capacity** in requests at
 once; further requests go to the next cheapest source until one of yours finishes.
 
 An endpoint can receive a share of that traffic below all of it, which grows a step at a
@@ -475,16 +475,15 @@ the endpoint gets at most 5 requests at once, whatever capacity it declared.
   can be held back while the API as a whole is failing. An endpoint paused from *Live* is sent
   unpaid copies of customer requests, one at a time, and is back on once at least 8 of the
   latest 10 succeed; a `429` among them counts as a failure.
-- **Failures also move your place.** Among endpoints at the same price, time your endpoint
-  spent on unpaid answers lowers its weight.
 - **The time limit is set per API.** AnyAPI sets how long it waits for any seller's
   endpoint on each API. The endpoint's page shows it, and so does `timeLimitSeconds` in
   `GET /v1/operator/endpoints/{id}`. A response after the limit counts as timed out: the
   buyer is not charged and you are not paid for it.
-- **Endpoints at the same price share the requests.** Each request picks among them at
-  random, weighted by how many paid requests each completed for the time its requests took
-  over the last 30 days. A new endpoint with no traffic yet starts at the average of the
-  endpoints at its price.
+- **Sources at the same price take turns going first.** AnyAPI's own sources take part too,
+  and each counts the same: with one other source at your price your endpoint goes first on
+  about half of those requests, with two on about a third. The draw comes from the request,
+  so a retry of one request keeps its order. An endpoint still on a share below all of its
+  traffic serves only that share of the requests where it draws first.
 
 ## What the registration tests check
 
