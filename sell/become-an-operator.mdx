@@ -63,11 +63,13 @@ routing, earnings, and payouts, and is never shown to buyers.
   <Step title="Register it">
     In [Sell APIs > Endpoints](https://getanyapi.com/dashboard/sell/endpoints), enter the
     API it serves, your base URL (HTTPS, port 443, public host), an optional path (default
-    `/run`), and your price in USD per 1,000 requests. Through
+    `/run`), and your price in USD per 1,000 requests, at or above the API's
+    [lowest price](/sell/pricing-fees-payouts#the-lowest-price). Through
     `POST /v1/operator/endpoints` you can also send `capacity`, how many requests your
     endpoint takes at once (default 4), and `requestsPerSecond`, how many new requests a
-    second it takes (default 5), each a whole number; once AnyAPI has measured
-    [what the API needs](/sell/operator-endpoint-contract#what-your-api-needs), at least that. If the API lets customers ask for fields by name,
+    second it takes (default 5), each a whole number. Declare what your endpoint really takes,
+    even if it is less than [what the API needs](/sell/operator-endpoint-contract#what-your-api-needs):
+    covering that only counts toward listing below the API's lowest price. If the API lets customers ask for fields by name,
     tick the ones your endpoint fills (`fillsRequireFields` in the API); see
     [fields customers ask for](/sell/operator-endpoint-contract#fields-customers-ask-for).
     You get a **signing secret, shown
@@ -298,8 +300,12 @@ Through the API, the same figures come from two reads that take `?range=7d`, `30
 uptime and what it earned, and then has one section per subject: **Overview** (where it is on
 the way to going live, and what to do next), **Check and misses**, **Price**, **Reliability**,
 **Contract** and **Settings**. Each section has its own link: add `?tab=check`, `price`,
-`reliability`, `contract` or `settings` to the endpoint's URL. The four sections below read
-`GET /v1/operator/endpoints/{id}/insights`.
+`reliability`, `contract` or `settings` to the endpoint's URL. **Price** also shows
+**Listing below the lowest price**: the API's lowest price, whether your endpoint may list
+below it, and each bar with your endpoint's own figure (`undercut` in
+`GET /v1/operator/endpoints/{id}`; see
+[listing below the lowest price](/sell/operator-endpoint-contract#listing-below-the-lowest-price)).
+The four sections below read `GET /v1/operator/endpoints/{id}/insights`.
 
 **Misses by cause.** Every answer judged wrong across all of the endpoint's checks, earlier
 ones included, grouped by what went wrong and listed most frequent first. `misses.causes`
@@ -354,7 +360,7 @@ Every price is in USD per 1,000 requests, at the most one request can cost.
 | `sourcesAhead` | How many of them a request tries before your endpoint on every request: each strictly cheaper one. A source at your price takes turns with you instead. |
 | `tiedSellers` | How many other sellers list the same price. An AnyAPI source at your price is not counted here, though it takes turns with you too. |
 | `triedFirst` | `every_request`, `some_requests` or `no_request`. |
-| `firstOnEveryRequestBelowUsdPer1k` | The lowest price some other sources charge on any request; `null` when there is none to show. To be priced ahead on every request, list strictly below it, when it is not `null`, and below every value in `otherPricesUsdPer1k`. |
+| `firstOnEveryRequestBelowUsdPer1k` | The lowest price some other sources charge on any request; `null` when there is none to show. To be priced ahead on every request, list strictly below it, when it is not `null`, and below every value in `otherPricesUsdPer1k`. Below the API's [lowest price](/sell/pricing-fees-payouts#the-lowest-price), only an endpoint that qualifies may list. |
 | `serving` | `false` while the endpoint receives no customer requests. The position is then where it would sit. |
 
 `triedFirst` is `some_requests` when no source is ahead at these prices but another seller is

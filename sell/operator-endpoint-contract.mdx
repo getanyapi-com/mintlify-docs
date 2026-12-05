@@ -362,7 +362,8 @@ product fails.
 
 AnyAPI sends each request to the cheapest source on the API first, whoever runs it. Sources
 at the same price take turns going first, AnyAPI's own included: list below a source's price
-to go before it on every request. Your endpoint gets at most its **capacity** in requests at
+to go before it on every request (below the API's lowest price, only once your endpoint
+[qualifies](#listing-below-the-lowest-price)). Your endpoint gets at most its **capacity** in requests at
 once; further requests go to the next cheapest source until one of yours finishes.
 
 An endpoint can receive a share of that traffic below all of it, which grows a step at a
@@ -401,37 +402,47 @@ the endpoint gets at most 5 requests at once, whatever capacity it declared.
   seller endpoints serve only requests that name them, only the requests that name a seller's
   source or continue a seller's cursor count. Your endpoint
   also needs at least that rate times its average answer time in seconds, rounded up, in
-  requests at once; until it has an answer time, only its rate is judged. Only a figure you
-  declared is judged: one you leave out gets AnyAPI's default (4 at once, 5 a second) and is
-  never held to the minimum, so it draws no notice. The 5 at once a new endpoint is held to
-  while its share grows does not count against you either. Registration and a change of
-  figures take a figure left out, and refuse a lower figure or a fraction with `400`, naming
-  what the API needs and what you sent. Until AnyAPI has counted a first full week of
-  traffic, any whole number of at least 1 is taken and none is held to a minimum; until it has
-  your endpoint's average answer time, a `capacity` is not held to the requests at once it
-  needs. The scheduled check judges each figure you declared once what it needs is known.
-  `GET /v1/operator/endpoints/{id}` returns it as `minimum`: `settled` is `false`, and nothing
-  else is sent, until AnyAPI has measured the API's minimum. Then come `requestsPerSecond`,
-  `requestsPerSecondDeclared` and `capacityDeclared` (whether you declared each figure),
-  `capacityNeeded` (absent while there is no average answer time to judge by, when only the
-  rate is judged), `meets` (whether your declared figures cover it; absent while your rate covers the minimum, an earlier notice is
-  still open, and AnyAPI has not finished loading answer-time records), `stopsReceivingAt` once we have told
-  you a declared figure falls short, and, once that time has passed and they still fall short,
-  `notReceivingRequests: true` with `figures`, what your endpoint takes and what its API needs.
-  The endpoint's page shows it.
-  As an API gets busier, its minimum can rise above your figures. AnyAPI checks every 30
-  minutes, and when a figure you declared falls below it tells you once, with a `below_minimum` event
-  and an email giving your figures and what the API needs. From 24 hours after that notice the
-  endpoint receives no customer requests until its figures cover what its API needs. You are
-  told when that takes force (`below_minimum_stopped`) and when requests return
-  (`minimum_met`), by event and email. Raising your figures to cover the minimum ends it at
-  once, and the endpoint receives requests again at the share it had. Its status, its checks
-  and its record are unchanged, and AnyAPI's checks and your tests still reach it. Meeting the
-  minimum needs no re-test and puts nothing on the endpoint's record. It does not switch on an
-  endpoint that is switched off, paused or stopped for another reason; that has its own way
-  back, shown on the endpoint's page. When your endpoint is full, answer `429` at once instead
-  of holding the request: a held request counts as a slow answer, which can raise the requests
-  at once your endpoint needs.
+  requests at once; until it has an answer time, only its rate is judged. Declare what your
+  endpoint really takes: registration and a change of figures take any whole number of at least
+  1, under this minimum too, and refuse a fraction with `400`. Your endpoint receives requests
+  at the figures it declares whether or not they cover the minimum. Covering it, with both
+  figures declared, is one of the bars for
+  [listing below the API's lowest price](#listing-below-the-lowest-price); a figure you leave
+  out gets AnyAPI's default (4 at once, 5 a second) and does not count toward that. The 5 at
+  once a new endpoint is held to while its share grows does not count against you.
+  `GET /v1/operator/endpoints/{id}` returns it as `minimum`:
+  `{settled, requestsPerSecond, requestsPerSecondDeclared, capacityDeclared, capacityNeeded, meets}`.
+  `settled` is `false`, and nothing else is sent, until AnyAPI has measured the API's minimum.
+  Then come `requestsPerSecond`, `requestsPerSecondDeclared` and `capacityDeclared` (whether
+  you declared each figure), `capacityNeeded` (absent while there is no average answer time to
+  judge by, when only the rate is judged) and `meets` (whether your declared figures cover what
+  is judged). It never decides whether the endpoint receives requests. The endpoint's page shows
+  it. When your endpoint is full, answer `429` at once instead of holding the request: a held
+  request counts as a slow answer, which can raise the requests at once your endpoint needs.
+  AnyAPI used to stop an endpoint whose figures were under its API's minimum. That stop is
+  gone: each endpoint it had stopped was told once that it serves again, with a
+  `serving_again` event and email, and older `below_minimum`, `below_minimum_stopped` and
+  `minimum_met` events stay in `GET /v1/operator/events`.
+- **Listing below the lowest price.** <a id="listing-below-the-lowest-price"></a> Any endpoint
+  may list at its API's [lowest price](/sell/pricing-fees-payouts#the-lowest-price); only one
+  that qualifies may list below it. `GET /v1/operator/endpoints/{id}` returns where it stands as
+  `undercut`: `{qualified, measuring, recordCompletesAt, recordGaps, lowestPriceUsdPer1k,
+  floorUsdPer1k, availabilityPercent, daysLive, judgedRequests, capacityCovers, needs}`. Any
+  endpoint may list at `lowestPriceUsdPer1k`; one that is `qualified` may list below it, down
+  to `floorUsdPer1k`. To qualify it needs `needs.availabilityPercent` (95) availability over the
+  last 7 days (`availabilityPercent`, absent while no request was judged), `needs.daysLive` (7)
+  days live (`daysLive`) and `needs.judgedRequests` (200) requests in those 7 days
+  (`judgedRequests`), and both figures declared and covering what its API needs
+  (`capacityCovers`, absent while not known). Time paused, by you or by AnyAPI for failing, or
+  otherwise not serving counts against availability, and so do too-busy answers and failures;
+  failures on every source at once do not. `measuring` is `true` while AnyAPI has not finished
+  measuring what the API needs. `recordCompletesAt` is set while the rule is not yet in force:
+  the uptime record it is judged on is still being collected and holds a full 7 days at that
+  time, and until then any endpoint may list down to `floorUsdPer1k`. `recordGaps` is `true`
+  while that record has gaps in the last 7 days, so no endpoint's requests and availability can
+  be judged. An endpoint listed below the lowest price that stops qualifying is raised to it,
+  with 50 hours' notice. The endpoint's page shows the same under **Listing below the lowest
+  price**.
 - **Paged results by depth.** For an API that pages, `GET /v1/operator/endpoints/{id}` returns
   `pageDepths`, your own customer pages counted by how deep in the results they were, as counts
   since tracking began:

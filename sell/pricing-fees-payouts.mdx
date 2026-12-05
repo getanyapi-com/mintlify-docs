@@ -10,13 +10,53 @@ registering an endpoint, are the full rules.
 ## You set the price
 
 When you register an endpoint you set the **customer list price in USD per 1,000
-requests** (minimum $0.01/1k, in steps of $0.01 per 1,000). That price is what the
-customer pays when your endpoint serves. A price between two steps, such as $1.005, is
-refused with a 400 that names the two nearest prices ($1.00 and $1.01); it is never rounded.
+requests**, in steps of $0.01 per 1,000, from the API's [lowest price](#the-lowest-price)
+up to its price cap. That price is what the customer pays when your endpoint serves. A price
+between two steps, such as $1.005, is refused with a 400 that names the two nearest prices
+($1.00 and $1.01); it is never rounded.
 Each request goes to the cheapest source on the API first, whoever runs it, up to each
-endpoint's capacity. Price below another source and you are ahead of it on price.
+endpoint's capacity. Price below another source and you are ahead of it on price, though
+only a qualified endpoint may list below the API's lowest price (below).
 Sources at the same price, AnyAPI's included, take turns going first. Your price never
 changes another source's price. See [how requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint).
+
+### The lowest price
+
+Each API has a lowest price: the cheaper of AnyAPI's own cheapest price for it and the
+cheapest price of a seller endpoint that qualifies (below), and never under the least AnyAPI
+accepts on that API: $0.30 per 1,000 on an API whose answers can carry a `nextCursor`, and
+$0.12 per 1,000 on any other.
+
+- **Any endpoint may list at the lowest price, at any time.**
+- **To list below it, down to the least AnyAPI accepts, your endpoint must qualify.** It needs
+  at least 95% availability over the last 7 days, at least 7 days live since it last started
+  serving, at least 200 requests in those 7 days, and declared requests at once and new
+  requests a second that both cover [what its API needs](/sell/operator-endpoint-contract#what-your-api-needs).
+  A figure you leave out gets AnyAPI's default and does not count.
+- **Availability** is the share of the week your endpoint was serving, times the share of its
+  requests it answered. Time you paused it, time AnyAPI paused it for failing, and any other
+  time it was not serving count against it, and so do too-busy (`429`) answers and failures.
+  Failures on every source at once do not, and time AnyAPI stopped it for wrong answers is
+  left out of the week.
+- A registration or price change below the lowest price, from an endpoint that does not
+  qualify, is refused with a 400 that names the lowest price and what the endpoint still
+  needs.
+- **An endpoint listed below the lowest price that stops qualifying is raised to it, with 50
+  hours' notice.** The raise is announced on the public catalog changes feed like any other
+  increase and does not count toward your price changes. If the endpoint qualifies again, or
+  the lowest price falls to or below its price, before the 50 hours end, the raise is cancelled.
+
+The endpoint's page shows where it stands under **Listing below the lowest price**, and
+`GET /v1/operator/endpoints/{id}` returns the same as
+[`undercut`](/sell/operator-endpoint-contract#listing-below-the-lowest-price). The public
+seller earnings calculator shows the lowest price a new endpoint may list at, up to 30
+minutes old.
+
+These bars apply once AnyAPI holds a full 7 days of uptime records, which it began collecting
+when this rule was released. Until then any endpoint may list down to the least AnyAPI accepts; the
+endpoint's page says when the record completes. While AnyAPI's uptime records for the last 7
+days have gaps, it does not judge an endpoint on them: an endpoint is neither raised nor let
+below the lowest price for that time.
 
 ### Changing your price
 
@@ -27,7 +67,7 @@ Change it from the endpoint's page in the
 `priceUnit` and `priceUsdPer1kUnits`, and a scheduled increase as
 `pendingPriceUsdPer1kUnits`.
 
-- **Decreases apply immediately.**
+- **Decreases apply immediately**, down to the lowest price your endpoint may list at.
 - **Increases apply 50 hours after you make them.** Customers see the increase announced on the
   public catalog changes feed at once.
 - At most **2 price changes per endpoint per rolling 24 hours**.
