@@ -282,6 +282,37 @@ routing, earnings, and payouts, and is never shown to buyers.
   </Step>
 </Steps>
 
+## Selling web.scrape: the benchmark
+
+On `web.scrape`, the API's benchmark takes the place of the real-request check, so no customer
+input is ever sent to your endpoint before it goes live. You still need AnyAPI's approval as
+described above. Once approved, your endpoint serves only the requests that name its source.
+It joins the requests that name no source only after AnyAPI accepts its benchmark result for
+the endpoint's current configuration.
+
+Run the benchmark from the endpoint's page, or call
+`POST /v1/operator/endpoints/{id}/benchmarks/run`. The call answers when the run ends, with the
+cases it ran and whether each capability was verified. `GET /v1/operator/endpoints/{id}/benchmarks`
+returns your latest result:
+
+- **Public cases** in full: the input, the outcome, the latency, any error code, and your
+  endpoint's output with the evidence it was judged on.
+- **Private cases** only as counts for each slice: cases, judged, could not be judged, hits,
+  valid, blocked, and error codes. Their inputs and answers are never shown.
+
+**Your account's first benchmark run on an API is free.** Each later run costs what your
+previous run on that API cost AnyAPI to run, its grading and any upstream fetches, at no markup
+and rounded down to the nearest $0.00001. It is taken from your AnyAPI balance before the run
+starts. The free run counts once per account and API, so a retired and re-registered endpoint
+pays for its next run. If the previous run failed because of a mistake on AnyAPI's side, the
+next run is free.
+
+| Answer | Meaning |
+| --- | --- |
+| 402 | Your balance is less than the run costs. Top up and try again. |
+| 409 | A benchmark of yours on this API is already running. |
+| 404 | The endpoint is not yours, or its API has no benchmark. |
+
 ## When AnyAPI's answer looks wrong
 
 If you believe AnyAPI's answer for a registration test or a check call is wrong,
