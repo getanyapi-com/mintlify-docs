@@ -1,0 +1,265 @@
+---
+title: "Scrape Markdown"
+description: "Sell web.scrape on AnyAPI: the request your endpoint receives, the response it must return, and how its benchmark admits your endpoint."
+---
+
+Scrape any URL into clean Markdown: a web page's content as LLM-ready Markdown or HTML, with title and metadata.
+
+This page is the seller-facing summary of one catalog API, `web.scrape`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The published price
+
+AnyAPI publishes this API from **$0.63 per 1,000 requests**. That is the price a buyer sees today.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `blockAds` | boolean | no | When true (upstream default), strip ad and cookie-consent elements before capture. Set false to keep them. |
+| `excludeTags` | array | no | CSS selectors to drop before capture (for example ["nav", "footer", ".ads"]). Applied after includeTags. |
+| `formats` | array | no | Which representations of the page to return. Any combination of: markdown (page content as Markdown), html (the page HTML exactly as the browser received it, including head and script tags). Each requested format is returned under the matching output field. Defaults to both. rawHtml is a deprecated alias of html, returned under a rawHtml field for callers that predate the rename; send html instead. Default `["markdown","html"]`. |
+| `includeTags` | array | no | CSS selectors to keep. When set, only content matching these selectors is captured (for example ["article", "main"] or ["#content"]). |
+| `mobile` | boolean | no | When true, render the page with a mobile viewport and user agent instead of desktop. Some sites serve materially different content to mobile. |
+| `onlyMainContent` | boolean | no | When true, return only the main article content, stripping navigation, headers, footers, and other boilerplate. Defaults to false to capture the full page. Default `false`. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `statusCode`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a record that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. A source that reports a field only in some cases, such as only when the website answered with an error, does not count as returning it. |
+| `url` | string | yes | The full web address of the page to scrape, including its domain, for example https://example.com. The https:// prefix may be left out. |
+| `waitFor` | integer | no | Milliseconds to wait for the page to finish rendering before capture. Use this for JavaScript-heavy pages or single-page apps whose content loads after the initial paint. Capped at 15000 to stay within the request timeout. This wait is time you asked us to spend, so your response takes this much longer, and it is excluded from the latency published for this endpoint. If every provider that can wait fails, the page may still be returned, captured without the wait. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/web.scrape.input.json",
+  "x-anyapi-any-host": true,
+  "example": {
+    "url": "https://example.com",
+    "formats": [
+      "markdown",
+      "html"
+    ],
+    "onlyMainContent": false
+  },
+  "title": "Web scrape input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "description": "The full web address of the page to scrape, including its domain, for example https://example.com. The https:// prefix may be left out."
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html",
+          "rawHtml"
+        ]
+      },
+      "default": [
+        "markdown",
+        "html"
+      ],
+      "description": "Which representations of the page to return. Any combination of: markdown (page content as Markdown), html (the page HTML exactly as the browser received it, including head and script tags). Each requested format is returned under the matching output field. Defaults to both. rawHtml is a deprecated alias of html, returned under a rawHtml field for callers that predate the rename; send html instead."
+    },
+    "onlyMainContent": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, return only the main article content, stripping navigation, headers, footers, and other boilerplate. Defaults to false to capture the full page."
+    },
+    "waitFor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15000,
+      "description": "Milliseconds to wait for the page to finish rendering before capture. Use this for JavaScript-heavy pages or single-page apps whose content loads after the initial paint. Capped at 15000 to stay within the request timeout. This wait is time you asked us to spend, so your response takes this much longer, and it is excluded from the latency published for this endpoint. If every provider that can wait fails, the page may still be returned, captured without the wait.",
+      "x-anyapi-caller-delay": {
+        "unit": "ms"
+      }
+    },
+    "mobile": {
+      "type": "boolean",
+      "description": "When true, render the page with a mobile viewport and user agent instead of desktop. Some sites serve materially different content to mobile."
+    },
+    "includeTags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "CSS selectors to keep. When set, only content matching these selectors is captured (for example [\"article\", \"main\"] or [\"#content\"])."
+    },
+    "excludeTags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "CSS selectors to drop before capture (for example [\"nav\", \"footer\", \".ads\"]). Applied after includeTags."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "statusCode"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `statusCode`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a record that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. A source that reports a field only in some cases, such as only when the website answered with an error, does not count as returning it."
+    },
+    "blockAds": {
+      "type": "boolean",
+      "description": "When true (upstream default), strip ad and cookie-consent elements before capture. Set false to keep them."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.description` | string | yes | The page meta description. |
+| `data.html` | string | no | The page HTML exactly as the browser received it, head and script tags included. Present when 'html' is among the requested formats (the default). |
+| `data.language` | string | no | Two-letter language code the page declares (its html lang attribute or the equivalent metadata). |
+| `data.markdown` | string | no | The page content as clean Markdown. Present when 'markdown' is among the requested formats (the default). |
+| `data.rawHtml` | string | no | The same bytes as 'html'. Deprecated alias returned only when 'rawHtml' is among the requested formats; use 'html'. |
+| `data.statusCode` | integer | no | HTTP status code the website answered with, such as 200, 404 or 500. Absent when it could not be determined. Some sources report it only when the website answered with an error; name `statusCode` in requireFields to be served only by a source that always reports it. |
+| `data.title` | string | yes | The page title from its metadata. |
+| `data.url` | string | yes | The canonical source URL of the scraped page. |
+| `found` | boolean | yes |  |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/web.scrape.output.json",
+  "title": "Web scrape output",
+  "type": "object",
+  "x-anyapi-heavy": true,
+  "x-anyapi-empty-fails-over": true,
+  "x-anyapi-app-shell-check": true,
+  "additionalProperties": false,
+  "required": [
+    "found",
+    "data"
+  ],
+  "properties": {
+    "found": {
+      "type": "boolean"
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "url",
+            "title",
+            "description"
+          ],
+          "properties": {
+            "url": {
+              "x-anyapi-must-populate": true,
+              "type": "string",
+              "description": "The canonical source URL of the scraped page."
+            },
+            "title": {
+              "type": "string",
+              "description": "The page title from its metadata."
+            },
+            "description": {
+              "type": "string",
+              "description": "The page meta description."
+            },
+            "language": {
+              "type": "string",
+              "description": "Two-letter language code the page declares (its html lang attribute or the equivalent metadata)."
+            },
+            "statusCode": {
+              "type": "integer",
+              "description": "HTTP status code the website answered with, such as 200, 404 or 500. Absent when it could not be determined. Some sources report it only when the website answered with an error; name `statusCode` in requireFields to be served only by a source that always reports it."
+            },
+            "markdown": {
+              "x-anyapi-must-populate": true,
+              "type": "string",
+              "description": "The page content as clean Markdown. Present when 'markdown' is among the requested formats (the default)."
+            },
+            "html": {
+              "type": "string",
+              "description": "The page HTML exactly as the browser received it, head and script tags included. Present when 'html' is among the requested formats (the default)."
+            },
+            "rawHtml": {
+              "type": "string",
+              "description": "The same bytes as 'html'. Deprecated alias returned only when 'rawHtml' is among the requested formats; use 'html'."
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `markdown`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+
+## Example request
+
+```json
+{
+  "url": "https://example.com",
+  "formats": [
+    "markdown",
+    "html"
+  ],
+  "onlyMainContent": false
+}
+```
+
+## How your endpoint is admitted
+
+This API has no registration tests and no real-request check: its benchmark admits your endpoint, and no customer's input, past or live, is sent to your endpoint before it serves.
+
+- Run your endpoint's benchmark with `POST /v1/operator/endpoints/{id}/benchmarks/run`. It sends your endpoint signed requests, exactly like paid ones, for pages AnyAPI chose for it, never a customer's input, and answers when the run ends.
+- When the benchmark verifies a basic scrape (the `core_html` capability) under your endpoint's base URL, path and secret as they stand, your endpoint moves from `draft` to `passed`. A run that does not verify it leaves the endpoint in `draft`.
+- `GET /v1/operator/endpoints/{id}/benchmarks` shows your latest benchmark: each public case in full (its input, outcome, verification, latency, error code and your answer) and the private cases only counted per slice. Fix your endpoint and run the benchmark again until it passes.
+- From `passed`, you pass the identity check, connect PayPal and submit the endpoint, and AnyAPI approves it. Once approved, it serves only requests that name your source in `source`.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing and budgets.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
