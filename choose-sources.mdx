@@ -79,6 +79,14 @@ charge. If they are tried and all fail, it fails like any other request.
 With a single source and `allowFallbacks: false`, only that source serves, at its price, with
 no failover.
 
+On `web.scrape`, `web.crawl`, and `web.screenshot`, a single source with `allowFallbacks: false`
+also changes what counts as a failure. If the target site answers with its own page, such as a
+bot wall or its 401, 403, or 429 page, you get that page as the result, with the site's status
+code in `statusCode`, and you are charged that source's price, as other scraping APIs do. If no
+page comes back from the site, for example on a connection failure or timeout, the request fails
+and you are charged only if that source charged for the attempt. Requests that let routing
+choose are unchanged.
+
 A source handles a limited number of requests at once. When the one source you pinned is at
 that limit, your request waits for its turn instead of failing, so it can take longer to
 answer. If its turn does not come in time, the request fails with no charge.
