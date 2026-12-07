@@ -96,20 +96,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.channel_shorts.output.json",
-  "title": "YouTube Channel Shorts output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether the channel Shorts feed was found."
-    },
     "data": {
       "description": "The normalized Shorts page, or null when the channel was not found.",
       "oneOf": [
@@ -117,26 +105,81 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "shorts",
-            "nextCursor"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next Shorts page, or null when no next page is available.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next Shorts page, or null when no next page is available."
+              ]
             },
             "shorts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Short-form videos returned by the provider's dedicated YouTube Shorts endpoint.",
+              "description": "Short-form videos returned by the provider's dedicated YouTube Shorts endpoint. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "description": "Explicit normalized provenance that this item came from a dedicated Shorts feed.",
+                    "enum": [
+                      "short"
+                    ],
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds when supplied by the upstream response.",
+                    "type": "number"
+                  },
+                  "duration": {
+                    "description": "Published duration when supplied by the upstream response.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Unique YouTube video identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "URL of the short thumbnail image, tracking query parameters stripped.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ytimg.com",
+                      "youtube.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "likes": {
+                    "description": "Public like count, or null when the serving source does not report it.",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "description": "Public title or caption for the Short. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Public YouTube URL for the Short. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "youtube.com",
+                      "youtu.be"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "views": {
+                    "description": "Public view count when supplied by the upstream response.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "viewsAvailable": {
+                    "description": "Whether views is backed by a public count in the upstream response.",
+                    "type": "boolean"
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -146,76 +189,37 @@ Extra fields are kept, missing declared fields fail.
                   "duration",
                   "contentType"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Unique YouTube video identifier."
-                  },
-                  "url": {
-                    "x-anyapi-domain": [
-                      "youtube.com",
-                      "youtu.be"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Public YouTube URL for the Short."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Public title or caption for the Short."
-                  },
-                  "views": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "description": "Public view count when supplied by the upstream response."
-                  },
-                  "viewsAvailable": {
-                    "type": "boolean",
-                    "description": "Whether views is backed by a public count in the upstream response."
-                  },
-                  "likes": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "minimum": 0,
-                    "description": "Public like count, or null when the serving source does not report it."
-                  },
-                  "duration": {
-                    "type": "string",
-                    "description": "Published duration when supplied by the upstream response."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds when supplied by the upstream response."
-                  },
-                  "contentType": {
-                    "type": "string",
-                    "enum": [
-                      "short"
-                    ],
-                    "description": "Explicit normalized provenance that this item came from a dedicated Shorts feed."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "ytimg.com",
-                      "youtube.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the short thumbnail image, tracking query parameters stripped."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "shorts",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether the channel Shorts feed was found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube Channel Shorts output",
+  "type": "object"
 }
 ```
 
@@ -243,7 +247,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `shorts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

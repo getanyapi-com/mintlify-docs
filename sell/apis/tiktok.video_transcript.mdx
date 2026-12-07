@@ -76,56 +76,61 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok.video_transcript.output.json",
-  "title": "TikTok video transcript output",
-  "type": "object",
-  "x-anyapi-heavy": true,
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
-          "required": [
-            "transcript"
-          ],
           "properties": {
-            "transcript": {
-              "x-anyapi-must-populate": true,
+            "id": {
+              "description": "TikTok video id the transcript belongs to.",
               "type": "string"
             },
             "language": {
+              "description": "Language of the caption track, or null when the serving source does not report it.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Language of the caption track, or null when the serving source does not report it."
+              ]
             },
-            "id": {
+            "transcript": {
+              "description": "Populated whenever the provider has data for the entity.",
               "type": "string",
-              "description": "TikTok video id the transcript belongs to."
+              "x-anyapi-must-populate": true
             },
             "url": {
-              "x-anyapi-domain": "tiktok.com",
+              "description": "Canonical TikTok URL of the video.",
               "type": "string",
-              "description": "Canonical TikTok URL of the video."
+              "x-anyapi-domain": "tiktok.com"
             }
-          }
+          },
+          "required": [
+            "transcript"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok video transcript output",
+  "type": "object",
+  "x-anyapi-heavy": true
 }
 ```
 
@@ -154,7 +159,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

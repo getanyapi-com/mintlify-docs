@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.post_comme
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.64 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.59 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -86,44 +86,73 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/instagram.post_comments.output.json",
-  "title": "Instagram post comments output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "comments",
-            "nextCursor"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue."
-            },
             "comments": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "author": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "avatarUrl": {
+                    "description": "URL of the commenting account's profile avatar image.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "likes": {
+                    "description": "Number of likes on the comment. Null when the source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "replies": {
+                    "description": "Number of replies to the comment, which tells you whether instagram.comment_replies has anything to fetch. Null when this source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "text": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "userId": {
+                    "description": "Instagram user id of the commenting account. Null when this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verified": {
+                    "type": "boolean"
+                  }
+                },
                 "required": [
                   "id",
                   "text",
@@ -132,64 +161,43 @@ Extra fields are kept, missing declared fields fail.
                   "likes",
                   "createdUtc"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "verified": {
-                    "type": "boolean"
-                  },
-                  "likes": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Number of likes on the comment. Null when the source does not report it."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "avatarUrl": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the commenting account's profile avatar image."
-                  },
-                  "replies": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Number of replies to the comment, which tells you whether instagram.comment_replies has anything to fetch. Null when this source does not report it."
-                  },
-                  "userId": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Instagram user id of the commenting account. Null when this source does not report it."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "comments",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Instagram post comments output",
+  "type": "object"
 }
 ```
 
@@ -218,7 +226,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `comments` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

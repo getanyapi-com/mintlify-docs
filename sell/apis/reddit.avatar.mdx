@@ -68,86 +68,90 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/reddit.avatar.output.json",
-  "title": "Reddit avatar output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when the account was found; false when the lookup returned nothing."
-    },
     "data": {
+      "description": "The user record, or null when nothing was found.",
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
-          "required": [
-            "id",
-            "username"
-          ],
           "properties": {
-            "id": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Reddit account ID (base-36, without the t2_ prefix)."
-            },
-            "username": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Account username, without the u/ prefix."
-            },
             "avatarUrl": {
+              "description": "URL of the profile avatar image, with sizing and signing query params stripped. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
               "x-anyapi-domain": [
                 "redd.it",
                 "redditmedia.com",
                 "redditstatic.com"
               ],
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "format": "uri",
-              "description": "URL of the profile avatar image, with sizing and signing query params stripped."
-            },
-            "profileUrl": {
-              "x-anyapi-domain": "reddit.com",
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "format": "uri",
-              "description": "Absolute reddit.com URL of the profile page."
-            },
-            "createdUtc": {
-              "x-anyapi-must-populate": true,
-              "type": "number",
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-            },
-            "karma": {
-              "x-anyapi-must-populate": true,
-              "type": "integer",
-              "description": "Total karma across the account, as Reddit reports it. The postKarma and commentKarma fields below are the split it is composed of."
-            },
-            "postKarma": {
-              "x-anyapi-must-populate": true,
-              "type": "integer",
-              "description": "Karma earned from posts."
+              "x-anyapi-must-populate": true
             },
             "commentKarma": {
-              "x-anyapi-must-populate": true,
+              "description": "Karma earned from comments. Populated whenever the provider has data for the entity.",
               "type": "integer",
-              "description": "Karma earned from comments."
+              "x-anyapi-must-populate": true
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "id": {
+              "description": "Reddit account ID (base-36, without the t2_ prefix). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "karma": {
+              "description": "Total karma across the account, as Reddit reports it. The postKarma and commentKarma fields below are the split it is composed of. Populated whenever the provider has data for the entity.",
+              "type": "integer",
+              "x-anyapi-must-populate": true
+            },
+            "postKarma": {
+              "description": "Karma earned from posts. Populated whenever the provider has data for the entity.",
+              "type": "integer",
+              "x-anyapi-must-populate": true
+            },
+            "profileUrl": {
+              "description": "Absolute reddit.com URL of the profile page. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": "reddit.com",
+              "x-anyapi-must-populate": true
+            },
+            "username": {
+              "description": "Account username, without the u/ prefix. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "id",
+            "username"
+          ],
+          "type": "object"
         }
+      ]
+    },
+    "found": {
+      "description": "True when the account was found; false when the lookup returned nothing.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
       ],
-      "description": "The user record, or null when nothing was found."
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit avatar output",
+  "type": "object"
 }
 ```
 
@@ -183,7 +187,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

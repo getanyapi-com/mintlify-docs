@@ -75,27 +75,84 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/twitter.profile.output.json",
-  "title": "Twitter profile output",
-  "x-anyapi-result-list": false,
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "avatarUrl": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": "twimg.com",
+              "x-anyapi-must-populate": true
+            },
+            "bio": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "coverUrl": {
+              "description": "Profile banner image URL of the account.",
+              "type": "string",
+              "x-anyapi-domain": "twimg.com"
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time) the account was created. Multiply by 1000 for a JS Date in milliseconds.",
+              "type": "number"
+            },
+            "displayName": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "followers": {
+              "type": "integer"
+            },
+            "following": {
+              "type": "integer"
+            },
+            "handle": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "id": {
+              "description": "Numeric X user id of the account, as a string.",
+              "type": "string"
+            },
+            "location": {
+              "description": "Location text on the account's profile.",
+              "type": "string"
+            },
+            "mediaCount": {
+              "description": "Number of media items the account has posted.",
+              "type": "integer"
+            },
+            "pinnedPostIds": {
+              "description": "Ids of the posts pinned to the account's profile.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "private": {
+              "description": "Whether the account is protected (private).",
+              "type": "boolean"
+            },
+            "tweets": {
+              "type": "integer"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "website": {
+              "type": "string"
+            }
+          },
           "required": [
             "handle",
             "displayName",
@@ -107,76 +164,28 @@ Extra fields are kept, missing declared fields fail.
             "avatarUrl",
             "website"
           ],
-          "properties": {
-            "handle": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "displayName": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "followers": {
-              "type": "integer"
-            },
-            "following": {
-              "type": "integer"
-            },
-            "tweets": {
-              "type": "integer"
-            },
-            "bio": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "verified": {
-              "type": "boolean"
-            },
-            "avatarUrl": {
-              "x-anyapi-domain": "twimg.com",
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "website": {
-              "type": "string"
-            },
-            "id": {
-              "type": "string",
-              "description": "Numeric X user id of the account, as a string."
-            },
-            "location": {
-              "type": "string",
-              "description": "Location text on the account's profile."
-            },
-            "createdUtc": {
-              "type": "number",
-              "description": "UTC epoch timestamp in seconds (Unix time) the account was created. Multiply by 1000 for a JS Date in milliseconds."
-            },
-            "mediaCount": {
-              "type": "integer",
-              "description": "Number of media items the account has posted."
-            },
-            "private": {
-              "type": "boolean",
-              "description": "Whether the account is protected (private)."
-            },
-            "coverUrl": {
-              "x-anyapi-domain": "twimg.com",
-              "type": "string",
-              "description": "Profile banner image URL of the account."
-            },
-            "pinnedPostIds": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Ids of the posts pinned to the account's profile."
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found",
+        "suspended"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Twitter profile output",
+  "type": "object",
+  "x-anyapi-result-list": false
 }
 ```
 
@@ -202,7 +211,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`, `suspended`.
 
 ## Example request
 

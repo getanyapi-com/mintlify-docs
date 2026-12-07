@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `maps.search`. The tr
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.89 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.88 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -153,20 +153,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/maps.search.output.json",
-  "title": "Google Maps search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when the search returned at least one matching place."
-    },
     "data": {
       "description": "The result wrapper, or null when nothing matched.",
       "oneOf": [
@@ -174,137 +162,153 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Matching Google Maps place records.",
+              "description": "Matching Google Maps place records. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "address": {
+                    "description": "Full formatted street address.",
+                    "type": "string"
+                  },
+                  "categories": {
+                    "description": "Every Google Maps category listed for the place.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "category": {
+                    "description": "Primary place category (e.g. Coffee shop).",
+                    "type": "string"
+                  },
+                  "cid": {
+                    "description": "Google customer/place id (cid).",
+                    "type": "string"
+                  },
+                  "city": {
+                    "description": "City the place is in.",
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "description": "Two-letter country code.",
+                    "type": "string"
+                  },
+                  "hours": {
+                    "description": "Opening hours by day: each element is an object with the day name and its hours. null when the serving source does not return hours; name `hours` in `requireFields` to be served by one that does.",
+                    "items": {
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "image": {
+                    "description": "Primary place photo URL.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "googleusercontent.com",
+                      "streetviewpixels-pa.googleapis.com"
+                    ]
+                  },
+                  "latitude": {
+                    "description": "Latitude of the place in decimal degrees.",
+                    "type": "number"
+                  },
+                  "longitude": {
+                    "description": "Longitude of the place in decimal degrees.",
+                    "type": "number"
+                  },
+                  "name": {
+                    "description": "Place name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "permanentlyClosed": {
+                    "description": "True when the place is marked permanently closed.",
+                    "type": "boolean"
+                  },
+                  "phone": {
+                    "description": "Business phone number in E.164 format, when listed.",
+                    "type": "string"
+                  },
+                  "placeId": {
+                    "description": "Google Maps place id (stable identifier for the place). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "postalCode": {
+                    "description": "Postal code of the place.",
+                    "type": "string"
+                  },
+                  "priceLevel": {
+                    "description": "Relative price level indicator (e.g. $, $10-20).",
+                    "type": "string"
+                  },
+                  "rating": {
+                    "description": "Average star rating out of 5.",
+                    "type": "number"
+                  },
+                  "reviewCount": {
+                    "description": "Total number of reviews.",
+                    "type": "number"
+                  },
+                  "state": {
+                    "description": "State or region the place is in.",
+                    "type": "string"
+                  },
+                  "street": {
+                    "description": "Street line of the address.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Canonical Google Maps URL for the place. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "google.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "website": {
+                    "description": "The place's own website URL, when listed.",
+                    "type": "string"
+                  }
+                },
                 "required": [
                   "placeId",
                   "name",
                   "url"
                 ],
-                "properties": {
-                  "placeId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Google Maps place id (stable identifier for the place)."
-                  },
-                  "cid": {
-                    "type": "string",
-                    "description": "Google customer/place id (cid)."
-                  },
-                  "name": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Place name."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "google.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical Google Maps URL for the place."
-                  },
-                  "category": {
-                    "type": "string",
-                    "description": "Primary place category (e.g. Coffee shop)."
-                  },
-                  "categories": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Every Google Maps category listed for the place."
-                  },
-                  "address": {
-                    "type": "string",
-                    "description": "Full formatted street address."
-                  },
-                  "street": {
-                    "type": "string",
-                    "description": "Street line of the address."
-                  },
-                  "city": {
-                    "type": "string",
-                    "description": "City the place is in."
-                  },
-                  "state": {
-                    "type": "string",
-                    "description": "State or region the place is in."
-                  },
-                  "postalCode": {
-                    "type": "string",
-                    "description": "Postal code of the place."
-                  },
-                  "countryCode": {
-                    "type": "string",
-                    "description": "Two-letter country code."
-                  },
-                  "latitude": {
-                    "type": "number",
-                    "description": "Latitude of the place in decimal degrees."
-                  },
-                  "longitude": {
-                    "type": "number",
-                    "description": "Longitude of the place in decimal degrees."
-                  },
-                  "phone": {
-                    "type": "string",
-                    "description": "Business phone number in E.164 format, when listed."
-                  },
-                  "website": {
-                    "type": "string",
-                    "description": "The place's own website URL, when listed."
-                  },
-                  "rating": {
-                    "type": "number",
-                    "description": "Average star rating out of 5."
-                  },
-                  "reviewCount": {
-                    "type": "number",
-                    "description": "Total number of reviews."
-                  },
-                  "priceLevel": {
-                    "type": "string",
-                    "description": "Relative price level indicator (e.g. $, $10-20)."
-                  },
-                  "permanentlyClosed": {
-                    "type": "boolean",
-                    "description": "True when the place is marked permanently closed."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "googleusercontent.com",
-                      "streetviewpixels-pa.googleapis.com"
-                    ],
-                    "type": "string",
-                    "description": "Primary place photo URL."
-                  },
-                  "hours": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "description": "Opening hours by day: each element is an object with the day name and its hours. null when the serving source does not return hours; name `hours` in `requireFields` to be served by one that does.",
-                    "items": {
-                      "type": "object"
-                    }
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "True when the search returned at least one matching place.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Google Maps search output",
+  "type": "object"
 }
 ```
 
@@ -332,7 +336,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

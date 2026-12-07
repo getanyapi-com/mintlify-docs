@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs_thin`.
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.36 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.35 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -153,20 +153,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.jobs_thin.output.json",
-  "title": "LinkedIn Jobs (index) output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when at least one job listing was returned."
-    },
     "data": {
       "description": "The results wrapper, or null when nothing was found.",
       "oneOf": [
@@ -174,78 +162,94 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of job listings, or null when there are no more. Pass it back as cursor to continue."
-            },
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Job listing index records for the search.",
+              "description": "Job listing index records for the search. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
                 "description": "A LinkedIn job listing index entry: title, company, location, posting date, and the listing URL.",
+                "properties": {
+                  "company": {
+                    "description": "Hiring company name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "companyUrl": {
+                    "description": "Canonical LinkedIn company URL.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "LinkedIn job listing id.",
+                    "type": "string"
+                  },
+                  "location": {
+                    "description": "Job location (city, region). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "logoUrl": {
+                    "description": "Hiring company logo image URL.",
+                    "type": "string",
+                    "x-anyapi-domain": "licdn.com"
+                  },
+                  "title": {
+                    "description": "Job title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical LinkedIn job listing URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "title",
                   "url"
                 ],
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "description": "LinkedIn job listing id."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Job title."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical LinkedIn job listing URL."
-                  },
-                  "company": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Hiring company name."
-                  },
-                  "companyUrl": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "type": "string",
-                    "description": "Canonical LinkedIn company URL."
-                  },
-                  "logoUrl": {
-                    "x-anyapi-domain": "licdn.com",
-                    "type": "string",
-                    "description": "Hiring company logo image URL."
-                  },
-                  "location": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Job location (city, region)."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of job listings, or null when there are no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "True when at least one job listing was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn Jobs (index) output",
+  "type": "object"
 }
 ```
 
@@ -274,7 +278,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

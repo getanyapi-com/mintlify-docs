@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.search_post
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$2.27 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$5.00 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -206,20 +206,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.search_posts_full.output.json",
-  "title": "LinkedIn Post Search (full) output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether matching LinkedIn posts were found."
-    },
     "data": {
       "description": "The matching LinkedIn posts, or null when no result was found.",
       "oneOf": [
@@ -227,18 +215,185 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "posts"
-          ],
           "properties": {
             "posts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "LinkedIn posts matching the search query.",
+              "description": "LinkedIn posts matching the search query. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "attachmentDescription": {
+                    "description": "Short description of the attached content, as LinkedIn shows it on the preview card. Best effort on article attachments: depending on the search it may be absent, so treat it as optional. To read an article's content reliably, pass attachmentUrl to the linkedin.article endpoint.",
+                    "type": "string"
+                  },
+                  "attachmentImage": {
+                    "description": "Image URL associated with the attachment.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "licdn.com"
+                  },
+                  "attachmentSubtitle": {
+                    "description": "Subtitle of the attached structured content.",
+                    "type": "string"
+                  },
+                  "attachmentTitle": {
+                    "description": "Title of the attached article, job, or other structured content.",
+                    "type": "string"
+                  },
+                  "attachmentType": {
+                    "description": "Kind of structured content attached to the post, such as article, job, poll, video, or document.",
+                    "type": "string"
+                  },
+                  "attachmentUrl": {
+                    "description": "Destination URL of the attachment with tracking parameters removed; a video keeps the signed query it needs to play, and a YouTube link keeps its video id. When attachmentType is article, pass this URL to the linkedin.article endpoint to read the article's full body text.",
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "author": {
+                    "description": "Public author identity attached to the post. Populated whenever the provider has data for the entity.",
+                    "properties": {
+                      "headline": {
+                        "description": "Public headline or company follower summary for the author.",
+                        "type": "string"
+                      },
+                      "id": {
+                        "description": "LinkedIn identifier for the author.",
+                        "type": "string"
+                      },
+                      "image": {
+                        "description": "Public profile or company image URL for the author.",
+                        "format": "uri",
+                        "type": "string",
+                        "x-anyapi-domain": "licdn.com"
+                      },
+                      "name": {
+                        "description": "Display name of the author.",
+                        "type": "string"
+                      },
+                      "profileUrl": {
+                        "description": "Canonical LinkedIn profile or company URL for the author.",
+                        "format": "uri",
+                        "type": "string",
+                        "x-anyapi-domain": "linkedin.com"
+                      },
+                      "publicIdentifier": {
+                        "description": "LinkedIn public identifier (vanity slug) for the author, for example \"williamhgates\". Stable across lanes, unlike the raw id.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "Kind of LinkedIn entity that authored the post, derived from the author URL.",
+                        "enum": [
+                          "person",
+                          "company",
+                          "showcase"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "engagement": {
+                    "description": "Public engagement totals attached to the post. Populated whenever the provider has data for the entity.",
+                    "properties": {
+                      "breakdown": {
+                        "description": "Reaction counts grouped by LinkedIn reaction type.",
+                        "items": {
+                          "properties": {
+                            "count": {
+                              "description": "Number of reactions of this type.",
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "type": {
+                              "description": "LinkedIn reaction type.",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "count"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "comments": {
+                        "description": "Total comment count.",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "reactions": {
+                        "description": "Total reaction count.",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "reposts": {
+                        "description": "Total repost or share count.",
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Stable LinkedIn activity identifier for the post. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "pollClosed": {
+                    "description": "Whether the attached poll is closed.",
+                    "type": "boolean"
+                  },
+                  "pollOptions": {
+                    "description": "Options and public vote counts for an attached poll.",
+                    "items": {
+                      "properties": {
+                        "text": {
+                          "description": "Poll option text.",
+                          "type": "string"
+                        },
+                        "votes": {
+                          "description": "Votes recorded for this option.",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "votes"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "pollQuestion": {
+                    "description": "Question asked by an attached LinkedIn poll.",
+                    "type": "string"
+                  },
+                  "pollTotalVotes": {
+                    "description": "Total votes recorded by the attached poll.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Text content of the post. Empty string when the post carries no commentary of its own, such as a bare article share or an image-only post. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical URL of the LinkedIn post. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -247,187 +402,36 @@ Extra fields are kept, missing declared fields fail.
                   "author",
                   "engagement"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Stable LinkedIn activity identifier for the post."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Canonical URL of the LinkedIn post."
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Text content of the post. Empty string when the post carries no commentary of its own, such as a bare article share or an image-only post."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "object",
-                    "description": "Public author identity attached to the post.",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "description": "LinkedIn identifier for the author."
-                      },
-                      "name": {
-                        "type": "string",
-                        "description": "Display name of the author."
-                      },
-                      "headline": {
-                        "type": "string",
-                        "description": "Public headline or company follower summary for the author."
-                      },
-                      "profileUrl": {
-                        "x-anyapi-domain": "linkedin.com",
-                        "type": "string",
-                        "format": "uri",
-                        "description": "Canonical LinkedIn profile or company URL for the author."
-                      },
-                      "image": {
-                        "x-anyapi-domain": "licdn.com",
-                        "type": "string",
-                        "format": "uri",
-                        "description": "Public profile or company image URL for the author."
-                      },
-                      "publicIdentifier": {
-                        "type": "string",
-                        "description": "LinkedIn public identifier (vanity slug) for the author, for example \"williamhgates\". Stable across lanes, unlike the raw id."
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "person",
-                          "company",
-                          "showcase"
-                        ],
-                        "description": "Kind of LinkedIn entity that authored the post, derived from the author URL."
-                      }
-                    }
-                  },
-                  "engagement": {
-                    "x-anyapi-must-populate": true,
-                    "type": "object",
-                    "description": "Public engagement totals attached to the post.",
-                    "properties": {
-                      "reactions": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "Total reaction count."
-                      },
-                      "comments": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "Total comment count."
-                      },
-                      "reposts": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "Total repost or share count."
-                      },
-                      "breakdown": {
-                        "type": "array",
-                        "description": "Reaction counts grouped by LinkedIn reaction type.",
-                        "items": {
-                          "type": "object",
-                          "required": [
-                            "type",
-                            "count"
-                          ],
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "description": "LinkedIn reaction type."
-                            },
-                            "count": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "description": "Number of reactions of this type."
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "attachmentType": {
-                    "type": "string",
-                    "description": "Kind of structured content attached to the post, such as article, job, poll, video, or document."
-                  },
-                  "attachmentTitle": {
-                    "type": "string",
-                    "description": "Title of the attached article, job, or other structured content."
-                  },
-                  "attachmentSubtitle": {
-                    "type": "string",
-                    "description": "Subtitle of the attached structured content."
-                  },
-                  "attachmentUrl": {
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Destination URL of the attachment with tracking parameters removed; a video keeps the signed query it needs to play, and a YouTube link keeps its video id. When attachmentType is article, pass this URL to the linkedin.article endpoint to read the article's full body text."
-                  },
-                  "attachmentDescription": {
-                    "type": "string",
-                    "description": "Short description of the attached content, as LinkedIn shows it on the preview card. Best effort on article attachments: depending on the search it may be absent, so treat it as optional. To read an article's content reliably, pass attachmentUrl to the linkedin.article endpoint."
-                  },
-                  "attachmentImage": {
-                    "x-anyapi-domain": "licdn.com",
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Image URL associated with the attachment."
-                  },
-                  "pollQuestion": {
-                    "type": "string",
-                    "description": "Question asked by an attached LinkedIn poll."
-                  },
-                  "pollTotalVotes": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "description": "Total votes recorded by the attached poll."
-                  },
-                  "pollClosed": {
-                    "type": "boolean",
-                    "description": "Whether the attached poll is closed."
-                  },
-                  "pollOptions": {
-                    "type": "array",
-                    "description": "Options and public vote counts for an attached poll.",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "text",
-                        "votes"
-                      ],
-                      "properties": {
-                        "text": {
-                          "type": "string",
-                          "description": "Poll option text."
-                        },
-                        "votes": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "description": "Votes recorded for this option."
-                        }
-                      }
-                    }
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "posts"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether matching LinkedIn posts were found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn Post Search (full) output",
+  "type": "object"
 }
 ```
 
@@ -458,7 +462,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

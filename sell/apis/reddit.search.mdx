@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `reddit.search`. The 
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.33 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -128,37 +128,132 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/reddit.search.output.json",
-  "title": "Reddit search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "posts",
-            "nextCursor"
-          ],
           "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "posts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "author": {
+                    "description": "Author username, without the u/ prefix. Empty when the upstream omits it.",
+                    "type": "string"
+                  },
+                  "authorId": {
+                    "description": "Reddit account ID of the author, without the t2_ prefix.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "Reddit post ID (base-36, without the t3_ prefix). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "isArchived": {
+                    "description": "True when Reddit has archived the thread, which blocks new comments and votes. Archiving is a per-community setting, so an old thread is not necessarily archived. Absent when the source that served this request does not report it, which means unknown rather than false.",
+                    "type": "boolean"
+                  },
+                  "isLocked": {
+                    "description": "True when a moderator has locked the thread, which blocks new comments. Absent when the source that served this request does not report it, which means unknown rather than false.",
+                    "type": "boolean"
+                  },
+                  "media": {
+                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
+                    "items": {
+                      "properties": {
+                        "height": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "description": "One of photo, video, or gif.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "redd.it",
+                            "redditmedia.com",
+                            "redditstatic.com"
+                          ]
+                        },
+                        "videoUrl": {
+                          "description": "Playable video file URL. Present only for video and gif items.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "redd.it",
+                            "redditmedia.com",
+                            "redditstatic.com"
+                          ]
+                        },
+                        "width": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "nsfw": {
+                    "description": "Whether the post is marked not-safe-for-work.",
+                    "type": "boolean"
+                  },
+                  "numComments": {
+                    "description": "Total number of comments on the post.",
+                    "type": "integer"
+                  },
+                  "permalink": {
+                    "description": "Canonical reddit.com thread path for the post (e.g. \"/r/golang/comments/abc123/...\"). Differs from url, which is the destination link. Empty if the upstream omits it. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "score": {
+                    "description": "Net score (upvotes minus downvotes) at fetch time.",
+                    "type": "integer"
+                  },
+                  "selftext": {
+                    "description": "Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body.",
+                    "type": "string"
+                  },
+                  "subreddit": {
+                    "description": "Subreddit name, without the r/ prefix. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Post title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "title",
@@ -170,126 +265,36 @@ Extra fields are kept, missing declared fields fail.
                   "createdUtc",
                   "subreddit"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Reddit post ID (base-36, without the t3_ prefix)."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Post title."
-                  },
-                  "author": {
-                    "type": "string",
-                    "description": "Author username, without the u/ prefix. Empty when the upstream omits it."
-                  },
-                  "score": {
-                    "type": "integer",
-                    "description": "Net score (upvotes minus downvotes) at fetch time."
-                  },
-                  "numComments": {
-                    "type": "integer",
-                    "description": "Total number of comments on the post."
-                  },
-                  "url": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread."
-                  },
-                  "permalink": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical reddit.com thread path for the post (e.g. \"/r/golang/comments/abc123/...\"). Differs from url, which is the destination link. Empty if the upstream omits it."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "subreddit": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Subreddit name, without the r/ prefix."
-                  },
-                  "isArchived": {
-                    "type": "boolean",
-                    "description": "True when Reddit has archived the thread, which blocks new comments and votes. Archiving is a per-community setting, so an old thread is not necessarily archived. Absent when the source that served this request does not report it, which means unknown rather than false."
-                  },
-                  "isLocked": {
-                    "type": "boolean",
-                    "description": "True when a moderator has locked the thread, which blocks new comments. Absent when the source that served this request does not report it, which means unknown rather than false."
-                  },
-                  "selftext": {
-                    "type": "string",
-                    "description": "Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body."
-                  },
-                  "media": {
-                    "type": "array",
-                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "url"
-                      ],
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "One of photo, video, or gif."
-                        },
-                        "url": {
-                          "x-anyapi-domain": [
-                            "redd.it",
-                            "redditmedia.com",
-                            "redditstatic.com"
-                          ],
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame."
-                        },
-                        "videoUrl": {
-                          "x-anyapi-domain": [
-                            "redd.it",
-                            "redditmedia.com",
-                            "redditstatic.com"
-                          ],
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Playable video file URL. Present only for video and gif items."
-                        },
-                        "width": {
-                          "type": "integer"
-                        },
-                        "height": {
-                          "type": "integer"
-                        }
-                      }
-                    }
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "Reddit account ID of the author, without the t2_ prefix."
-                  },
-                  "nsfw": {
-                    "type": "boolean",
-                    "description": "Whether the post is marked not-safe-for-work."
-                  }
-                }
-              }
-            },
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue."
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "posts",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit search output",
+  "type": "object"
 }
 ```
 
@@ -319,7 +324,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

@@ -441,20 +441,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.search_leads.output.json",
-  "title": "LinkedIn Sales Navigator lead search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when the page returned at least one lead."
-    },
     "data": {
       "description": "The results wrapper, or null when nothing matched.",
       "oneOf": [
@@ -462,127 +450,143 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Matching leads, up to 25 per page.",
+              "description": "Matching leads, up to 25 per page. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
                 "description": "A LinkedIn lead: name, current positions, location, and photo, plus a profile URL you can pass to linkedin.profile for the full record.",
+                "properties": {
+                  "about": {
+                    "description": "Profile summary text, when the source serving the request provides it.",
+                    "type": "string"
+                  },
+                  "currentPositions": {
+                    "description": "Current roles. Populated whenever the provider has data for the entity.",
+                    "items": {
+                      "description": "One current role.",
+                      "properties": {
+                        "companyId": {
+                          "description": "LinkedIn company id.",
+                          "type": "string"
+                        },
+                        "companyLinkedinUrl": {
+                          "description": "LinkedIn company page URL.",
+                          "type": "string",
+                          "x-anyapi-domain": "linkedin.com"
+                        },
+                        "companyName": {
+                          "description": "Company name.",
+                          "type": "string"
+                        },
+                        "startedOn": {
+                          "description": "When the role started, as `month` (1-12, when shown) and `year`.",
+                          "type": "object"
+                        },
+                        "tenureAtCompany": {
+                          "description": "Time at this company, as `numYears` and `numMonths`.",
+                          "type": "object"
+                        },
+                        "tenureAtPosition": {
+                          "description": "Time in this role, as `numYears` and `numMonths`.",
+                          "type": "object"
+                        },
+                        "title": {
+                          "description": "Job title.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "x-anyapi-must-populate": true
+                  },
+                  "firstName": {
+                    "description": "Member's first name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "LinkedIn member id, the last segment of `url`.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "Profile picture URL. The query string is a signed token, so keep the URL intact. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "licdn.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "lastName": {
+                    "description": "Member's last name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "location": {
+                    "description": "Member's location as a single string (city, region, country). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "openProfile": {
+                    "description": "Whether the member accepts messages from people outside their network.",
+                    "type": "boolean"
+                  },
+                  "premium": {
+                    "description": "Whether the member has a LinkedIn Premium subscription. Absent when the serving source does not report it.",
+                    "type": "boolean",
+                    "x-anyapi-source-dependent": true
+                  },
+                  "url": {
+                    "description": "LinkedIn profile URL in its member-id form (https://www.linkedin.com/in/ACwAAA...). It opens the profile on LinkedIn, and passing it as `url` to linkedin.profile returns the full record. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "url"
                 ],
-                "properties": {
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "LinkedIn profile URL in its member-id form (https://www.linkedin.com/in/ACwAAA...). It opens the profile on LinkedIn, and passing it as `url` to linkedin.profile returns the full record."
-                  },
-                  "id": {
-                    "type": "string",
-                    "description": "LinkedIn member id, the last segment of `url`."
-                  },
-                  "firstName": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Member's first name."
-                  },
-                  "lastName": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Member's last name."
-                  },
-                  "location": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Member's location as a single string (city, region, country)."
-                  },
-                  "about": {
-                    "type": "string",
-                    "description": "Profile summary text, when the source serving the request provides it."
-                  },
-                  "image": {
-                    "x-anyapi-domain": "licdn.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Profile picture URL. The query string is a signed token, so keep the URL intact."
-                  },
-                  "premium": {
-                    "type": "boolean",
-                    "x-anyapi-source-dependent": true,
-                    "description": "Whether the member has a LinkedIn Premium subscription. Absent when the serving source does not report it."
-                  },
-                  "openProfile": {
-                    "type": "boolean",
-                    "description": "Whether the member accepts messages from people outside their network."
-                  },
-                  "currentPositions": {
-                    "x-anyapi-must-populate": true,
-                    "type": "array",
-                    "description": "Current roles.",
-                    "items": {
-                      "type": "object",
-                      "description": "One current role.",
-                      "properties": {
-                        "title": {
-                          "type": "string",
-                          "description": "Job title."
-                        },
-                        "companyName": {
-                          "type": "string",
-                          "description": "Company name."
-                        },
-                        "companyId": {
-                          "type": "string",
-                          "description": "LinkedIn company id."
-                        },
-                        "companyLinkedinUrl": {
-                          "x-anyapi-domain": "linkedin.com",
-                          "type": "string",
-                          "description": "LinkedIn company page URL."
-                        },
-                        "startedOn": {
-                          "type": "object",
-                          "description": "When the role started, as `month` (1-12, when shown) and `year`."
-                        },
-                        "tenureAtPosition": {
-                          "type": "object",
-                          "description": "Time in this role, as `numYears` and `numMonths`."
-                        },
-                        "tenureAtCompany": {
-                          "type": "object",
-                          "description": "Time at this company, as `numYears` and `numMonths`."
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "totalResults": {
-              "type": "integer",
-              "description": "How many leads match the search in total, across every page."
-            },
-            "totalPages": {
-              "type": "integer",
-              "description": "How many pages of up to 25 leads the search has."
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             },
             "page": {
-              "type": "integer",
-              "description": "The page this response holds, starting at 1."
+              "description": "The page this response holds, starting at 1.",
+              "type": "integer"
+            },
+            "totalPages": {
+              "description": "How many pages of up to 25 leads the search has.",
+              "type": "integer"
+            },
+            "totalResults": {
+              "description": "How many leads match the search in total, across every page.",
+              "type": "integer"
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "True when the page returned at least one lead.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn Sales Navigator lead search output",
+  "type": "object"
 }
 ```
 
@@ -613,7 +617,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

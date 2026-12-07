@@ -66,37 +66,54 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/instagram.suggested_profiles.output.json",
-  "title": "Instagram Suggested Profiles output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "profiles"
-          ],
           "properties": {
             "profiles": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Accounts Instagram suggests as similar to the requested profile.",
+              "description": "Accounts Instagram suggests as similar to the requested profile. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "avatarUrl": {
+                    "description": "Profile picture URL, as Instagram's CDN serves it.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "displayName": {
+                    "description": "Account display name.",
+                    "type": "string"
+                  },
+                  "private": {
+                    "description": "Whether the account is private. Null when the source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "userId": {
+                    "description": "Instagram's numeric account id, as a string.",
+                    "type": "string"
+                  },
+                  "username": {
+                    "description": "Instagram username without the leading @. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "verified": {
+                    "description": "Whether the account carries Instagram's verified badge.",
+                    "type": "boolean"
+                  }
+                },
                 "required": [
                   "username",
                   "userId",
@@ -105,48 +122,35 @@ Extra fields are kept, missing declared fields fail.
                   "private",
                   "avatarUrl"
                 ],
-                "properties": {
-                  "username": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Instagram username without the leading @."
-                  },
-                  "userId": {
-                    "type": "string",
-                    "description": "Instagram's numeric account id, as a string."
-                  },
-                  "displayName": {
-                    "type": "string",
-                    "description": "Account display name."
-                  },
-                  "verified": {
-                    "type": "boolean",
-                    "description": "Whether the account carries Instagram's verified badge."
-                  },
-                  "private": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ],
-                    "description": "Whether the account is private. Null when the source does not report it."
-                  },
-                  "avatarUrl": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com"
-                    ],
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Profile picture URL, as Instagram's CDN serves it."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "profiles"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Instagram Suggested Profiles output",
+  "type": "object"
 }
 ```
 
@@ -172,7 +176,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `profiles` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

@@ -123,49 +123,66 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/google_ads.company_ads.output.json",
-  "title": "Google Ads company ads output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "nextCursor",
-            "adsEstimate",
-            "ads"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of ads, or null when this lane has no more. Pass it back as cursor to continue."
-            },
-            "adsEstimate": {
-              "type": "integer",
-              "description": "Estimated total number of ads."
-            },
             "ads": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "adUrl": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "adstransparency.google.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "advertiserId": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "advertiserName": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "creativeId": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "domain": {
+                    "description": "Registrable domain the ad links to.",
+                    "type": "string"
+                  },
+                  "firstShown": {
+                    "description": "ISO 8601 date.",
+                    "type": "string"
+                  },
+                  "format": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "imageUrl": {
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "googlesyndication.com",
+                      "2mdn.net"
+                    ]
+                  },
+                  "lastShown": {
+                    "description": "ISO 8601 date.",
+                    "type": "string"
+                  }
+                },
                 "required": [
                   "advertiserId",
                   "creativeId",
@@ -176,55 +193,48 @@ Extra fields are kept, missing declared fields fail.
                   "firstShown",
                   "lastShown"
                 ],
-                "properties": {
-                  "advertiserId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "creativeId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "advertiserName": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "format": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "adUrl": {
-                    "x-anyapi-domain": "adstransparency.google.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "imageUrl": {
-                    "x-anyapi-domain": [
-                      "googlesyndication.com",
-                      "2mdn.net"
-                    ],
-                    "type": "string"
-                  },
-                  "firstShown": {
-                    "type": "string",
-                    "description": "ISO 8601 date."
-                  },
-                  "lastShown": {
-                    "type": "string",
-                    "description": "ISO 8601 date."
-                  },
-                  "domain": {
-                    "type": "string",
-                    "description": "Registrable domain the ad links to."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "adsEstimate": {
+              "description": "Estimated total number of ads.",
+              "type": "integer"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of ads, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "nextCursor",
+            "adsEstimate",
+            "ads"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Google Ads company ads output",
+  "type": "object"
 }
 ```
 
@@ -254,7 +264,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `ads` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

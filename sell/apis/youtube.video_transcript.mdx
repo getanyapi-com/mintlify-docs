@@ -87,74 +87,80 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.video_transcript.output.json",
-  "title": "YouTube video transcript output",
-  "x-anyapi-result-list": false,
-  "type": "object",
-  "x-anyapi-heavy": true,
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
-          "required": [
-            "transcript",
-            "language"
-          ],
           "properties": {
-            "transcript": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
             "language": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
             },
             "segments": {
-              "type": "array",
               "description": "Timed transcript segments in source order when the serving lane supplies caption timing.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "durationSeconds": {
+                    "description": "Segment duration in seconds.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "startSeconds": {
+                    "description": "Segment start offset in seconds.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "text": {
+                    "description": "Text of this transcript segment.",
+                    "type": "string"
+                  }
+                },
                 "required": [
                   "text",
                   "startSeconds",
                   "durationSeconds"
                 ],
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "description": "Text of this transcript segment."
-                  },
-                  "startSeconds": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "Segment start offset in seconds."
-                  },
-                  "durationSeconds": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "Segment duration in seconds."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "transcript": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "transcript",
+            "language"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube video transcript output",
+  "type": "object",
+  "x-anyapi-heavy": true,
+  "x-anyapi-result-list": false
 }
 ```
 
@@ -178,7 +184,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

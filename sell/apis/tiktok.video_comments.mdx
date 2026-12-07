@@ -94,83 +94,27 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok.video_comments.output.json",
-  "title": "TikTok video comments output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "comments",
-            "nextCursor"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue."
-            },
             "comments": {
-              "type": "array",
               "items": {
-                "type": "object",
-                "required": [
-                  "id",
-                  "text",
-                  "author",
-                  "likes",
-                  "replies",
-                  "createdUtc"
-                ],
                 "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
                   "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "likes": {
-                    "type": "integer"
-                  },
-                  "replies": {
-                    "type": "integer"
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "videoId": {
+                    "description": "Populated whenever the provider has data for the entity.",
                     "type": "string",
-                    "description": "Identifier of the video the comment belongs to."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Comment author's display name."
+                    "x-anyapi-must-populate": true
                   },
                   "authorImage": {
+                    "description": "Comment author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact.",
+                    "type": "string",
                     "x-anyapi-domain": [
                       "tiktokcdn.com",
                       "tiktokcdn-us.com",
@@ -180,32 +124,95 @@ Extra fields are kept, missing declared fields fail.
                       "ttcdn-us.com",
                       "lh3.googleusercontent.com",
                       "platform-lookaside.fbsbx.com"
-                    ],
-                    "type": "string",
-                    "description": "Comment author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact."
+                    ]
+                  },
+                  "authorName": {
+                    "description": "Comment author's display name.",
+                    "type": "string"
                   },
                   "authorUserId": {
+                    "description": "Comment author's numeric TikTok user id. Null when the serving source does not report it.",
                     "type": [
                       "string",
                       "null"
-                    ],
-                    "description": "Comment author's numeric TikTok user id. Null when the serving source does not report it."
+                    ]
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
                   },
                   "language": {
+                    "description": "Language TikTok detected for the comment text, as a code such as en. Null when the serving source does not report it.",
                     "type": [
                       "string",
                       "null"
-                    ],
-                    "description": "Language TikTok detected for the comment text, as a code such as en. Null when the serving source does not report it."
+                    ]
+                  },
+                  "likes": {
+                    "type": "integer"
+                  },
+                  "replies": {
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "videoId": {
+                    "description": "Identifier of the video the comment belongs to.",
+                    "type": "string"
                   }
-                }
-              }
+                },
+                "required": [
+                  "id",
+                  "text",
+                  "author",
+                  "likes",
+                  "replies",
+                  "createdUtc"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "comments",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok video comments output",
+  "type": "object"
 }
 ```
 
@@ -232,7 +239,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `comments` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

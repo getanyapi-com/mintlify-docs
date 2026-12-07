@@ -105,67 +105,40 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok.profile_videos.output.json",
-  "title": "TikTok profile videos output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "videos",
-            "nextCursor"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of videos, or null when this lane has no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of videos, or null when this lane has no more. Pass it back as cursor to continue."
+              ]
             },
             "videos": {
-              "type": "array",
               "items": {
-                "type": "object",
-                "required": [
-                  "id",
-                  "url",
-                  "caption",
-                  "views",
-                  "likes",
-                  "comments",
-                  "createdUtc"
-                ],
                 "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
+                  "authorFollowers": {
+                    "description": "The author's follower count at the time of the request. Some sources round large counts; name `authorFollowers` in requireFields to be served only by a source that returns the exact count. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "authorHandle": {
+                    "description": "Author's TikTok handle, without the leading @.",
                     "type": "string"
                   },
-                  "url": {
-                    "x-anyapi-domain": "tiktok.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "caption": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "image": {
+                  "authorImage": {
+                    "description": "Author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact.",
+                    "type": "string",
                     "x-anyapi-domain": [
                       "tiktokcdn.com",
                       "tiktokcdn-us.com",
@@ -174,36 +147,121 @@ Extra fields are kept, missing declared fields fail.
                       "ibytedtos.com",
                       "ttcdn-us.com",
                       "lh3.googleusercontent.com"
-                    ],
+                    ]
+                  },
+                  "authorName": {
+                    "description": "Author's display name.",
+                    "type": "string"
+                  },
+                  "authorUserId": {
+                    "description": "Author's numeric TikTok user id.",
+                    "type": "string"
+                  },
+                  "authorVerified": {
+                    "description": "Whether the author's account carries a TikTok verification badge. Null when the serving source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "caption": {
+                    "description": "Populated whenever the provider has data for the entity.",
                     "type": "string",
-                    "description": "URL of the video's cover/thumbnail image. A signed, short-lived TikTok CDN URL (typically expires within about a day; query params are load-bearing and kept intact), often served as HEIC rather than JPEG, so fetch it promptly and transcode if you need broad browser support. Absent when the upstream provides no cover."
-                  },
-                  "views": {
-                    "type": "integer"
-                  },
-                  "likes": {
-                    "type": "integer"
+                    "x-anyapi-must-populate": true
                   },
                   "comments": {
                     "type": "integer"
                   },
                   "createdUtc": {
-                    "x-anyapi-must-populate": true,
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
                     "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
+                    "x-anyapi-must-populate": true
+                  },
+                  "durationSeconds": {
+                    "description": "Video duration in seconds.",
+                    "type": "number"
+                  },
+                  "hashtags": {
+                    "description": "Hashtags carried in the caption, without the leading #. Empty when the post uses none; @-mentions are excluded.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "URL of the video's cover/thumbnail image. A signed, short-lived TikTok CDN URL (typically expires within about a day; query params are load-bearing and kept intact), often served as HEIC rather than JPEG, so fetch it promptly and transcode if you need broad browser support. Absent when the upstream provides no cover.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "tiktokcdn.com",
+                      "tiktokcdn-us.com",
+                      "tiktokcdn-eu.com",
+                      "ibyteimg.com",
+                      "ibytedtos.com",
+                      "ttcdn-us.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "isPinned": {
+                    "description": "Whether the video is pinned to the top of the creator's profile grid.",
+                    "type": "boolean"
+                  },
+                  "likes": {
+                    "type": "integer"
+                  },
+                  "locationName": {
+                    "description": "Name of the place the video is tagged at. Absent when the video has no location tag. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "paidPartnership": {
+                    "description": "Whether the video is labeled as a paid partnership. Null when the serving source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
                   "saves": {
                     "type": "integer"
                   },
                   "shares": {
-                    "type": "integer",
-                    "description": "Share count."
+                    "description": "Share count.",
+                    "type": "integer"
                   },
-                  "durationSeconds": {
-                    "type": "number",
-                    "description": "Video duration in seconds."
+                  "soundAuthor": {
+                    "description": "Credited author of the sound. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "soundClipId": {
+                    "description": "Id of the sound the video uses. Pass it to tiktok.song or tiktok.song_videos as clipId. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "soundTitle": {
+                    "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "tiktok.com",
+                    "x-anyapi-must-populate": true
                   },
                   "videoUrl": {
+                    "description": "Playable video URL. Signed and short-lived, so the query string is load-bearing and kept intact.",
+                    "type": "string",
                     "x-anyapi-domain": [
                       "tiktokcdn.com",
                       "tiktokcdn-us.com",
@@ -213,101 +271,50 @@ Extra fields are kept, missing declared fields fail.
                       "tiktokv.eu",
                       "tiktok.com",
                       "tokcdn.com"
-                    ],
-                    "type": "string",
-                    "description": "Playable video URL. Signed and short-lived, so the query string is load-bearing and kept intact."
+                    ]
                   },
-                  "authorHandle": {
-                    "type": "string",
-                    "description": "Author's TikTok handle, without the leading @."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Author's display name."
-                  },
-                  "authorUserId": {
-                    "type": "string",
-                    "description": "Author's numeric TikTok user id."
-                  },
-                  "authorImage": {
-                    "x-anyapi-domain": [
-                      "tiktokcdn.com",
-                      "tiktokcdn-us.com",
-                      "tiktokcdn-eu.com",
-                      "ibyteimg.com",
-                      "ibytedtos.com",
-                      "ttcdn-us.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "Author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact."
-                  },
-                  "soundClipId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Id of the sound the video uses. Pass it to tiktok.song or tiktok.song_videos as clipId."
-                  },
-                  "soundTitle": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track. Null when the serving source does not report it."
-                  },
-                  "soundAuthor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Credited author of the sound. Null when the serving source does not report it."
-                  },
-                  "hashtags": {
-                    "type": "array",
-                    "description": "Hashtags carried in the caption, without the leading #. Empty when the post uses none; @-mentions are excluded.",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "isPinned": {
-                    "type": "boolean",
-                    "description": "Whether the video is pinned to the top of the creator's profile grid."
-                  },
-                  "authorFollowers": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "The author's follower count at the time of the request. Some sources round large counts; name `authorFollowers` in requireFields to be served only by a source that returns the exact count. Null when the serving source does not report it."
-                  },
-                  "authorVerified": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ],
-                    "description": "Whether the author's account carries a TikTok verification badge. Null when the serving source does not report it."
-                  },
-                  "locationName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Name of the place the video is tagged at. Absent when the video has no location tag. Null when the serving source does not report it."
-                  },
-                  "paidPartnership": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ],
-                    "description": "Whether the video is labeled as a paid partnership. Null when the serving source does not report it."
+                  "views": {
+                    "type": "integer"
                   }
-                }
-              }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "caption",
+                  "views",
+                  "likes",
+                  "comments",
+                  "createdUtc"
+                ],
+                "type": "object"
+              },
+              "type": "array"
             }
-          }
+          },
+          "required": [
+            "videos",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok profile videos output",
+  "type": "object"
 }
 ```
 
@@ -336,7 +343,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `videos` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

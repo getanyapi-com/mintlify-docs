@@ -96,27 +96,80 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.channel.output.json",
-  "title": "YouTube channel output",
-  "x-anyapi-result-list": false,
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "avatarUrl": {
+              "type": "string",
+              "x-anyapi-domain": [
+                "ggpht.com",
+                "yt3.googleusercontent.com"
+              ]
+            },
+            "channelId": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "description": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "handle": {
+              "description": "The channel's @handle, for example \"@mkbhd\".",
+              "type": "string"
+            },
+            "links": {
+              "description": "The links the channel lists in the Links section of its About page, in the order shown. Empty when the channel lists none, and absent when the serving source does not report links; name `links` in requireFields to be served only by a source that does.",
+              "items": {
+                "properties": {
+                  "title": {
+                    "description": "The label the channel gave the link, when the serving source reports it.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "The link's address, starting with https://.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "subscribers": {
+              "type": "integer"
+            },
+            "title": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "url": {
+              "description": "Canonical URL of the channel page, tracking query parameters stripped.",
+              "type": "string",
+              "x-anyapi-domain": "youtube.com"
+            },
+            "videos": {
+              "type": "integer"
+            },
+            "views": {
+              "description": "Lifetime view count across the channel's videos, or null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
           "required": [
             "channelId",
             "title",
@@ -126,73 +179,27 @@ Extra fields are kept, missing declared fields fail.
             "description",
             "avatarUrl"
           ],
-          "properties": {
-            "channelId": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "title": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "subscribers": {
-              "type": "integer"
-            },
-            "videos": {
-              "type": "integer"
-            },
-            "views": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "Lifetime view count across the channel's videos, or null when the serving source does not report it."
-            },
-            "description": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "avatarUrl": {
-              "x-anyapi-domain": [
-                "ggpht.com",
-                "yt3.googleusercontent.com"
-              ],
-              "type": "string"
-            },
-            "handle": {
-              "type": "string",
-              "description": "The channel's @handle, for example \"@mkbhd\"."
-            },
-            "url": {
-              "x-anyapi-domain": "youtube.com",
-              "type": "string",
-              "description": "Canonical URL of the channel page, tracking query parameters stripped."
-            },
-            "links": {
-              "type": "array",
-              "description": "The links the channel lists in the Links section of its About page, in the order shown. Empty when the channel lists none, and absent when the serving source does not report links; name `links` in requireFields to be served only by a source that does.",
-              "items": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "description": "The label the channel gave the link, when the serving source reports it."
-                  },
-                  "url": {
-                    "type": "string",
-                    "description": "The link's address, starting with https://."
-                  }
-                }
-              }
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube channel output",
+  "type": "object",
+  "x-anyapi-result-list": false
 }
 ```
 
@@ -217,7 +224,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

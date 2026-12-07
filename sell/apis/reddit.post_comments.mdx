@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `reddit.post_comments
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.57 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -93,91 +93,54 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/reddit.post_comments.output.json",
-  "title": "Reddit post comments output",
-  "x-anyapi-result-list": "comments",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "comments",
-            "nextCursor"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue."
-            },
-            "media": {
-              "type": [
-                "array",
-                "null"
-              ],
-              "description": "Photo, video, and GIF attachments on the post. Empty when the post has none; null when the serving source does not report attachments.",
+            "comments": {
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
-                "required": [
-                  "type",
-                  "url"
-                ],
                 "properties": {
-                  "type": {
+                  "author": {
+                    "description": "Commenter username, without the u/ prefix. Populated whenever the provider has data for the entity.",
                     "type": "string",
-                    "description": "One of photo, video, or gif."
+                    "x-anyapi-must-populate": true
+                  },
+                  "body": {
+                    "description": "Comment text, as Markdown. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "Reddit comment ID (base-36, without the t1_ prefix). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "parentId": {
+                    "description": "ID of the comment this one replies to (base-36, without the t1_ prefix). Empty for a top-level comment that replies to the post itself.",
+                    "type": "string"
+                  },
+                  "score": {
+                    "description": "Net score (upvotes minus downvotes) on the comment at fetch time.",
+                    "type": "integer"
                   },
                   "url": {
-                    "x-anyapi-domain": [
-                      "redd.it",
-                      "redditmedia.com",
-                      "redditstatic.com"
-                    ],
+                    "description": "Permalink to the comment on reddit.com. Populated whenever the provider has data for the entity.",
                     "type": "string",
-                    "format": "uri",
-                    "description": "Image URL. For a video or GIF this is the poster/thumbnail frame."
-                  },
-                  "videoUrl": {
-                    "x-anyapi-domain": [
-                      "redd.it",
-                      "redditmedia.com",
-                      "redditstatic.com"
-                    ],
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Playable video file URL. Present only for video and gif items."
-                  },
-                  "width": {
-                    "type": "integer"
-                  },
-                  "height": {
-                    "type": "integer"
+                    "x-anyapi-domain": "reddit.com",
+                    "x-anyapi-must-populate": true
                   }
-                }
-              }
-            },
-            "comments": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "items": {
-                "type": "object",
+                },
                 "required": [
                   "id",
                   "author",
@@ -185,48 +148,90 @@ Extra fields are kept, missing declared fields fail.
                   "url",
                   "createdUtc"
                 ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "media": {
+              "description": "Photo, video, and GIF attachments on the post. Empty when the post has none; null when the serving source does not report attachments.",
+              "items": {
                 "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Reddit comment ID (base-36, without the t1_ prefix)."
+                  "height": {
+                    "type": "integer"
                   },
-                  "parentId": {
-                    "type": "string",
-                    "description": "ID of the comment this one replies to (base-36, without the t1_ prefix). Empty for a top-level comment that replies to the post itself."
-                  },
-                  "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Commenter username, without the u/ prefix."
-                  },
-                  "body": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Comment text, as Markdown."
-                  },
-                  "score": {
-                    "type": "integer",
-                    "description": "Net score (upvotes minus downvotes) on the comment at fetch time."
+                  "type": {
+                    "description": "One of photo, video, or gif.",
+                    "type": "string"
                   },
                   "url": {
-                    "x-anyapi-domain": "reddit.com",
-                    "x-anyapi-must-populate": true,
+                    "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                    "format": "uri",
                     "type": "string",
-                    "description": "Permalink to the comment on reddit.com."
+                    "x-anyapi-domain": [
+                      "redd.it",
+                      "redditmedia.com",
+                      "redditstatic.com"
+                    ]
                   },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
+                  "videoUrl": {
+                    "description": "Playable video file URL. Present only for video and gif items.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "redd.it",
+                      "redditmedia.com",
+                      "redditstatic.com"
+                    ]
+                  },
+                  "width": {
+                    "type": "integer"
                   }
-                }
-              }
+                },
+                "required": [
+                  "type",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "comments",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit post comments output",
+  "type": "object",
+  "x-anyapi-result-list": "comments"
 }
 ```
 
@@ -255,7 +260,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `comments` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

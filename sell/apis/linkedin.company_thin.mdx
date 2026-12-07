@@ -83,26 +83,86 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.company_thin.output.json",
-  "title": "LinkedIn company (basic) output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "companyType": {
+              "description": "Company type, e.g. Privately Held, Public Company.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coverImage": {
+              "description": "Company page cover image URL. The query string is a signed token, so keep the URL intact.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-domain": "licdn.com"
+            },
+            "description": {
+              "description": "Company about/description text. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "employeeCount": {
+              "description": "Reported employee count.",
+              "type": "integer"
+            },
+            "followerCount": {
+              "description": "LinkedIn page follower count.",
+              "type": "integer"
+            },
+            "foundedYear": {
+              "description": "Year the company was founded, or 0 when unknown.",
+              "type": "integer"
+            },
+            "id": {
+              "description": "LinkedIn's numeric company id, as a string.",
+              "type": "string"
+            },
+            "industry": {
+              "description": "Primary industry. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "linkedinUrl": {
+              "description": "Canonical LinkedIn company page URL.",
+              "type": "string",
+              "x-anyapi-domain": "linkedin.com"
+            },
+            "logoUrl": {
+              "description": "Company logo image URL. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": "licdn.com",
+              "x-anyapi-must-populate": true
+            },
+            "name": {
+              "description": "Company name.",
+              "type": "string"
+            },
+            "tagline": {
+              "description": "Company tagline/slogan. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "universalName": {
+              "description": "LinkedIn universal (vanity) name for the company.",
+              "type": "string"
+            },
+            "website": {
+              "description": "Company website URL. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            }
+          },
           "required": [
             "name",
             "description",
@@ -112,82 +172,26 @@ Extra fields are kept, missing declared fields fail.
             "tagline",
             "logoUrl"
           ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "description": "Company name."
-            },
-            "description": {
-              "type": "string",
-              "description": "Company about/description text.",
-              "x-anyapi-must-populate": true
-            },
-            "employeeCount": {
-              "type": "integer",
-              "description": "Reported employee count."
-            },
-            "industry": {
-              "type": "string",
-              "description": "Primary industry.",
-              "x-anyapi-must-populate": true
-            },
-            "website": {
-              "type": "string",
-              "description": "Company website URL.",
-              "x-anyapi-must-populate": true
-            },
-            "tagline": {
-              "type": "string",
-              "description": "Company tagline/slogan.",
-              "x-anyapi-must-populate": true
-            },
-            "logoUrl": {
-              "x-anyapi-domain": "licdn.com",
-              "type": "string",
-              "description": "Company logo image URL.",
-              "x-anyapi-must-populate": true
-            },
-            "id": {
-              "type": "string",
-              "description": "LinkedIn's numeric company id, as a string."
-            },
-            "linkedinUrl": {
-              "x-anyapi-domain": "linkedin.com",
-              "type": "string",
-              "description": "Canonical LinkedIn company page URL."
-            },
-            "universalName": {
-              "type": "string",
-              "description": "LinkedIn universal (vanity) name for the company."
-            },
-            "followerCount": {
-              "type": "integer",
-              "description": "LinkedIn page follower count."
-            },
-            "companyType": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Company type, e.g. Privately Held, Public Company."
-            },
-            "foundedYear": {
-              "type": "integer",
-              "description": "Year the company was founded, or 0 when unknown."
-            },
-            "coverImage": {
-              "x-anyapi-domain": "licdn.com",
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Company page cover image URL. The query string is a signed token, so keep the URL intact."
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn company (basic) output",
+  "type": "object"
 }
 ```
 
@@ -214,7 +218,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

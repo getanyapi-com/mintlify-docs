@@ -85,26 +85,85 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok.profile.output.json",
-  "title": "TikTok profile output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "avatarUrl": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "ibyteimg.com",
+                "ibytedtos.com",
+                "ttcdn-us.com",
+                "lh3.googleusercontent.com"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "bio": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "displayName": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "externalUrl": {
+              "description": "The single link the account publishes in its bio, normalized to an absolute URL. Absent when the account publishes no link. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "followers": {
+              "type": "integer"
+            },
+            "following": {
+              "type": "integer"
+            },
+            "handle": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "private": {
+              "description": "Whether the account is private.",
+              "type": "boolean"
+            },
+            "secUid": {
+              "description": "TikTok's sec_uid: the opaque account identifier TikTok's own web and app endpoints key on, and the id most third-party TikTok tools ask for.",
+              "type": "string"
+            },
+            "userId": {
+              "description": "TikTok's numeric internal user id for the account. Unlike the handle it never changes, so store it as the account's key. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "videos": {
+              "type": "integer"
+            }
+          },
           "required": [
             "handle",
             "displayName",
@@ -116,77 +175,26 @@ Extra fields are kept, missing declared fields fail.
             "verified",
             "avatarUrl"
           ],
-          "properties": {
-            "handle": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "userId": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "TikTok's numeric internal user id for the account. Unlike the handle it never changes, so store it as the account's key."
-            },
-            "secUid": {
-              "type": "string",
-              "description": "TikTok's sec_uid: the opaque account identifier TikTok's own web and app endpoints key on, and the id most third-party TikTok tools ask for."
-            },
-            "displayName": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "followers": {
-              "type": "integer"
-            },
-            "following": {
-              "type": "integer"
-            },
-            "likes": {
-              "type": "integer"
-            },
-            "videos": {
-              "type": "integer"
-            },
-            "bio": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "verified": {
-              "type": "boolean"
-            },
-            "avatarUrl": {
-              "x-anyapi-domain": [
-                "tiktokcdn.com",
-                "tiktokcdn-us.com",
-                "tiktokcdn-eu.com",
-                "ibyteimg.com",
-                "ibytedtos.com",
-                "ttcdn-us.com",
-                "lh3.googleusercontent.com"
-              ],
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "externalUrl": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "The single link the account publishes in its bio, normalized to an absolute URL. Absent when the account publishes no link."
-            },
-            "private": {
-              "type": "boolean",
-              "description": "Whether the account is private."
-            },
-            "createdUtc": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok profile output",
+  "type": "object"
 }
 ```
 
@@ -214,7 +222,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

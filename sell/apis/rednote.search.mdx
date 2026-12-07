@@ -93,140 +93,144 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/rednote.search.output.json",
-  "title": "RedNote (Xiaohongshu) search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when matching notes were found; false when the search returned nothing."
-    },
     "data": {
+      "description": "Wrapper holding the notes array plus pagination, or null when nothing was found.",
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of notes, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "notes": {
+              "description": "Notes matching the search. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "authorImage": {
+                    "description": "URL of the author's avatar. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "xhscdn.com",
+                      "rednotecdn.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorNickname": {
+                    "description": "Display name of the note author. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorRedId": {
+                    "description": "Author's public RedNote ID. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorUserId": {
+                    "description": "Identifier of the note author. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "collectCount": {
+                    "description": "Number of times the note was collected.",
+                    "type": "integer"
+                  },
+                  "commentCount": {
+                    "description": "Number of comments on the note.",
+                    "type": "integer"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "description": {
+                    "description": "Short preview of the note text, often cut off mid-sentence; it is not the full note. Pass this noteId to rednote.note for the full text. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "URL of the note cover image. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "xhscdn.com",
+                      "rednotecdn.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "likeCount": {
+                    "description": "Number of likes on the note.",
+                    "type": "integer"
+                  },
+                  "noteId": {
+                    "description": "Note identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "shareCount": {
+                    "description": "Number of times the note was shared.",
+                    "type": "integer"
+                  },
+                  "title": {
+                    "description": "Note title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "type": {
+                    "description": "Note type, e.g. \"normal\" or \"video\". Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "updatedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "xsecToken": {
+                    "description": "Security token required to fetch the note's full detail. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "noteId"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
           "required": [
             "notes",
             "nextCursor"
           ],
-          "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of notes, or null when this lane has no more. Pass it back as cursor to continue."
-            },
-            "notes": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": [
-                  "noteId"
-                ],
-                "properties": {
-                  "noteId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Note identifier."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Note title."
-                  },
-                  "description": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Short preview of the note text, often cut off mid-sentence; it is not the full note. Pass this noteId to rednote.note for the full text."
-                  },
-                  "type": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Note type, e.g. \"normal\" or \"video\"."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "xhscdn.com",
-                      "rednotecdn.com"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "URL of the note cover image."
-                  },
-                  "likeCount": {
-                    "type": "integer",
-                    "description": "Number of likes on the note."
-                  },
-                  "commentCount": {
-                    "type": "integer",
-                    "description": "Number of comments on the note."
-                  },
-                  "collectCount": {
-                    "type": "integer",
-                    "description": "Number of times the note was collected."
-                  },
-                  "shareCount": {
-                    "type": "integer",
-                    "description": "Number of times the note was shared."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "authorUserId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Identifier of the note author."
-                  },
-                  "authorNickname": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Display name of the note author."
-                  },
-                  "authorImage": {
-                    "x-anyapi-domain": [
-                      "xhscdn.com",
-                      "rednotecdn.com"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "URL of the author's avatar."
-                  },
-                  "authorRedId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Author's public RedNote ID."
-                  },
-                  "xsecToken": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Security token required to fetch the note's full detail."
-                  },
-                  "updatedUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  }
-                }
-              },
-              "description": "Notes matching the search."
-            }
-          }
+          "type": "object"
         }
+      ]
+    },
+    "found": {
+      "description": "True when matching notes were found; false when the search returned nothing.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
       ],
-      "description": "Wrapper holding the notes array plus pagination, or null when nothing was found."
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "RedNote (Xiaohongshu) search output",
+  "type": "object"
 }
 ```
 
@@ -265,7 +269,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `notes` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

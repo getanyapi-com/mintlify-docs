@@ -101,48 +101,51 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/pinterest.search.output.json",
-  "title": "Pinterest search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Matching Pinterest records: pin or board title, description, image/video URL, creator, and link.",
+              "description": "Matching Pinterest records: pin or board title, description, image/video URL, creator, and link. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
-                "required": [
-                  "id",
-                  "url",
-                  "title"
-                ],
                 "properties": {
+                  "author": {
+                    "description": "Username (handle) of the account that saved the pin.",
+                    "type": "string"
+                  },
+                  "authorName": {
+                    "description": "Display name of the account that saved the pin.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "The pin's full description text, or null when the source does not provide it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "id": {
+                    "description": "Usually the numeric Pinterest pin id, the number in https://www.pinterest.com/pin/<id>/, which Pinterest Pin accepts as pinId. Some results carry an opaque token starting with e1_ instead; Pinterest Pin does not accept it, and that result's url may not open the pin.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "URL of the pin's full-size image; for a video pin, its cover image.",
                     "type": "string",
-                    "description": "Usually the numeric Pinterest pin id, the number in https://www.pinterest.com/pin/<id>/, which Pinterest Pin accepts as pinId. Some results carry an opaque token starting with e1_ instead; Pinterest Pin does not accept it, and that result's url may not open the pin."
+                    "x-anyapi-domain": "pinimg.com"
+                  },
+                  "title": {
+                    "description": "Pin title, or the pin's description when the pin has no title.",
+                    "type": "string"
                   },
                   "url": {
+                    "description": "Link to the pin on Pinterest. When id is an opaque e1_ token, this link may not open the pin. Populated whenever the provider has data for the entity.",
+                    "type": "string",
                     "x-anyapi-domain": [
                       "pinterest.com",
                       "pinterest.co.uk",
@@ -189,57 +192,58 @@ Extra fields are kept, missing declared fields fail.
                       "pinterest.uk",
                       "pinterest.vn"
                     ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Link to the pin on Pinterest. When id is an opaque e1_ token, this link may not open the pin."
-                  },
-                  "title": {
-                    "type": "string",
-                    "description": "Pin title, or the pin's description when the pin has no title."
-                  },
-                  "description": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "The pin's full description text, or null when the source does not provide it."
-                  },
-                  "image": {
-                    "x-anyapi-domain": "pinimg.com",
-                    "type": "string",
-                    "description": "URL of the pin's full-size image; for a video pin, its cover image."
+                    "x-anyapi-must-populate": true
                   },
                   "videoUrl": {
-                    "x-anyapi-domain": "pinimg.com",
+                    "description": "Streaming (HLS) URL of the pin's video, or null when the pin is not a video or the source does not provide it.",
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "Streaming (HLS) URL of the pin's video, or null when the pin is not a video or the source does not provide it."
-                  },
-                  "author": {
-                    "type": "string",
-                    "description": "Username (handle) of the account that saved the pin."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Display name of the account that saved the pin."
+                    "x-anyapi-domain": "pinimg.com"
                   }
-                }
-              }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "title"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             },
             "nextCursor": {
+              "description": "Opaque cursor for the next page of results, or null/empty when there are no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of results, or null/empty when there are no more. Pass it back as cursor to continue."
+              ]
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Pinterest search output",
+  "type": "object"
 }
 ```
 
@@ -265,7 +269,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

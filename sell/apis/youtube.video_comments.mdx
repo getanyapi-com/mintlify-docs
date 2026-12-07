@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `youtube.video_commen
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.38 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.36 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -95,44 +95,69 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.video_comments.output.json",
-  "title": "YouTube video comments output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "comments",
-            "nextCursor"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue."
-            },
             "comments": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "author": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorAvatarUrl": {
+                    "description": "URL of the comment author's avatar image.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ggpht.com",
+                      "yt3.googleusercontent.com"
+                    ]
+                  },
+                  "authorId": {
+                    "description": "The comment author's YouTube channel ID.",
+                    "type": "string"
+                  },
+                  "authorUrl": {
+                    "description": "Canonical URL of the comment author's channel, tracking query parameters stripped.",
+                    "type": "string",
+                    "x-anyapi-domain": "youtube.com"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "likes": {
+                    "description": "Number of likes on the comment. Some sources round large counts (291K instead of the exact figure); name `likes` in requireFields to be served only by a source that returns the exact count.",
+                    "type": "integer"
+                  },
+                  "publishedTime": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "replies": {
+                    "type": "integer"
+                  },
+                  "repliesContinuationToken": {
+                    "description": "Token for this comment's replies. Pass it as continuationToken to youtube.comment_replies. Absent when the comment has no replies or the serving source does not return one.",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "text",
@@ -141,59 +166,43 @@ Extra fields are kept, missing declared fields fail.
                   "replies",
                   "publishedTime"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "likes": {
-                    "type": "integer",
-                    "description": "Number of likes on the comment. Some sources round large counts (291K instead of the exact figure); name `likes` in requireFields to be served only by a source that returns the exact count."
-                  },
-                  "replies": {
-                    "type": "integer"
-                  },
-                  "publishedTime": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "The comment author's YouTube channel ID."
-                  },
-                  "authorUrl": {
-                    "x-anyapi-domain": "youtube.com",
-                    "type": "string",
-                    "description": "Canonical URL of the comment author's channel, tracking query parameters stripped."
-                  },
-                  "authorAvatarUrl": {
-                    "x-anyapi-domain": [
-                      "ggpht.com",
-                      "yt3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the comment author's avatar image."
-                  },
-                  "repliesContinuationToken": {
-                    "type": "string",
-                    "description": "Token for this comment's replies. Pass it as continuationToken to youtube.comment_replies. Absent when the comment has no replies or the serving source does not return one."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "comments",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube video comments output",
+  "type": "object"
 }
 ```
 
@@ -222,7 +231,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `comments` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

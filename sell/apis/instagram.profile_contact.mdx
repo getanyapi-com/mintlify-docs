@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.profile_co
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$1.46 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$1.47 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -89,21 +89,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/instagram.profile_contact.output.json",
-  "title": "Instagram profile contact output",
-  "x-anyapi-result-list": false,
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when the Instagram account exists. An account that publishes no contact details is still found, with empty email and phone lists."
-    },
     "data": {
       "description": "The account and the contact details it publishes, or null when no such account exists.",
       "oneOf": [
@@ -111,96 +98,113 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "bio": {
+              "description": "Profile biography text.",
+              "type": "string"
+            },
+            "bioLinks": {
+              "description": "Every link the account publishes in its bio, in the order Instagram returns them. Null when this source does not report them.",
+              "items": {
+                "properties": {
+                  "title": {
+                    "description": "Display label for the link, empty when the account set none.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Destination URL, exactly as the account published it.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "displayName": {
+              "description": "Account display name.",
+              "type": "string"
+            },
+            "emails": {
+              "description": "Every email address found for the account: the contact-button address plus any address written into the bio, deduplicated. Empty when the account publishes none. Populated whenever the provider has data for the entity.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "externalUrl": {
+              "description": "The website link on the profile. Absent when the account publishes no link.",
+              "type": "string"
+            },
+            "handle": {
+              "description": "Instagram username without the leading @. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "isBusiness": {
+              "description": "Whether Instagram flags the account as a business account. Null when this source does not report it.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "phones": {
+              "description": "Phone numbers found for the account. A number read from the bio (written with + and a country code) is in E.164 form; a contact number a source supplies is as the source writes it, and a number found both ways appears once when the source writes it with its country code. Empty when none is found.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "private": {
+              "description": "Whether the account is private.",
+              "type": "boolean"
+            },
+            "publicEmail": {
+              "description": "The address behind the profile's Email contact button, as the account owner entered it. Absent when the account publishes no contact email. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "publicPhone": {
+              "description": "The number behind the profile's Call or Text contact button, as the account owner entered it. Absent when the account publishes no contact phone.",
+              "type": "string"
+            },
+            "verified": {
+              "description": "Whether the account carries Instagram's verified badge.",
+              "type": "boolean"
+            }
+          },
           "required": [
             "handle",
             "emails"
           ],
-          "properties": {
-            "handle": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Instagram username without the leading @."
-            },
-            "displayName": {
-              "type": "string",
-              "description": "Account display name."
-            },
-            "bio": {
-              "type": "string",
-              "description": "Profile biography text."
-            },
-            "verified": {
-              "type": "boolean",
-              "description": "Whether the account carries Instagram's verified badge."
-            },
-            "private": {
-              "type": "boolean",
-              "description": "Whether the account is private."
-            },
-            "publicEmail": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "The address behind the profile's Email contact button, as the account owner entered it. Absent when the account publishes no contact email."
-            },
-            "publicPhone": {
-              "type": "string",
-              "description": "The number behind the profile's Call or Text contact button, as the account owner entered it. Absent when the account publishes no contact phone."
-            },
-            "externalUrl": {
-              "type": "string",
-              "description": "The website link on the profile. Absent when the account publishes no link."
-            },
-            "emails": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Every email address found for the account: the contact-button address plus any address written into the bio, deduplicated. Empty when the account publishes none."
-            },
-            "phones": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Phone numbers found for the account. A number read from the bio (written with + and a country code) is in E.164 form; a contact number a source supplies is as the source writes it, and a number found both ways appears once when the source writes it with its country code. Empty when none is found."
-            },
-            "isBusiness": {
-              "type": [
-                "boolean",
-                "null"
-              ],
-              "description": "Whether Instagram flags the account as a business account. Null when this source does not report it."
-            },
-            "bioLinks": {
-              "type": [
-                "array",
-                "null"
-              ],
-              "description": "Every link the account publishes in its bio, in the order Instagram returns them. Null when this source does not report them.",
-              "items": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "description": "Display label for the link, empty when the account set none."
-                  },
-                  "url": {
-                    "type": "string",
-                    "description": "Destination URL, exactly as the account published it."
-                  }
-                }
-              }
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "True when the Instagram account exists. An account that publishes no contact details is still found, with empty email and phone lists.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Instagram profile contact output",
+  "type": "object",
+  "x-anyapi-result-list": false
 }
 ```
 
@@ -225,7 +229,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

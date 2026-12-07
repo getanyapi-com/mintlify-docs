@@ -98,194 +98,198 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "x-anyapi-result-list": false,
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok.video_download.output.json",
-  "title": "TikTok Video Download output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "False when the post is deleted or private. A photo-mode post can also come back false; when it comes back true, videoUrl and sdVideoUrl carry its music, not a video, and watermarkedUrl is usually absent (use tiktok.photos for its images)."
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "authorFollowers": {
+              "description": "The author's follower count at the time of the request. Null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "authorHandle": {
+              "description": "Author's TikTok handle, without the leading @.",
+              "type": "string"
+            },
+            "authorImage": {
+              "description": "Author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "ibyteimg.com",
+                "ibytedtos.com",
+                "ttcdn-us.com",
+                "lh3.googleusercontent.com"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "authorName": {
+              "description": "Author's display name.",
+              "type": "string"
+            },
+            "authorUserId": {
+              "description": "Author's numeric TikTok user id.",
+              "type": "string"
+            },
+            "authorVerified": {
+              "description": "Whether the author's account carries a TikTok verification badge. Null when the serving source does not report it.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "caption": {
+              "description": "Post caption.",
+              "type": "string"
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+              "type": "number"
+            },
+            "durationSeconds": {
+              "description": "Length of the video in seconds.",
+              "type": "number"
+            },
+            "hashtags": {
+              "description": "Hashtags carried in the caption, without the leading #. Empty when the post uses none; @-mentions are excluded.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "height": {
+              "description": "Pixel height of the file in videoUrl.",
+              "type": "integer"
+            },
+            "id": {
+              "description": "TikTok video id. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "image": {
+              "description": "Cover image for the video. A signed, short-lived TikTok CDN URL, often served as HEIC rather than JPEG, so fetch it promptly and transcode if you need broad browser support.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "ibyteimg.com",
+                "ibytedtos.com",
+                "ttcdn-us.com",
+                "lh3.googleusercontent.com"
+              ]
+            },
+            "region": {
+              "description": "Two-letter region code the video was published from.",
+              "type": "string"
+            },
+            "sdVideoUrl": {
+              "description": "Standard-resolution H.264 MP4 without the watermark (often 720p), playable in every browser; the same file as videoUrl when the source has no higher-resolution file. On a photo-mode post, the post's music. Signed and short-lived on the same terms as videoUrl.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "tiktokv.com",
+                "tiktokv.us",
+                "tiktokv.eu",
+                "tiktok.com",
+                "tokcdn.com"
+              ]
+            },
+            "soundAuthor": {
+              "description": "Credited author of the sound. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "soundClipId": {
+              "description": "Id of the sound the video uses. Pass it to tiktok.song or tiktok.song_videos as clipId. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "soundTitle": {
+              "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track. Some sources answer in another language (\"原声\" for original sound). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "url": {
+              "description": "Canonical TikTok URL of the video.",
+              "type": "string",
+              "x-anyapi-domain": "tiktok.com"
+            },
+            "videoUrl": {
+              "description": "Direct MP4 without the TikTok watermark or handle overlay, at the highest resolution the source has: often 1080p and often encoded as H.265 (HEVC), which some browsers such as Firefox cannot play; use sdVideoUrl for those. On a photo-mode post it is the post's music, an audio file (MP4 or MP3), not a video. A signed, short-lived TikTok CDN URL, so fetch it promptly; the query params are the signature and must be kept intact. Send no cookies with the request - a tt_chain_token cookie makes the CDN answer 403. Still returned when the creator has turned off downloads: it is then the clean file TikTok streams for playback. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "tiktokv.com",
+                "tiktokv.us",
+                "tiktokv.eu",
+                "tiktok.com",
+                "tokcdn.com"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "watermarkedUrl": {
+              "description": "Direct MP4 carrying TikTok's watermark and the creator's handle, the same file TikTok's own save button produces. Signed and short-lived on the same terms as videoUrl. Absent when the creator has turned off downloads, because TikTok then publishes no watermarked file. Usually absent on a photo-mode post.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "tiktokv.com",
+                "tiktokv.us",
+                "tiktokv.eu",
+                "tiktok.com",
+                "tokcdn.com"
+              ]
+            },
+            "width": {
+              "description": "Pixel width of the file in videoUrl.",
+              "type": "integer"
+            }
+          },
           "required": [
             "id",
             "videoUrl"
           ],
-          "properties": {
-            "id": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "TikTok video id."
-            },
-            "videoUrl": {
-              "x-anyapi-domain": [
-                "tiktokcdn.com",
-                "tiktokcdn-us.com",
-                "tiktokcdn-eu.com",
-                "tiktokv.com",
-                "tiktokv.us",
-                "tiktokv.eu",
-                "tiktok.com",
-                "tokcdn.com"
-              ],
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "format": "uri",
-              "description": "Direct MP4 without the TikTok watermark or handle overlay, at the highest resolution the source has: often 1080p and often encoded as H.265 (HEVC), which some browsers such as Firefox cannot play; use sdVideoUrl for those. On a photo-mode post it is the post's music, an audio file (MP4 or MP3), not a video. A signed, short-lived TikTok CDN URL, so fetch it promptly; the query params are the signature and must be kept intact. Send no cookies with the request - a tt_chain_token cookie makes the CDN answer 403. Still returned when the creator has turned off downloads: it is then the clean file TikTok streams for playback."
-            },
-            "sdVideoUrl": {
-              "x-anyapi-domain": [
-                "tiktokcdn.com",
-                "tiktokcdn-us.com",
-                "tiktokcdn-eu.com",
-                "tiktokv.com",
-                "tiktokv.us",
-                "tiktokv.eu",
-                "tiktok.com",
-                "tokcdn.com"
-              ],
-              "type": "string",
-              "format": "uri",
-              "description": "Standard-resolution H.264 MP4 without the watermark (often 720p), playable in every browser; the same file as videoUrl when the source has no higher-resolution file. On a photo-mode post, the post's music. Signed and short-lived on the same terms as videoUrl."
-            },
-            "watermarkedUrl": {
-              "x-anyapi-domain": [
-                "tiktokcdn.com",
-                "tiktokcdn-us.com",
-                "tiktokcdn-eu.com",
-                "tiktokv.com",
-                "tiktokv.us",
-                "tiktokv.eu",
-                "tiktok.com",
-                "tokcdn.com"
-              ],
-              "type": "string",
-              "format": "uri",
-              "description": "Direct MP4 carrying TikTok's watermark and the creator's handle, the same file TikTok's own save button produces. Signed and short-lived on the same terms as videoUrl. Absent when the creator has turned off downloads, because TikTok then publishes no watermarked file. Usually absent on a photo-mode post."
-            },
-            "image": {
-              "x-anyapi-domain": [
-                "tiktokcdn.com",
-                "tiktokcdn-us.com",
-                "tiktokcdn-eu.com",
-                "ibyteimg.com",
-                "ibytedtos.com",
-                "ttcdn-us.com",
-                "lh3.googleusercontent.com"
-              ],
-              "type": "string",
-              "format": "uri",
-              "description": "Cover image for the video. A signed, short-lived TikTok CDN URL, often served as HEIC rather than JPEG, so fetch it promptly and transcode if you need broad browser support."
-            },
-            "durationSeconds": {
-              "type": "number",
-              "description": "Length of the video in seconds."
-            },
-            "width": {
-              "type": "integer",
-              "description": "Pixel width of the file in videoUrl."
-            },
-            "height": {
-              "type": "integer",
-              "description": "Pixel height of the file in videoUrl."
-            },
-            "caption": {
-              "type": "string",
-              "description": "Post caption."
-            },
-            "url": {
-              "x-anyapi-domain": "tiktok.com",
-              "type": "string",
-              "description": "Canonical TikTok URL of the video."
-            },
-            "createdUtc": {
-              "type": "number",
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-            },
-            "region": {
-              "type": "string",
-              "description": "Two-letter region code the video was published from."
-            },
-            "authorHandle": {
-              "type": "string",
-              "description": "Author's TikTok handle, without the leading @."
-            },
-            "authorName": {
-              "type": "string",
-              "description": "Author's display name."
-            },
-            "authorUserId": {
-              "type": "string",
-              "description": "Author's numeric TikTok user id."
-            },
-            "authorImage": {
-              "x-anyapi-domain": [
-                "tiktokcdn.com",
-                "tiktokcdn-us.com",
-                "tiktokcdn-eu.com",
-                "ibyteimg.com",
-                "ibytedtos.com",
-                "ttcdn-us.com",
-                "lh3.googleusercontent.com"
-              ],
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact."
-            },
-            "authorFollowers": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "The author's follower count at the time of the request. Null when the serving source does not report it."
-            },
-            "authorVerified": {
-              "type": [
-                "boolean",
-                "null"
-              ],
-              "description": "Whether the author's account carries a TikTok verification badge. Null when the serving source does not report it."
-            },
-            "soundClipId": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Id of the sound the video uses. Pass it to tiktok.song or tiktok.song_videos as clipId."
-            },
-            "soundTitle": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track. Some sources answer in another language (\"原声\" for original sound)."
-            },
-            "soundAuthor": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Credited author of the sound."
-            },
-            "hashtags": {
-              "type": "array",
-              "description": "Hashtags carried in the caption, without the leading #. Empty when the post uses none; @-mentions are excluded.",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "False when the post is deleted or private. A photo-mode post can also come back false; when it comes back true, videoUrl and sdVideoUrl carry its music, not a video, and watermarkedUrl is usually absent (use tiktok.photos for its images).",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok Video Download output",
+  "type": "object",
+  "x-anyapi-result-list": false
 }
 ```
 
@@ -321,7 +325,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

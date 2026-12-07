@@ -87,27 +87,95 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/instagram.basic_profile.output.json",
-  "title": "Instagram Basic Profile output",
-  "x-anyapi-result-list": false,
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "avatarUrl": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": [
+                "fbcdn.net",
+                "cdninstagram.com"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "bio": {
+              "type": "string"
+            },
+            "bioLinks": {
+              "description": "Every link the account publishes in its bio, in the order Instagram returns them. Null when this source does not report them.",
+              "items": {
+                "properties": {
+                  "title": {
+                    "description": "Display label for the link, empty when the account set none.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Destination URL, exactly as the account published it.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "displayName": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "externalUrl": {
+              "type": "string"
+            },
+            "followers": {
+              "type": "integer"
+            },
+            "following": {
+              "type": "integer"
+            },
+            "handle": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "isBusiness": {
+              "description": "Whether Instagram flags the account as a business account. Null when this source does not report it.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "posts": {
+              "description": "Total number of posts on the account. Null when this source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "private": {
+              "type": "boolean"
+            },
+            "userId": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          },
           "required": [
             "userId",
             "handle",
@@ -120,87 +188,27 @@ Extra fields are kept, missing declared fields fail.
             "externalUrl",
             "avatarUrl"
           ],
-          "properties": {
-            "userId": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "handle": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "displayName": {
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "followers": {
-              "type": "integer"
-            },
-            "following": {
-              "type": "integer"
-            },
-            "bio": {
-              "type": "string"
-            },
-            "verified": {
-              "type": "boolean"
-            },
-            "private": {
-              "type": "boolean"
-            },
-            "externalUrl": {
-              "type": "string"
-            },
-            "avatarUrl": {
-              "x-anyapi-domain": [
-                "fbcdn.net",
-                "cdninstagram.com"
-              ],
-              "x-anyapi-must-populate": true,
-              "type": "string"
-            },
-            "posts": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "Total number of posts on the account. Null when this source does not report it."
-            },
-            "bioLinks": {
-              "type": [
-                "array",
-                "null"
-              ],
-              "description": "Every link the account publishes in its bio, in the order Instagram returns them. Null when this source does not report them.",
-              "items": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "description": "Display label for the link, empty when the account set none."
-                  },
-                  "url": {
-                    "type": "string",
-                    "description": "Destination URL, exactly as the account published it."
-                  }
-                }
-              }
-            },
-            "isBusiness": {
-              "type": [
-                "boolean",
-                "null"
-              ],
-              "description": "Whether Instagram flags the account as a business account. Null when this source does not report it."
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Instagram Basic Profile output",
+  "type": "object",
+  "x-anyapi-result-list": false
 }
 ```
 
@@ -226,7 +234,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

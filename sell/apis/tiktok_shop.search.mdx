@@ -113,95 +113,31 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok_shop.search.output.json",
-  "title": "TikTok Shop search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Product records matching the search query: id, title, price, sales count, rating, seller, and product URL.",
+              "description": "Product records matching the search query: id, title, price, sales count, rating, seller, and product URL. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
-                "required": [
-                  "productId",
-                  "title"
-                ],
                 "properties": {
-                  "productId": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "TikTok Shop product id."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Product title."
-                  },
-                  "price": {
-                    "type": "number",
-                    "description": "Current sale price."
-                  },
-                  "originalPrice": {
-                    "type": "number",
-                    "description": "Pre-discount list price. Omitted when the product is not on sale."
-                  },
                   "currency": {
-                    "type": "string",
-                    "description": "ISO currency name, e.g. USD."
-                  },
-                  "rating": {
-                    "type": "number",
-                    "description": "Average review score. Omitted when the product has no rating yet."
-                  },
-                  "soldCount": {
-                    "type": "integer",
-                    "description": "Units sold."
-                  },
-                  "shopName": {
-                    "type": "string",
-                    "description": "Seller shop name."
-                  },
-                  "sellerId": {
-                    "type": "string",
-                    "description": "TikTok Shop seller id, for joining to the seller's other products."
-                  },
-                  "reviewCount": {
-                    "type": "integer",
-                    "description": "Number of reviews. Omitted when the lane that served this request does not report it."
+                    "description": "ISO currency name, e.g. USD.",
+                    "type": "string"
                   },
                   "discountPct": {
-                    "type": "number",
-                    "description": "Discount off the original price as a percentage, e.g. 10 for 10% off. Omitted when the product is not discounted."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "tiktok.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical product detail page URL."
+                    "description": "Discount off the original price as a percentage, e.g. 10 for 10% off. Omitted when the product is not discounted.",
+                    "type": "number"
                   },
                   "image": {
+                    "description": "Product image URL.",
+                    "type": "string",
                     "x-anyapi-domain": [
                       "tiktokcdn.com",
                       "tiktokcdn-us.com",
@@ -210,18 +146,86 @@ Extra fields are kept, missing declared fields fail.
                       "ibytedtos.com",
                       "ttcdn-us.com",
                       "lh3.googleusercontent.com"
-                    ],
+                    ]
+                  },
+                  "originalPrice": {
+                    "description": "Pre-discount list price. Omitted when the product is not on sale.",
+                    "type": "number"
+                  },
+                  "price": {
+                    "description": "Current sale price.",
+                    "type": "number"
+                  },
+                  "productId": {
+                    "description": "TikTok Shop product id. Populated whenever the provider has data for the entity.",
                     "type": "string",
-                    "description": "Product image URL."
+                    "x-anyapi-must-populate": true
+                  },
+                  "rating": {
+                    "description": "Average review score. Omitted when the product has no rating yet.",
+                    "type": "number"
+                  },
+                  "reviewCount": {
+                    "description": "Number of reviews. Omitted when the lane that served this request does not report it.",
+                    "type": "integer"
+                  },
+                  "sellerId": {
+                    "description": "TikTok Shop seller id, for joining to the seller's other products.",
+                    "type": "string"
+                  },
+                  "shopName": {
+                    "description": "Seller shop name.",
+                    "type": "string"
+                  },
+                  "soldCount": {
+                    "description": "Units sold.",
+                    "type": "integer"
+                  },
+                  "title": {
+                    "description": "Product title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical product detail page URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "tiktok.com",
+                    "x-anyapi-must-populate": true
                   }
-                }
-              }
+                },
+                "required": [
+                  "productId",
+                  "title"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok Shop search output",
+  "type": "object"
 }
 ```
 
@@ -249,7 +253,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

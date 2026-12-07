@@ -1044,20 +1044,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.search_accounts.output.json",
-  "title": "LinkedIn Sales Navigator account search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when the page returned at least one company."
-    },
     "data": {
       "description": "The results wrapper, or null when nothing matched.",
       "oneOf": [
@@ -1065,85 +1053,101 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Matching companies, up to 25 per page.",
+              "description": "Matching companies, up to 25 per page. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
                 "description": "A LinkedIn company: name, industry, size, description, and logo, plus a company page URL you can pass to linkedin.company for the full record.",
+                "properties": {
+                  "description": {
+                    "description": "Company description from its LinkedIn page, when it has one. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "employeeCountRange": {
+                    "description": "Company size as stated on its LinkedIn page, one of 1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000, 10001+. It can differ from employeesOnLinkedInText, which counts members. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "employeesOnLinkedInText": {
+                    "description": "How many LinkedIn members list the company as their employer, as LinkedIn displays the number (e.g. '144' or '220K+'). Text, not an integer, because large counts are rounded. It can fall outside the companyHeadcount band searched for.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "LinkedIn company id, the last segment of `url`. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Company logo image URL. The query string is a signed token, so keep the URL intact. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "licdn.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "industry": {
+                    "description": "Company industry, as a LinkedIn industry name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "name": {
+                    "description": "Company name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "LinkedIn company page URL in its numeric-id form (https://www.linkedin.com/company/1035). It opens the company page on LinkedIn, and passing it as `url` to linkedin.company returns the full record. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "url"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "LinkedIn company id, the last segment of `url`."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "LinkedIn company page URL in its numeric-id form (https://www.linkedin.com/company/1035). It opens the company page on LinkedIn, and passing it as `url` to linkedin.company returns the full record."
-                  },
-                  "name": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Company name."
-                  },
-                  "description": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Company description from its LinkedIn page, when it has one."
-                  },
-                  "industry": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Company industry, as a LinkedIn industry name."
-                  },
-                  "employeeCountRange": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Company size as stated on its LinkedIn page, one of 1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000, 10001+. It can differ from employeesOnLinkedInText, which counts members."
-                  },
-                  "employeesOnLinkedInText": {
-                    "type": "string",
-                    "description": "How many LinkedIn members list the company as their employer, as LinkedIn displays the number (e.g. '144' or '220K+'). Text, not an integer, because large counts are rounded. It can fall outside the companyHeadcount band searched for."
-                  },
-                  "image": {
-                    "x-anyapi-domain": "licdn.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Company logo image URL. The query string is a signed token, so keep the URL intact."
-                  }
-                }
-              }
-            },
-            "totalResults": {
-              "type": "integer",
-              "description": "How many companies match the search in total, across every page."
-            },
-            "totalPages": {
-              "type": "integer",
-              "description": "How many pages of up to 25 companies the search has, at most 100."
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             },
             "page": {
-              "type": "integer",
-              "description": "The page this response holds, starting at 1."
+              "description": "The page this response holds, starting at 1.",
+              "type": "integer"
+            },
+            "totalPages": {
+              "description": "How many pages of up to 25 companies the search has, at most 100.",
+              "type": "integer"
+            },
+            "totalResults": {
+              "description": "How many companies match the search in total, across every page.",
+              "type": "integer"
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "True when the page returned at least one company.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn Sales Navigator account search output",
+  "type": "object"
 }
 ```
 
@@ -1175,7 +1179,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

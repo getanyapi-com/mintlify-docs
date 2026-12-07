@@ -97,44 +97,129 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/facebook.profile_reels.output.json",
-  "title": "Facebook profile reels output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when reels were found; false when the lookup returned nothing."
-    },
     "data": {
+      "description": "Wrapper holding the reels array, or null when nothing was found.",
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "reels"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of reels, or null when this lane has no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of reels, or null when this lane has no more. Pass it back as cursor to continue."
+              ]
             },
             "reels": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "The profile's reels. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "authorId": {
+                    "description": "Numeric Facebook id of the page or profile that posted the reel, as a string.",
+                    "type": "string"
+                  },
+                  "authorImage": {
+                    "description": "Profile picture URL of the page or profile that posted the reel.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com",
+                      "fbsbx.com"
+                    ]
+                  },
+                  "authorName": {
+                    "description": "Display name of the page or profile that posted the reel.",
+                    "type": "string"
+                  },
+                  "authorVerified": {
+                    "description": "Whether the posting page or profile carries a Facebook verification badge.",
+                    "type": "boolean"
+                  },
+                  "caption": {
+                    "description": "Reel caption text. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "comments": {
+                    "description": "Comment count on the reel. Null when this source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "durationSeconds": {
+                    "description": "Length of the reel in seconds.",
+                    "type": "number"
+                  },
+                  "feedbackId": {
+                    "description": "Facebook feedback id of the reel, used to fetch its comments.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Facebook post id of the reel, the same id facebook.post returns for it. This is NOT the id in the reel's /reel/ URL; that one is videoId. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "likes": {
+                    "description": "Total reaction count on the reel. Null when this source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "shares": {
+                    "description": "Number of times the reel was shared. Null when this source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "thumbnail": {
+                    "description": "URL of the reel thumbnail image. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com",
+                      "fbsbx.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical URL of the reel. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "videoId": {
+                    "description": "Facebook video id of the reel, the id that appears in its /reel/<id> URL.",
+                    "type": "string"
+                  },
+                  "videoUrl": {
+                    "description": "Playable video file URL of the reel. Null when this source cannot read it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "views": {
+                    "description": "Number of views on the reel.",
+                    "type": "integer"
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -144,117 +229,36 @@ Extra fields are kept, missing declared fields fail.
                   "createdUtc",
                   "videoId"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Facebook post id of the reel, the same id facebook.post returns for it. This is NOT the id in the reel's /reel/ URL; that one is videoId."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "facebook.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical URL of the reel."
-                  },
-                  "caption": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Reel caption text."
-                  },
-                  "views": {
-                    "type": "integer",
-                    "description": "Number of views on the reel."
-                  },
-                  "thumbnail": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com",
-                      "fbsbx.com"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "URL of the reel thumbnail image."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "durationSeconds": {
-                    "type": "number",
-                    "description": "Length of the reel in seconds."
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "Numeric Facebook id of the page or profile that posted the reel, as a string."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Display name of the page or profile that posted the reel."
-                  },
-                  "authorImage": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com",
-                      "fbsbx.com"
-                    ],
-                    "type": "string",
-                    "description": "Profile picture URL of the page or profile that posted the reel."
-                  },
-                  "authorVerified": {
-                    "type": "boolean",
-                    "description": "Whether the posting page or profile carries a Facebook verification badge."
-                  },
-                  "feedbackId": {
-                    "type": "string",
-                    "description": "Facebook feedback id of the reel, used to fetch its comments."
-                  },
-                  "videoId": {
-                    "type": "string",
-                    "description": "Facebook video id of the reel, the id that appears in its /reel/<id> URL."
-                  },
-                  "videoUrl": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com"
-                    ],
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Playable video file URL of the reel. Null when this source cannot read it."
-                  },
-                  "likes": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Total reaction count on the reel. Null when this source does not report it."
-                  },
-                  "comments": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Comment count on the reel. Null when this source does not report it."
-                  },
-                  "shares": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Number of times the reel was shared. Null when this source does not report it."
-                  }
-                }
+                "type": "object"
               },
-              "description": "The profile's reels."
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "reels"
+          ],
+          "type": "object"
         }
+      ]
+    },
+    "found": {
+      "description": "True when reels were found; false when the lookup returned nothing.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
       ],
-      "description": "Wrapper holding the reels array, or null when nothing was found."
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook profile reels output",
+  "type": "object"
 }
 ```
 
@@ -288,7 +292,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `reels` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

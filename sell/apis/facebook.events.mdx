@@ -87,43 +87,84 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/facebook.events.output.json",
-  "title": "Facebook Events output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "nextCursor",
-            "events"
-          ],
           "properties": {
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next page of events, or null when this lane has no more. Pass it back as cursor to continue."
-            },
             "events": {
-              "type": "array",
               "items": {
-                "type": "object",
+                "properties": {
+                  "coverImage": {
+                    "description": "Cover photo image URL of the event.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "dayTimeSentence": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "eventKind": {
+                    "description": "Event kind Facebook reports, e.g. \"PUBLIC_TYPE\".",
+                    "type": "string"
+                  },
+                  "goingCount": {
+                    "type": "integer"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "interestedCount": {
+                    "type": "integer"
+                  },
+                  "isHappeningNow": {
+                    "description": "Whether the event is happening right now.",
+                    "type": "boolean"
+                  },
+                  "isOnline": {
+                    "type": "boolean"
+                  },
+                  "isPast": {
+                    "description": "Whether the event has already finished.",
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "placeId": {
+                    "description": "Numeric Facebook id of the event's place, as a string.",
+                    "type": "string"
+                  },
+                  "placeName": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "startTimestamp": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "name",
@@ -135,73 +176,42 @@ Extra fields are kept, missing declared fields fail.
                   "interestedCount",
                   "goingCount"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "name": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "url": {
-                    "x-anyapi-domain": "facebook.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "dayTimeSentence": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "startTimestamp": {
-                    "x-anyapi-must-populate": true,
-                    "type": "integer"
-                  },
-                  "isOnline": {
-                    "type": "boolean"
-                  },
-                  "placeName": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "interestedCount": {
-                    "type": "integer"
-                  },
-                  "goingCount": {
-                    "type": "integer"
-                  },
-                  "coverImage": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com"
-                    ],
-                    "type": "string",
-                    "description": "Cover photo image URL of the event."
-                  },
-                  "placeId": {
-                    "type": "string",
-                    "description": "Numeric Facebook id of the event's place, as a string."
-                  },
-                  "eventKind": {
-                    "type": "string",
-                    "description": "Event kind Facebook reports, e.g. \"PUBLIC_TYPE\"."
-                  },
-                  "isPast": {
-                    "type": "boolean",
-                    "description": "Whether the event has already finished."
-                  },
-                  "isHappeningNow": {
-                    "type": "boolean",
-                    "description": "Whether the event is happening right now."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of events, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "nextCursor",
+            "events"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook Events output",
+  "type": "object"
 }
 ```
 
@@ -231,7 +241,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `events` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

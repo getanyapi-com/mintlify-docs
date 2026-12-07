@@ -95,58 +95,103 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok_shop.product_reviews.output.json",
-  "title": "TikTok Shop product reviews output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when reviews were found; false when the lookup returned nothing."
-    },
     "data": {
+      "description": "Wrapper holding the reviews array plus totals, or null when nothing was found.",
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "totalReviews",
-            "rating",
-            "hasMore",
-            "reviews"
-          ],
           "properties": {
-            "totalReviews": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "Total number of reviews for the product, or null when the serving source does not report it."
+            "hasMore": {
+              "description": "True when more reviews are available beyond this page.",
+              "type": "boolean"
             },
             "rating": {
+              "description": "Overall product score (1-5), or null when the serving source does not report it.",
               "type": [
                 "number",
                 "null"
-              ],
-              "description": "Overall product score (1-5), or null when the serving source does not report it."
-            },
-            "hasMore": {
-              "type": "boolean",
-              "description": "True when more reviews are available beyond this page."
+              ]
             },
             "reviews": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Product reviews. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "avatarUrl": {
+                    "description": "Reviewer's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "tiktokcdn.com",
+                      "tiktokcdn-us.com",
+                      "tiktokcdn-eu.com",
+                      "ibyteimg.com",
+                      "ibytedtos.com",
+                      "ttcdn-us.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "country": {
+                    "description": "Reviewer's country code.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the review was posted. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Review identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "images": {
+                    "description": "Photos the reviewer attached, as image URLs; empty when the review has none. Some are signed and short-lived, so the query string is kept intact. Omitted when the serving source does not report review photos.",
+                    "items": {
+                      "type": "string",
+                      "x-anyapi-domain": [
+                        "tiktokcdn.com",
+                        "tiktokcdn-us.com",
+                        "tiktokcdn-eu.com",
+                        "ibyteimg.com",
+                        "ibytedtos.com",
+                        "ttcdn-us.com",
+                        "lh3.googleusercontent.com"
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "productId": {
+                    "description": "Identifier of the reviewed product.",
+                    "type": "string"
+                  },
+                  "rating": {
+                    "description": "Star rating for this review (1-5).",
+                    "type": "number"
+                  },
+                  "reviewerName": {
+                    "description": "Display name of the reviewer. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "sku": {
+                    "description": "Variant bought, e.g. \"Color: Black\". Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "text": {
+                    "description": "Review text content. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "verifiedPurchase": {
+                    "description": "True when the review is from a verified purchase.",
+                    "type": "boolean"
+                  }
+                },
                 "required": [
                   "id",
                   "rating",
@@ -157,87 +202,46 @@ Extra fields are kept, missing declared fields fail.
                   "verifiedPurchase",
                   "createdUtc"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Review identifier."
-                  },
-                  "rating": {
-                    "type": "number",
-                    "description": "Star rating for this review (1-5)."
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Review text content."
-                  },
-                  "reviewerName": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Display name of the reviewer."
-                  },
-                  "country": {
-                    "type": "string",
-                    "description": "Reviewer's country code."
-                  },
-                  "sku": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Variant bought, e.g. \"Color: Black\"."
-                  },
-                  "verifiedPurchase": {
-                    "type": "boolean",
-                    "description": "True when the review is from a verified purchase."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the review was posted."
-                  },
-                  "productId": {
-                    "type": "string",
-                    "description": "Identifier of the reviewed product."
-                  },
-                  "avatarUrl": {
-                    "x-anyapi-domain": [
-                      "tiktokcdn.com",
-                      "tiktokcdn-us.com",
-                      "tiktokcdn-eu.com",
-                      "ibyteimg.com",
-                      "ibytedtos.com",
-                      "ttcdn-us.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "Reviewer's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact."
-                  },
-                  "images": {
-                    "type": "array",
-                    "items": {
-                      "x-anyapi-domain": [
-                        "tiktokcdn.com",
-                        "tiktokcdn-us.com",
-                        "tiktokcdn-eu.com",
-                        "ibyteimg.com",
-                        "ibytedtos.com",
-                        "ttcdn-us.com",
-                        "lh3.googleusercontent.com"
-                      ],
-                      "type": "string"
-                    },
-                    "description": "Photos the reviewer attached, as image URLs; empty when the review has none. Some are signed and short-lived, so the query string is kept intact. Omitted when the serving source does not report review photos."
-                  }
-                }
+                "type": "object"
               },
-              "description": "Product reviews."
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "totalReviews": {
+              "description": "Total number of reviews for the product, or null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
             }
-          }
+          },
+          "required": [
+            "totalReviews",
+            "rating",
+            "hasMore",
+            "reviews"
+          ],
+          "type": "object"
         }
+      ]
+    },
+    "found": {
+      "description": "True when reviews were found; false when the lookup returned nothing.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
       ],
-      "description": "Wrapper holding the reviews array plus totals, or null when nothing was found."
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok Shop product reviews output",
+  "type": "object"
 }
 ```
 
@@ -271,7 +275,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `reviews` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

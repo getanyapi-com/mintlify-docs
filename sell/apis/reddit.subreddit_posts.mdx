@@ -129,37 +129,95 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/reddit.subreddit_posts.output.json",
-  "title": "Reddit subreddit posts output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "posts",
-            "nextCursor"
-          ],
           "properties": {
+            "nextCursor": {
+              "description": "Cursor for the next page of results; pass it back as the `cursor` input to fetch the following page. Null when there are no more results.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "posts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "author": {
+                    "description": "Author username, without the u/ prefix. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorId": {
+                    "description": "Reddit account ID of the author, without the t2_ prefix.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Reddit post ID (base-36, without the t3_ prefix). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "isArchived": {
+                    "description": "True when Reddit has archived the thread, which blocks new comments and votes. Archiving is a per-community setting, so an old thread is not necessarily archived. Absent when the source that served this request does not report it, which means unknown rather than false.",
+                    "type": "boolean"
+                  },
+                  "isLocked": {
+                    "description": "True when a moderator has locked the thread, which blocks new comments. Absent when the source that served this request does not report it, which means unknown rather than false.",
+                    "type": "boolean"
+                  },
+                  "nsfw": {
+                    "description": "Whether the post is marked not-safe-for-work.",
+                    "type": "boolean"
+                  },
+                  "numComments": {
+                    "description": "Total number of comments on the post.",
+                    "type": "integer"
+                  },
+                  "permalink": {
+                    "description": "Canonical reddit.com thread path for the post (e.g. \"/r/golang/comments/abc123/...\"). Differs from url, which is the destination link. Empty if the upstream omits it. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "score": {
+                    "description": "Net score (upvotes minus downvotes) at fetch time.",
+                    "type": "integer"
+                  },
+                  "selftext": {
+                    "description": "Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body.",
+                    "type": "string"
+                  },
+                  "subreddit": {
+                    "description": "Subreddit name, without the r/ prefix. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Post title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "upvoteRatio": {
+                    "description": "Share of votes on the post that are upvotes, between 0 and 1.",
+                    "type": "number"
+                  },
+                  "url": {
+                    "description": "The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "title",
@@ -171,89 +229,38 @@ Extra fields are kept, missing declared fields fail.
                   "createdUtc",
                   "subreddit"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Reddit post ID (base-36, without the t3_ prefix)."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Post title."
-                  },
-                  "selftext": {
-                    "type": "string",
-                    "description": "Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body."
-                  },
-                  "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Author username, without the u/ prefix."
-                  },
-                  "score": {
-                    "type": "integer",
-                    "description": "Net score (upvotes minus downvotes) at fetch time."
-                  },
-                  "numComments": {
-                    "type": "integer",
-                    "description": "Total number of comments on the post."
-                  },
-                  "url": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread."
-                  },
-                  "permalink": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical reddit.com thread path for the post (e.g. \"/r/golang/comments/abc123/...\"). Differs from url, which is the destination link. Empty if the upstream omits it."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "subreddit": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Subreddit name, without the r/ prefix."
-                  },
-                  "isArchived": {
-                    "type": "boolean",
-                    "description": "True when Reddit has archived the thread, which blocks new comments and votes. Archiving is a per-community setting, so an old thread is not necessarily archived. Absent when the source that served this request does not report it, which means unknown rather than false."
-                  },
-                  "isLocked": {
-                    "type": "boolean",
-                    "description": "True when a moderator has locked the thread, which blocks new comments. Absent when the source that served this request does not report it, which means unknown rather than false."
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "Reddit account ID of the author, without the t2_ prefix."
-                  },
-                  "nsfw": {
-                    "type": "boolean",
-                    "description": "Whether the post is marked not-safe-for-work."
-                  },
-                  "upvoteRatio": {
-                    "type": "number",
-                    "description": "Share of votes on the post that are upvotes, between 0 and 1."
-                  }
-                }
-              }
-            },
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Cursor for the next page of results; pass it back as the `cursor` input to fetch the following page. Null when there are no more results."
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "posts",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found",
+        "banned",
+        "private"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit subreddit posts output",
+  "type": "object"
 }
 ```
 
@@ -285,7 +292,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`, `banned`, `private`.
 
 ## Example request
 

@@ -105,45 +105,76 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.channel_videos.output.json",
-  "title": "YouTube channel videos output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "videos",
-            "nextCursor"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of videos, or null when this lane has no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of videos, or null when this lane has no more. Pass it back as cursor to continue."
+              ]
             },
             "videos": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "The channel's regular videos, as its Videos tab lists them. Shorts are not included; they are returned by youtube.channel_shorts.",
+              "description": "The channel's regular videos, as its Videos tab lists them. Shorts are not included; they are returned by youtube.channel_shorts. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Some sources only show a relative age such as \"4 days ago\", so the value is estimated from it and can be off by up to the label's unit (a day, a week, a month); name `createdUtc` in requireFields to be served only by a source that returns the exact time. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "URL of the video thumbnail image, tracking query parameters stripped.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ytimg.com",
+                      "youtube.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "lengthText": {
+                    "description": "Video length as YouTube shows it, such as 11:56, or null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "publishedTime": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "youtube.com",
+                      "youtu.be"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "views": {
+                    "description": "Number of views. Some sources round large counts (6.4M instead of 6,474,059); name `views` in requireFields to be served only by a source that returns the exact count.",
+                    "type": "integer"
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -152,59 +183,36 @@ Extra fields are kept, missing declared fields fail.
                   "lengthText",
                   "publishedTime"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "url": {
-                    "x-anyapi-domain": [
-                      "youtube.com",
-                      "youtu.be"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "views": {
-                    "type": "integer",
-                    "description": "Number of views. Some sources round large counts (6.4M instead of 6,474,059); name `views` in requireFields to be served only by a source that returns the exact count."
-                  },
-                  "lengthText": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Video length as YouTube shows it, such as 11:56, or null when the serving source does not report it."
-                  },
-                  "publishedTime": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Some sources only show a relative age such as \"4 days ago\", so the value is estimated from it and can be off by up to the label's unit (a day, a week, a month); name `createdUtc` in requireFields to be served only by a source that returns the exact time. Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "ytimg.com",
-                      "youtube.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the video thumbnail image, tracking query parameters stripped."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "videos",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube channel videos output",
+  "type": "object"
 }
 ```
 
@@ -233,7 +241,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `videos` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

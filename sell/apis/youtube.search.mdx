@@ -115,43 +115,85 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.search.output.json",
-  "title": "YouTube search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "videos"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of results, or null when this lane has no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of results, or null when this lane has no more. Pass it back as cursor to continue."
+              ]
             },
             "videos": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "authorAvatarUrl": {
+                    "description": "URL of the publishing channel's avatar image.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ggpht.com",
+                      "yt3.googleusercontent.com"
+                    ]
+                  },
+                  "authorId": {
+                    "description": "YouTube channel ID of the publishing channel.",
+                    "type": "string"
+                  },
+                  "channel": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time), estimated from the relative age YouTube shows such as \"4 days ago\", so it can be off by up to that label's unit (a day, a week, a month). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "URL of the video thumbnail image, tracking query parameters stripped.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ytimg.com",
+                      "youtube.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "lengthText": {
+                    "type": "string"
+                  },
+                  "publishedTime": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "youtube.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "views": {
+                    "type": "integer"
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -161,67 +203,35 @@ Extra fields are kept, missing declared fields fail.
                   "lengthText",
                   "publishedTime"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "url": {
-                    "x-anyapi-domain": "youtube.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "channel": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "views": {
-                    "type": "integer"
-                  },
-                  "lengthText": {
-                    "type": "string"
-                  },
-                  "publishedTime": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "ytimg.com",
-                      "youtube.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the video thumbnail image, tracking query parameters stripped."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time), estimated from the relative age YouTube shows such as \"4 days ago\", so it can be off by up to that label's unit (a day, a week, a month). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "YouTube channel ID of the publishing channel."
-                  },
-                  "authorAvatarUrl": {
-                    "x-anyapi-domain": [
-                      "ggpht.com",
-                      "yt3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the publishing channel's avatar image."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "videos"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube search output",
+  "type": "object"
 }
 ```
 
@@ -251,7 +261,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `videos` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

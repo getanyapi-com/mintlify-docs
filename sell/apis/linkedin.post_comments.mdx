@@ -96,20 +96,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.post_comments.output.json",
-  "title": "LinkedIn post comments output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether comments were found for the post."
-    },
     "data": {
       "description": "The post comments result, or null when not found.",
       "oneOf": [
@@ -117,110 +105,126 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "The post's comments.",
+              "description": "The post's comments. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "actor": {
+                    "description": "The commenter (a profile or a company).",
+                    "properties": {
+                      "id": {
+                        "description": "LinkedIn identifier of the commenter.",
+                        "type": "string"
+                      },
+                      "image": {
+                        "description": "Profile picture URL of the commenter. Populated whenever the provider has data for the entity.",
+                        "type": "string",
+                        "x-anyapi-domain": "licdn.com",
+                        "x-anyapi-must-populate": true
+                      },
+                      "linkedinUrl": {
+                        "description": "Canonical LinkedIn URL of the commenter. Populated whenever the provider has data for the entity.",
+                        "type": "string",
+                        "x-anyapi-domain": "linkedin.com",
+                        "x-anyapi-must-populate": true
+                      },
+                      "name": {
+                        "description": "Display name of the commenter. Populated whenever the provider has data for the entity.",
+                        "type": "string",
+                        "x-anyapi-must-populate": true
+                      },
+                      "position": {
+                        "description": "Commenter's headline or job title as displayed. Populated whenever the provider has data for the entity.",
+                        "type": "string",
+                        "x-anyapi-must-populate": true
+                      },
+                      "type": {
+                        "description": "Commenter kind, e.g. 'profile' or 'company'.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "commentary": {
+                    "description": "Full text of the comment. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "edited": {
+                    "description": "Whether the comment has been edited.",
+                    "type": "boolean"
+                  },
+                  "engagement": {
+                    "description": "Engagement metrics for the comment.",
+                    "properties": {
+                      "comments": {
+                        "description": "Number of replies to the comment.",
+                        "type": "integer"
+                      },
+                      "likes": {
+                        "description": "Number of likes on the comment.",
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "id": {
+                    "description": "Unique identifier of the comment. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "pinned": {
+                    "description": "Whether the comment is pinned on the post.",
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "description": "Canonical permalink URL of the comment. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "commentary"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Unique identifier of the comment."
-                  },
-                  "commentary": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Full text of the comment."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical permalink URL of the comment."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "pinned": {
-                    "type": "boolean",
-                    "description": "Whether the comment is pinned on the post."
-                  },
-                  "edited": {
-                    "type": "boolean",
-                    "description": "Whether the comment has been edited."
-                  },
-                  "actor": {
-                    "type": "object",
-                    "description": "The commenter (a profile or a company).",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "description": "LinkedIn identifier of the commenter."
-                      },
-                      "name": {
-                        "x-anyapi-must-populate": true,
-                        "type": "string",
-                        "description": "Display name of the commenter."
-                      },
-                      "type": {
-                        "type": "string",
-                        "description": "Commenter kind, e.g. 'profile' or 'company'."
-                      },
-                      "linkedinUrl": {
-                        "x-anyapi-domain": "linkedin.com",
-                        "x-anyapi-must-populate": true,
-                        "type": "string",
-                        "description": "Canonical LinkedIn URL of the commenter."
-                      },
-                      "position": {
-                        "x-anyapi-must-populate": true,
-                        "type": "string",
-                        "description": "Commenter's headline or job title as displayed."
-                      },
-                      "image": {
-                        "x-anyapi-domain": "licdn.com",
-                        "x-anyapi-must-populate": true,
-                        "type": "string",
-                        "description": "Profile picture URL of the commenter."
-                      }
-                    }
-                  },
-                  "engagement": {
-                    "type": "object",
-                    "description": "Engagement metrics for the comment.",
-                    "properties": {
-                      "likes": {
-                        "type": "integer",
-                        "description": "Number of likes on the comment."
-                      },
-                      "comments": {
-                        "type": "integer",
-                        "description": "Number of replies to the comment."
-                      }
-                    }
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether comments were found for the post.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn post comments output",
+  "type": "object"
 }
 ```
 
@@ -253,7 +257,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

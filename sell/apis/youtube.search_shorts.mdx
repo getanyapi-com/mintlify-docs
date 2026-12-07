@@ -90,43 +90,56 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/youtube.search_shorts.output.json",
-  "title": "YouTube Shorts Search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "shorts"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of results, or null when there are no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of results, or null when there are no more. Pass it back as cursor to continue."
+              ]
             },
             "shorts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "description": "Always \"short\": every row here comes from YouTube's Shorts shelf.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "YouTube video id of the Short. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Title of the Short. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Watch URL for the Short. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "youtube.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "views": {
+                    "description": "View count, or 0 when the source did not publish one. Read viewsAvailable before trusting a 0. Rounded as YouTube shows it on Shorts (8.9M, 875K), so counts of 1,000 or more are approximate.",
+                    "type": "integer"
+                  },
+                  "viewsAvailable": {
+                    "description": "False when the source published no view count, so views is a placeholder rather than a measured zero.",
+                    "type": "boolean"
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -135,43 +148,35 @@ Extra fields are kept, missing declared fields fail.
                   "viewsAvailable",
                   "contentType"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "YouTube video id of the Short."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "youtube.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Watch URL for the Short."
-                  },
-                  "title": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Title of the Short."
-                  },
-                  "views": {
-                    "type": "integer",
-                    "description": "View count, or 0 when the source did not publish one. Read viewsAvailable before trusting a 0. Rounded as YouTube shows it on Shorts (8.9M, 875K), so counts of 1,000 or more are approximate."
-                  },
-                  "viewsAvailable": {
-                    "type": "boolean",
-                    "description": "False when the source published no view count, so views is a placeholder rather than a measured zero."
-                  },
-                  "contentType": {
-                    "type": "string",
-                    "description": "Always \"short\": every row here comes from YouTube's Shorts shelf."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "shorts"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube Shorts Search output",
+  "type": "object"
 }
 ```
 
@@ -199,7 +204,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `shorts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

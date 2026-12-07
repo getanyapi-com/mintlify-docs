@@ -1,0 +1,267 @@
+---
+title: "TikTok Followers"
+description: "Sell tiktok.followers on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List the followers of a TikTok account by username, returning each follower's profile basics.
+
+This page is the seller-facing summary of one catalog API, `tiktok.followers`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$0.80 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response's nextCursor, to fetch the next page of followers. |
+| `handle` | string | yes | TikTok username whose followers to list, without the @ prefix (e.g. stoolpresidente). |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `secUid`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a follower that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/tiktok.followers.input.json",
+  "example": {
+    "handle": "stoolpresidente"
+  },
+  "title": "TikTok Followers input",
+  "type": "object",
+  "additionalProperties": false,
+  "x-aliases": {
+    "username": "handle"
+  },
+  "required": [
+    "handle"
+  ],
+  "properties": {
+    "handle": {
+      "type": "string",
+      "description": "TikTok username whose followers to list, without the @ prefix (e.g. stoolpresidente)."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response's nextCursor, to fetch the next page of followers."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "secUid"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `secUid`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a follower that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.followers` | array | yes |  |
+| `data.followers[].avatarUrl` | string | yes |  |
+| `data.followers[].bio` | string | no | Account bio text. |
+| `data.followers[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the account was created. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.followers[].followerCount` | integer | yes |  |
+| `data.followers[].followingCount` | integer | yes |  |
+| `data.followers[].likeCount` | integer or null | no | Total likes the account has received. Null when the serving source does not report it. |
+| `data.followers[].nickname` | string | yes |  |
+| `data.followers[].region` | string | yes |  |
+| `data.followers[].secUid` | string or null | no | TikTok's sec_uid for the account. Pass it to tiktok.profile_reposts or tiktok.profile_playlists. Null when the serving source does not report it. |
+| `data.followers[].userId` | string | yes |  |
+| `data.followers[].username` | string | yes |  |
+| `data.followers[].videoCount` | integer or null | no | Number of videos the account has posted. Null when the serving source does not report it. |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of followers, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.total` | integer | yes |  |
+| `found` | boolean | yes |  |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "followers": {
+              "items": {
+                "properties": {
+                  "avatarUrl": {
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "tiktokcdn.com",
+                      "tiktokcdn-us.com",
+                      "tiktokcdn-eu.com",
+                      "ibytedtos.com",
+                      "lh3.googleusercontent.com",
+                      "platform-lookaside.fbsbx.com",
+                      "graph.facebook.com"
+                    ]
+                  },
+                  "bio": {
+                    "description": "Account bio text.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) the account was created. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "followerCount": {
+                    "type": "integer"
+                  },
+                  "followingCount": {
+                    "type": "integer"
+                  },
+                  "likeCount": {
+                    "description": "Total likes the account has received. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "nickname": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "region": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "secUid": {
+                    "description": "TikTok's sec_uid for the account. Pass it to tiktok.profile_reposts or tiktok.profile_playlists. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "userId": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "username": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "videoCount": {
+                    "description": "Number of videos the account has posted. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "userId",
+                  "username",
+                  "nickname",
+                  "region",
+                  "followerCount",
+                  "followingCount",
+                  "avatarUrl"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of followers, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "nextCursor",
+            "total",
+            "followers"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok Followers output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `nickname`
+- `region`
+- `userId`
+- `username`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `followers` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "handle": "stoolpresidente"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

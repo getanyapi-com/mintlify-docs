@@ -91,20 +91,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.search_posts.output.json",
-  "title": "LinkedIn post search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether matching posts were found."
-    },
     "data": {
       "description": "The search result, or null when not found.",
       "oneOf": [
@@ -112,83 +100,99 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "posts"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue."
+              ]
             },
             "posts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Posts matching the search query.",
+              "description": "Posts matching the search query. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "authorName": {
+                    "description": "Display name of the post's author. Empty when the upstream omits it.",
+                    "type": "string"
+                  },
+                  "authorUrl": {
+                    "description": "Canonical profile URL of the post's author, with tracking query params stripped. Empty when the upstream omits it.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com"
+                  },
+                  "avatarUrl": {
+                    "description": "URL of the post author's profile avatar image.",
+                    "type": "string",
+                    "x-anyapi-domain": "licdn.com"
+                  },
+                  "commentCount": {
+                    "description": "Total number of comments on the post.",
+                    "type": "integer"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "The post's LinkedIn activity ID, as a string. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "reactionCount": {
+                    "description": "Total number of reactions on the post.",
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Text content of the post. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical URL of the post. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "url",
                   "text",
                   "createdUtc"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The post's LinkedIn activity ID, as a string."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical URL of the post."
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Text content of the post."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Display name of the post's author. Empty when the upstream omits it."
-                  },
-                  "authorUrl": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "type": "string",
-                    "description": "Canonical profile URL of the post's author, with tracking query params stripped. Empty when the upstream omits it."
-                  },
-                  "reactionCount": {
-                    "type": "integer",
-                    "description": "Total number of reactions on the post."
-                  },
-                  "commentCount": {
-                    "type": "integer",
-                    "description": "Total number of comments on the post."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "avatarUrl": {
-                    "x-anyapi-domain": "licdn.com",
-                    "type": "string",
-                    "description": "URL of the post author's profile avatar image."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "posts"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether matching posts were found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn post search output",
+  "type": "object"
 }
 ```
 
@@ -217,7 +221,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

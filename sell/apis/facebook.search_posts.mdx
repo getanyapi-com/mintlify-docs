@@ -123,191 +123,195 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/facebook.search_posts.output.json",
-  "title": "Facebook post search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether any matching posts were returned for the query."
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
-            "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Matching public Facebook post records for the query.",
+            "albumPreview": {
+              "description": "Preview of the photos attached to the post.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Numeric Facebook id of the photo, as a string.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "Image URL of the photo.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com",
+                      "fbsbx.com"
+                    ]
+                  },
+                  "type": {
+                    "description": "Kind of attachment, e.g. \"photo\".",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Canonical Facebook URL of the photo.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "authorId": {
+              "description": "Numeric Facebook id of the page or profile that posted, as a string.",
+              "type": "string"
+            },
+            "authorImage": {
+              "description": "Profile picture URL of the page or profile that posted.",
+              "type": "string",
+              "x-anyapi-domain": [
+                "fbcdn.net",
+                "cdninstagram.com",
+                "fbsbx.com"
+              ]
+            },
+            "imagesCount": {
+              "description": "Number of images attached to the post. Null when the source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "items": {
+              "description": "Matching public Facebook post records for the query. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "authorName": {
+                    "description": "Display name of the post's author. Empty when the upstream omits it.",
+                    "type": "string"
+                  },
+                  "authorUrl": {
+                    "description": "Canonical profile URL of the post's author, with tracking query params stripped. Empty when the upstream omits it.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com"
+                  },
+                  "commentCount": {
+                    "description": "Total number of comments on the post.",
+                    "type": "integer"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "The post's numeric Facebook ID, as a string. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "URL of the post's primary image, a signed CDN URL whose query must be kept. Empty for text-only or video posts.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com",
+                      "fbsbx.com"
+                    ]
+                  },
+                  "reactionCount": {
+                    "description": "Total number of reactions on the post.",
+                    "type": "integer"
+                  },
+                  "shareCount": {
+                    "description": "Total number of shares/reshares of the post.",
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "The post's text/message. Empty for media-only posts with no caption.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Canonical URL of the post. A post with no page path keeps the query that identifies it (permalink.php?story_fbid=...&id=...). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "url",
                   "text",
                   "createdUtc"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The post's numeric Facebook ID, as a string."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "facebook.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical URL of the post. A post with no page path keeps the query that identifies it (permalink.php?story_fbid=...&id=...)."
-                  },
-                  "text": {
-                    "type": "string",
-                    "description": "The post's text/message. Empty for media-only posts with no caption."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Display name of the post's author. Empty when the upstream omits it."
-                  },
-                  "authorUrl": {
-                    "x-anyapi-domain": "facebook.com",
-                    "type": "string",
-                    "description": "Canonical profile URL of the post's author, with tracking query params stripped. Empty when the upstream omits it."
-                  },
-                  "reactionCount": {
-                    "type": "integer",
-                    "description": "Total number of reactions on the post."
-                  },
-                  "commentCount": {
-                    "type": "integer",
-                    "description": "Total number of comments on the post."
-                  },
-                  "shareCount": {
-                    "type": "integer",
-                    "description": "Total number of shares/reshares of the post."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com",
-                      "fbsbx.com"
-                    ],
-                    "type": "string",
-                    "description": "URL of the post's primary image, a signed CDN URL whose query must be kept. Empty for text-only or video posts."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  }
-                }
-              }
-            },
-            "type": {
-              "type": "string",
-              "description": "Kind of record Facebook returned, e.g. \"post\"."
-            },
-            "authorId": {
-              "type": "string",
-              "description": "Numeric Facebook id of the page or profile that posted, as a string."
-            },
-            "authorImage": {
-              "x-anyapi-domain": [
-                "fbcdn.net",
-                "cdninstagram.com",
-                "fbsbx.com"
-              ],
-              "type": "string",
-              "description": "Profile picture URL of the page or profile that posted."
-            },
-            "imagesCount": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "Number of images attached to the post. Null when the source does not report it."
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             },
             "reactions": {
-              "type": "object",
               "description": "Reaction counts on the post, broken down by reaction type.",
               "properties": {
-                "like": {
-                  "type": "integer",
-                  "description": "Like reactions."
-                },
-                "love": {
-                  "type": "integer",
-                  "description": "Love reactions."
+                "angry": {
+                  "description": "Angry reactions.",
+                  "type": "integer"
                 },
                 "care": {
-                  "type": "integer",
-                  "description": "Care reactions."
+                  "description": "Care reactions.",
+                  "type": "integer"
                 },
                 "haha": {
-                  "type": "integer",
-                  "description": "Haha reactions."
+                  "description": "Haha reactions.",
+                  "type": "integer"
                 },
-                "wow": {
-                  "type": "integer",
-                  "description": "Wow reactions."
+                "like": {
+                  "description": "Like reactions.",
+                  "type": "integer"
+                },
+                "love": {
+                  "description": "Love reactions.",
+                  "type": "integer"
                 },
                 "sad": {
-                  "type": "integer",
-                  "description": "Sad reactions."
+                  "description": "Sad reactions.",
+                  "type": "integer"
                 },
-                "angry": {
-                  "type": "integer",
-                  "description": "Angry reactions."
+                "wow": {
+                  "description": "Wow reactions.",
+                  "type": "integer"
                 }
-              }
+              },
+              "type": "object"
             },
-            "albumPreview": {
-              "type": "array",
-              "description": "Preview of the photos attached to the post.",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "description": "Numeric Facebook id of the photo, as a string."
-                  },
-                  "type": {
-                    "type": "string",
-                    "description": "Kind of attachment, e.g. \"photo\"."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "facebook.com",
-                    "type": "string",
-                    "description": "Canonical Facebook URL of the photo."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com",
-                      "fbsbx.com"
-                    ],
-                    "type": "string",
-                    "description": "Image URL of the photo."
-                  }
-                }
-              }
+            "type": {
+              "description": "Kind of record Facebook returned, e.g. \"post\".",
+              "type": "string"
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether any matching posts were returned for the query.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook post search output",
+  "type": "object"
 }
 ```
 
@@ -334,7 +338,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

@@ -127,20 +127,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.search_profiles_thin.output.json",
-  "title": "LinkedIn basic profile search output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when at least one profile was returned."
-    },
     "data": {
       "description": "The results wrapper, or null when nothing was found.",
       "oneOf": [
@@ -148,79 +136,95 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Matched profile records (basic fields only).",
+              "description": "Matched profile records (basic fields only). Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
                 "description": "A basic LinkedIn profile record: name, handle, headline, vanity profile URL, and location.",
+                "properties": {
+                  "handle": {
+                    "description": "Public profile identifier (the vanity slug in the URL). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "headline": {
+                    "description": "Profile headline (the tagline under the name). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "LinkedIn member URN id for the profile.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "Profile picture URL.",
+                    "type": "string",
+                    "x-anyapi-domain": "licdn.com"
+                  },
+                  "location": {
+                    "description": "Member's location as a single string (city, region, country).",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Member's display name.",
+                    "type": "string"
+                  },
+                  "premium": {
+                    "description": "Whether the member has LinkedIn Premium.",
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "description": "Canonical LinkedIn vanity profile URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "verified": {
+                    "description": "Whether LinkedIn has verified the member's identity.",
+                    "type": "boolean"
+                  }
+                },
                 "required": [
                   "url"
                 ],
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "description": "LinkedIn member URN id for the profile."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "linkedin.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical LinkedIn vanity profile URL."
-                  },
-                  "handle": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Public profile identifier (the vanity slug in the URL)."
-                  },
-                  "name": {
-                    "type": "string",
-                    "description": "Member's display name."
-                  },
-                  "headline": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Profile headline (the tagline under the name)."
-                  },
-                  "location": {
-                    "type": "string",
-                    "description": "Member's location as a single string (city, region, country)."
-                  },
-                  "image": {
-                    "x-anyapi-domain": "licdn.com",
-                    "type": "string",
-                    "description": "Profile picture URL."
-                  },
-                  "verified": {
-                    "type": "boolean",
-                    "description": "Whether LinkedIn has verified the member's identity."
-                  },
-                  "premium": {
-                    "type": "boolean",
-                    "description": "Whether the member has LinkedIn Premium."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             },
             "nextCursor": {
+              "description": "Opaque cursor for the next page of profiles, or null/empty when there are no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of profiles, or null/empty when there are no more. Pass it back as cursor to continue."
+              ]
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "True when at least one profile was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn basic profile search output",
+  "type": "object"
 }
 ```
 
@@ -248,7 +252,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

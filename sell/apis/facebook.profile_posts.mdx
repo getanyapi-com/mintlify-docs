@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `facebook.profile_pos
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$1.17 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$1.16 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -127,44 +127,165 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/facebook.profile_posts.output.json",
-  "title": "Facebook profile posts output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "posts",
-            "nextCursor"
-          ],
           "properties": {
             "nextCursor": {
+              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue."
+              ]
             },
             "posts": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
+              "description": "Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "author": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorId": {
+                    "description": "Numeric Facebook id of the page or profile that posted, as a string.",
+                    "type": "string"
+                  },
+                  "comments": {
+                    "description": "Comment count on the post.",
+                    "type": "integer"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Preview image or video thumbnail URL for the post.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "likes": {
+                    "description": "Total reaction count on the post.",
+                    "type": "integer"
+                  },
+                  "media": {
+                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
+                    "items": {
+                      "properties": {
+                        "height": {
+                          "description": "Pixel height of the media item, when the lane reports it.",
+                          "type": "integer"
+                        },
+                        "type": {
+                          "description": "One of photo, video, or gif.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ]
+                        },
+                        "videoUrl": {
+                          "description": "Playable video file URL. Present only for video and gif items.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ]
+                        },
+                        "width": {
+                          "description": "Pixel width of the media item, when the lane reports it.",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "reactions": {
+                    "description": "Reaction counts on the post, broken down by reaction type.",
+                    "properties": {
+                      "angry": {
+                        "description": "Angry reactions.",
+                        "type": "integer"
+                      },
+                      "care": {
+                        "description": "Care reactions.",
+                        "type": "integer"
+                      },
+                      "haha": {
+                        "description": "Haha reactions.",
+                        "type": "integer"
+                      },
+                      "like": {
+                        "description": "Like reactions.",
+                        "type": "integer"
+                      },
+                      "love": {
+                        "description": "Love reactions.",
+                        "type": "integer"
+                      },
+                      "sad": {
+                        "description": "Sad reactions.",
+                        "type": "integer"
+                      },
+                      "wow": {
+                        "description": "Wow reactions.",
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "sharedPostText": {
+                    "description": "Text of the post this post shares. Null when the post shares nothing, when the shared post has no readable text, or when the serving source does not report it. To be served by a source that reports it, name `sharedPostText` in `requireFields` from the first page.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "shares": {
+                    "description": "Number of times the post was shared. Null when this source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "text": {
+                    "description": "Text of the post as the page or profile wrote it. On a post that shares another post, this is the words the sharer added. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
                 "required": [
                   "id",
                   "text",
@@ -173,149 +294,36 @@ Extra fields are kept, missing declared fields fail.
                   "createdUtc",
                   "reactions"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Text of the post as the page or profile wrote it. On a post that shares another post, this is the words the sharer added."
-                  },
-                  "url": {
-                    "x-anyapi-domain": "facebook.com",
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "author": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string"
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "media": {
-                    "type": "array",
-                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "url"
-                      ],
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "One of photo, video, or gif."
-                        },
-                        "url": {
-                          "x-anyapi-domain": [
-                            "fbcdn.net",
-                            "cdninstagram.com"
-                          ],
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame."
-                        },
-                        "videoUrl": {
-                          "x-anyapi-domain": [
-                            "fbcdn.net",
-                            "cdninstagram.com"
-                          ],
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Playable video file URL. Present only for video and gif items."
-                        },
-                        "width": {
-                          "type": "integer",
-                          "description": "Pixel width of the media item, when the lane reports it."
-                        },
-                        "height": {
-                          "type": "integer",
-                          "description": "Pixel height of the media item, when the lane reports it."
-                        }
-                      }
-                    }
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "Numeric Facebook id of the page or profile that posted, as a string."
-                  },
-                  "likes": {
-                    "type": "integer",
-                    "description": "Total reaction count on the post."
-                  },
-                  "comments": {
-                    "type": "integer",
-                    "description": "Comment count on the post."
-                  },
-                  "image": {
-                    "x-anyapi-domain": [
-                      "fbcdn.net",
-                      "cdninstagram.com"
-                    ],
-                    "type": "string",
-                    "description": "Preview image or video thumbnail URL for the post."
-                  },
-                  "reactions": {
-                    "type": "object",
-                    "description": "Reaction counts on the post, broken down by reaction type.",
-                    "properties": {
-                      "like": {
-                        "type": "integer",
-                        "description": "Like reactions."
-                      },
-                      "love": {
-                        "type": "integer",
-                        "description": "Love reactions."
-                      },
-                      "care": {
-                        "type": "integer",
-                        "description": "Care reactions."
-                      },
-                      "haha": {
-                        "type": "integer",
-                        "description": "Haha reactions."
-                      },
-                      "wow": {
-                        "type": "integer",
-                        "description": "Wow reactions."
-                      },
-                      "sad": {
-                        "type": "integer",
-                        "description": "Sad reactions."
-                      },
-                      "angry": {
-                        "type": "integer",
-                        "description": "Angry reactions."
-                      }
-                    }
-                  },
-                  "shares": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Number of times the post was shared. Null when this source does not report it."
-                  },
-                  "sharedPostText": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Text of the post this post shares. Null when the post shares nothing, when the shared post has no readable text, or when the serving source does not report it. To be served by a source that reports it, name `sharedPostText` in `requireFields` from the first page."
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "posts",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook profile posts output",
+  "type": "object"
 }
 ```
 
@@ -345,7 +353,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

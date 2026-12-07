@@ -101,154 +101,158 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/twitter.replies.output.json",
-  "title": "X / Twitter post replies output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether the provider returned a reply result. An empty items array is valid and may mean the post has no replies or the target could not be resolved."
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "items"
-          ],
           "properties": {
             "items": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Reply records for the requested post.",
+              "description": "Reply records for the requested post. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "authorHandle": {
+                    "description": "Screen name / handle of the reply's author, without the @ prefix.",
+                    "type": "string"
+                  },
+                  "authorName": {
+                    "description": "Display name of the reply's author. Empty when the upstream omits it.",
+                    "type": "string"
+                  },
+                  "conversationId": {
+                    "description": "Id of the conversation the reply belongs to, as a string.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "The reply's numeric tweet ID, as a string. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "likeCount": {
+                    "description": "Number of likes on this reply.",
+                    "type": "integer"
+                  },
+                  "media": {
+                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
+                    "items": {
+                      "properties": {
+                        "height": {
+                          "description": "Pixel height of the media item, when the lane reports it.",
+                          "type": "integer"
+                        },
+                        "type": {
+                          "description": "One of photo, video, or gif.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": "twimg.com"
+                        },
+                        "videoUrl": {
+                          "description": "Playable video file URL. Present only for video and gif items.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": "twimg.com"
+                        },
+                        "width": {
+                          "description": "Pixel width of the media item, when the lane reports it.",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "quoteCount": {
+                    "description": "Number of quote tweets of this reply.",
+                    "type": "integer"
+                  },
+                  "replyCount": {
+                    "description": "Number of replies to this reply.",
+                    "type": "integer"
+                  },
+                  "repostCount": {
+                    "description": "Number of reposts/retweets of this reply.",
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "The reply's text. Empty for media-only replies with no text.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Canonical x.com URL of the reply, with tracking query params stripped. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "x.com",
+                      "twitter.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "viewCount": {
+                    "description": "Number of views of this reply. Null when the source does not report it, as for posts older than X view counts.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
                 "required": [
                   "id",
                   "url",
                   "text",
                   "createdUtc"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The reply's numeric tweet ID, as a string."
-                  },
-                  "url": {
-                    "x-anyapi-domain": [
-                      "x.com",
-                      "twitter.com"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "Canonical x.com URL of the reply, with tracking query params stripped."
-                  },
-                  "text": {
-                    "type": "string",
-                    "description": "The reply's text. Empty for media-only replies with no text."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Display name of the reply's author. Empty when the upstream omits it."
-                  },
-                  "authorHandle": {
-                    "type": "string",
-                    "description": "Screen name / handle of the reply's author, without the @ prefix."
-                  },
-                  "replyCount": {
-                    "type": "integer",
-                    "description": "Number of replies to this reply."
-                  },
-                  "repostCount": {
-                    "type": "integer",
-                    "description": "Number of reposts/retweets of this reply."
-                  },
-                  "likeCount": {
-                    "type": "integer",
-                    "description": "Number of likes on this reply."
-                  },
-                  "quoteCount": {
-                    "type": "integer",
-                    "description": "Number of quote tweets of this reply."
-                  },
-                  "viewCount": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Number of views of this reply. Null when the source does not report it, as for posts older than X view counts."
-                  },
-                  "createdUtc": {
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "conversationId": {
-                    "type": "string",
-                    "description": "Id of the conversation the reply belongs to, as a string."
-                  },
-                  "media": {
-                    "type": "array",
-                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "url"
-                      ],
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "One of photo, video, or gif."
-                        },
-                        "url": {
-                          "x-anyapi-domain": "twimg.com",
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original."
-                        },
-                        "videoUrl": {
-                          "x-anyapi-domain": "twimg.com",
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Playable video file URL. Present only for video and gif items."
-                        },
-                        "width": {
-                          "type": "integer",
-                          "description": "Pixel width of the media item, when the lane reports it."
-                        },
-                        "height": {
-                          "type": "integer",
-                          "description": "Pixel height of the media item, when the lane reports it."
-                        }
-                      }
-                    }
-                  }
-                }
-              }
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             },
             "nextCursor": {
+              "description": "Opaque cursor for the next page of replies, or null when there are no more. Pass it back as cursor to continue.",
               "type": [
                 "string",
                 "null"
-              ],
-              "description": "Opaque cursor for the next page of replies, or null when there are no more. Pass it back as cursor to continue."
+              ]
             }
-          }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether the provider returned a reply result. An empty items array is valid and may mean the post has no replies or the target could not be resolved.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "X / Twitter post replies output",
+  "type": "object"
 }
 ```
 
@@ -275,7 +279,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

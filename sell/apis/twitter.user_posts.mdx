@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `twitter.user_posts`.
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.33 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -105,20 +105,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/twitter.user_posts.output.json",
-  "title": "X / Twitter user posts output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether the account's Posts-tab timeline was returned."
-    },
     "data": {
       "description": "The Posts-tab timeline page, or null when the account was not found.",
       "oneOf": [
@@ -126,19 +114,144 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "tweets",
-            "nextCursor"
-          ],
           "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next native Posts-tab page, or null when no more pages are available.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "tweets": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Posts in profile order. A pinned post may appear before otherwise reverse-chronological results.",
+              "description": "Posts in profile order. A pinned post may appear before otherwise reverse-chronological results. Populated whenever the provider has data for the entity.",
               "items": {
-                "type": "object",
+                "properties": {
+                  "authorHandle": {
+                    "description": "Handle of the account that posted.",
+                    "type": "string"
+                  },
+                  "authorId": {
+                    "description": "Numeric X user id of the account that posted, as a string.",
+                    "type": "string"
+                  },
+                  "authorImage": {
+                    "description": "Avatar image URL of the account that posted.",
+                    "type": "string",
+                    "x-anyapi-domain": "twimg.com"
+                  },
+                  "authorName": {
+                    "description": "Display name of the account that posted.",
+                    "type": "string"
+                  },
+                  "bookmarks": {
+                    "description": "Number of bookmarks.",
+                    "type": "integer"
+                  },
+                  "conversationId": {
+                    "description": "Id of the conversation the post belongs to, as a string.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "The post's numeric tweet ID, represented as a string. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "isPinned": {
+                    "description": "Whether X marks the post as pinned on the profile, or null when the serving source does not publish it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "isReply": {
+                    "description": "Whether X marks the record as a reply. Certified Posts-tab captures use this for self-thread continuations.",
+                    "type": "boolean"
+                  },
+                  "lang": {
+                    "description": "Language code reported for the post, when available.",
+                    "type": "string"
+                  },
+                  "likes": {
+                    "description": "Number of likes.",
+                    "type": "integer"
+                  },
+                  "media": {
+                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
+                    "items": {
+                      "properties": {
+                        "height": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "description": "One of photo, video, or gif.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": "twimg.com"
+                        },
+                        "videoUrl": {
+                          "description": "Playable video file URL. Present only for video and gif items.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": "twimg.com"
+                        },
+                        "width": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "quotes": {
+                    "description": "Number of quote posts.",
+                    "type": "integer"
+                  },
+                  "replies": {
+                    "description": "Number of replies.",
+                    "type": "integer"
+                  },
+                  "retweets": {
+                    "description": "Number of reposts or retweets.",
+                    "type": "integer"
+                  },
+                  "source": {
+                    "description": "Client the post was sent from, e.g. \"Twitter Web App\".",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "The post text. Empty for media-only posts. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical x.com URL of the post. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "x.com",
+                      "twitter.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "views": {
+                    "description": "Number of views.",
+                    "type": "integer"
+                  }
+                },
                 "required": [
                   "id",
                   "url",
@@ -151,146 +264,38 @@ Extra fields are kept, missing declared fields fail.
                   "bookmarks",
                   "isPinned"
                 ],
-                "properties": {
-                  "id": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The post's numeric tweet ID, represented as a string."
-                  },
-                  "url": {
-                    "x-anyapi-domain": [
-                      "x.com",
-                      "twitter.com"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Canonical x.com URL of the post."
-                  },
-                  "text": {
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "description": "The post text. Empty for media-only posts."
-                  },
-                  "createdUtc": {
-                    "x-anyapi-must-populate": true,
-                    "type": "number",
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-                  },
-                  "lang": {
-                    "type": "string",
-                    "description": "Language code reported for the post, when available."
-                  },
-                  "likes": {
-                    "type": "integer",
-                    "description": "Number of likes."
-                  },
-                  "retweets": {
-                    "type": "integer",
-                    "description": "Number of reposts or retweets."
-                  },
-                  "replies": {
-                    "type": "integer",
-                    "description": "Number of replies."
-                  },
-                  "quotes": {
-                    "type": "integer",
-                    "description": "Number of quote posts."
-                  },
-                  "views": {
-                    "type": "integer",
-                    "description": "Number of views."
-                  },
-                  "bookmarks": {
-                    "type": "integer",
-                    "description": "Number of bookmarks."
-                  },
-                  "isReply": {
-                    "type": "boolean",
-                    "description": "Whether X marks the record as a reply. Certified Posts-tab captures use this for self-thread continuations."
-                  },
-                  "isPinned": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ],
-                    "description": "Whether X marks the post as pinned on the profile, or null when the serving source does not publish it."
-                  },
-                  "media": {
-                    "type": "array",
-                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "url"
-                      ],
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "One of photo, video, or gif."
-                        },
-                        "url": {
-                          "x-anyapi-domain": "twimg.com",
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original."
-                        },
-                        "videoUrl": {
-                          "x-anyapi-domain": "twimg.com",
-                          "type": "string",
-                          "format": "uri",
-                          "description": "Playable video file URL. Present only for video and gif items."
-                        },
-                        "width": {
-                          "type": "integer"
-                        },
-                        "height": {
-                          "type": "integer"
-                        }
-                      }
-                    }
-                  },
-                  "conversationId": {
-                    "type": "string",
-                    "description": "Id of the conversation the post belongs to, as a string."
-                  },
-                  "source": {
-                    "type": "string",
-                    "description": "Client the post was sent from, e.g. \"Twitter Web App\"."
-                  },
-                  "authorId": {
-                    "type": "string",
-                    "description": "Numeric X user id of the account that posted, as a string."
-                  },
-                  "authorName": {
-                    "type": "string",
-                    "description": "Display name of the account that posted."
-                  },
-                  "authorHandle": {
-                    "type": "string",
-                    "description": "Handle of the account that posted."
-                  },
-                  "authorImage": {
-                    "x-anyapi-domain": "twimg.com",
-                    "type": "string",
-                    "description": "Avatar image URL of the account that posted."
-                  }
-                }
-              }
-            },
-            "nextCursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Opaque cursor for the next native Posts-tab page, or null when no more pages are available."
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
             }
-          }
+          },
+          "required": [
+            "tweets",
+            "nextCursor"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether the account's Posts-tab timeline was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found",
+        "suspended"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "X / Twitter user posts output",
+  "type": "object"
 }
 ```
 
@@ -319,7 +324,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `tweets` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`, `suspended`.
 
 ## Example request
 

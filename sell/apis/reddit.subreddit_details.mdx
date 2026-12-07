@@ -76,27 +76,61 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/reddit.subreddit_details.output.json",
-  "title": "Reddit subreddit details output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "True when the subreddit was found; false when the lookup returned nothing."
-    },
     "data": {
+      "description": "The subreddit record, or null when nothing was found.",
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "advertiserCategory": {
+              "description": "Reddit advertiser category for the subreddit, or null when the serving source does not publish it.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "description": {
+              "description": "Subreddit description text. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "iconUrl": {
+              "description": "URL of the subreddit icon. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": [
+                "redd.it",
+                "redditmedia.com",
+                "redditstatic.com"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "id": {
+              "description": "Reddit fullname, e.g. \"t5_2qh1i\". Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "name": {
+              "description": "Subreddit name (without the r/ prefix). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "weeklyActiveUsers": {
+              "description": "Number of users active in the past week, or null when the serving source does not publish it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
           "required": [
             "id",
             "name",
@@ -106,57 +140,29 @@ Extra fields are kept, missing declared fields fail.
             "iconUrl",
             "createdUtc"
           ],
-          "properties": {
-            "id": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Reddit fullname, e.g. \"t5_2qh1i\"."
-            },
-            "name": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Subreddit name (without the r/ prefix)."
-            },
-            "weeklyActiveUsers": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "Number of users active in the past week, or null when the serving source does not publish it."
-            },
-            "description": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Subreddit description text."
-            },
-            "advertiserCategory": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Reddit advertiser category for the subreddit, or null when the serving source does not publish it."
-            },
-            "iconUrl": {
-              "x-anyapi-domain": [
-                "redd.it",
-                "redditmedia.com",
-                "redditstatic.com"
-              ],
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "URL of the subreddit icon."
-            },
-            "createdUtc": {
-              "x-anyapi-must-populate": true,
-              "type": "number",
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-            }
-          }
+          "type": "object"
         }
+      ]
+    },
+    "found": {
+      "description": "True when the subreddit was found; false when the lookup returned nothing.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found",
+        "banned",
+        "private"
       ],
-      "description": "The subreddit record, or null when nothing was found."
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit subreddit details output",
+  "type": "object"
 }
 ```
 
@@ -189,7 +195,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`, `banned`, `private`.
 
 ## Example request
 

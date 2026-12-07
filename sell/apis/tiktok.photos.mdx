@@ -97,140 +97,30 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/tiktok.photos.output.json",
-  "title": "TikTok Photos output",
-  "x-anyapi-result-list": "images",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "False when the post carries no photo-mode images: a plain video (use tiktok.video_download), or a deleted or private post."
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
           "additionalProperties": false,
-          "required": [
-            "id",
-            "images"
-          ],
           "properties": {
-            "id": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "TikTok post id."
-            },
-            "images": {
-              "x-anyapi-must-populate": true,
-              "type": "array",
-              "description": "Every image in the post, in the order the creator arranged them.",
-              "items": {
-                "type": "object",
-                "required": [
-                  "image"
-                ],
-                "properties": {
-                  "image": {
-                    "x-anyapi-domain": [
-                      "tiktokcdn.com",
-                      "tiktokcdn-us.com",
-                      "tiktokcdn-eu.com",
-                      "ibyteimg.com",
-                      "ibytedtos.com",
-                      "ttcdn-us.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "x-anyapi-must-populate": true,
-                    "type": "string",
-                    "format": "uri",
-                    "description": "The image without TikTok's watermark or the creator's handle. A signed, short-lived TikTok CDN URL, so fetch it promptly; the query params are the signature and must be kept intact. Despite the .jpeg in the path this is often served as HEIC, so transcode if you need broad browser support."
-                  },
-                  "watermarkedImage": {
-                    "x-anyapi-domain": [
-                      "tiktokcdn.com",
-                      "tiktokcdn-us.com",
-                      "tiktokcdn-eu.com",
-                      "ibyteimg.com",
-                      "ibytedtos.com",
-                      "ttcdn-us.com",
-                      "lh3.googleusercontent.com"
-                    ],
-                    "type": "string",
-                    "format": "uri",
-                    "x-anyapi-source-dependent": true,
-                    "description": "The same image carrying TikTok's watermark and the creator's handle. Signed and short-lived on the same terms as image. Absent when the serving source does not return it."
-                  },
-                  "width": {
-                    "type": "integer",
-                    "description": "Pixel width of the image."
-                  },
-                  "height": {
-                    "type": "integer",
-                    "description": "Pixel height of the image."
-                  }
-                }
-              }
-            },
-            "caption": {
-              "type": "string",
-              "description": "Post caption."
-            },
-            "url": {
-              "x-anyapi-domain": "tiktok.com",
-              "type": "string",
-              "description": "Canonical TikTok URL of the photo post."
-            },
-            "createdUtc": {
-              "type": "number",
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-            },
-            "region": {
-              "type": "string",
-              "description": "Two-letter region code the post was published from."
-            },
-            "views": {
-              "type": "integer",
-              "description": "View count."
-            },
-            "likes": {
-              "type": "integer",
-              "description": "Like count."
-            },
-            "comments": {
-              "type": "integer",
-              "description": "Comment count."
-            },
-            "shares": {
-              "type": "integer",
-              "description": "Share count."
-            },
-            "saves": {
-              "type": "integer",
-              "description": "Save count."
+            "authorFollowers": {
+              "description": "The author's follower count at the time of the request. Null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "authorHandle": {
-              "type": "string",
-              "description": "Author's TikTok handle, without the leading @."
-            },
-            "authorName": {
-              "type": "string",
-              "description": "Author's display name."
-            },
-            "authorUserId": {
-              "type": "string",
-              "description": "Author's numeric TikTok user id."
+              "description": "Author's TikTok handle, without the leading @.",
+              "type": "string"
             },
             "authorImage": {
+              "description": "Author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact.",
+              "type": "string",
               "x-anyapi-domain": [
                 "tiktokcdn.com",
                 "tiktokcdn-us.com",
@@ -239,44 +129,158 @@ Extra fields are kept, missing declared fields fail.
                 "ibytedtos.com",
                 "ttcdn-us.com",
                 "lh3.googleusercontent.com"
-              ],
-              "type": "string",
-              "description": "Author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact."
+              ]
             },
-            "soundClipId": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Id of the sound the post uses. Pass it to tiktok.song or tiktok.song_videos as clipId."
+            "authorName": {
+              "description": "Author's display name.",
+              "type": "string"
             },
-            "soundTitle": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track."
+            "authorUserId": {
+              "description": "Author's numeric TikTok user id.",
+              "type": "string"
             },
-            "soundAuthor": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Credited author of the sound."
+            "caption": {
+              "description": "Post caption.",
+              "type": "string"
+            },
+            "comments": {
+              "description": "Comment count.",
+              "type": "integer"
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+              "type": "number"
             },
             "hashtags": {
-              "type": "array",
               "description": "Hashtags carried in the caption, without the leading #. Empty when the post uses none; @-mentions are excluded.",
               "items": {
                 "type": "string"
-              }
+              },
+              "type": "array"
             },
-            "authorFollowers": {
-              "type": [
-                "integer",
-                "null"
-              ],
-              "description": "The author's follower count at the time of the request. Null when the serving source does not report it."
+            "id": {
+              "description": "TikTok post id. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "images": {
+              "description": "Every image in the post, in the order the creator arranged them. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "height": {
+                    "description": "Pixel height of the image.",
+                    "type": "integer"
+                  },
+                  "image": {
+                    "description": "The image without TikTok's watermark or the creator's handle. A signed, short-lived TikTok CDN URL, so fetch it promptly; the query params are the signature and must be kept intact. Despite the .jpeg in the path this is often served as HEIC, so transcode if you need broad browser support. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "tiktokcdn.com",
+                      "tiktokcdn-us.com",
+                      "tiktokcdn-eu.com",
+                      "ibyteimg.com",
+                      "ibytedtos.com",
+                      "ttcdn-us.com",
+                      "lh3.googleusercontent.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "watermarkedImage": {
+                    "description": "The same image carrying TikTok's watermark and the creator's handle. Signed and short-lived on the same terms as image. Absent when the serving source does not return it.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "tiktokcdn.com",
+                      "tiktokcdn-us.com",
+                      "tiktokcdn-eu.com",
+                      "ibyteimg.com",
+                      "ibytedtos.com",
+                      "ttcdn-us.com",
+                      "lh3.googleusercontent.com"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "width": {
+                    "description": "Pixel width of the image.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "image"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "likes": {
+              "description": "Like count.",
+              "type": "integer"
+            },
+            "region": {
+              "description": "Two-letter region code the post was published from.",
+              "type": "string"
+            },
+            "saves": {
+              "description": "Save count.",
+              "type": "integer"
+            },
+            "shares": {
+              "description": "Share count.",
+              "type": "integer"
+            },
+            "soundAuthor": {
+              "description": "Credited author of the sound. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "soundClipId": {
+              "description": "Id of the sound the post uses. Pass it to tiktok.song or tiktok.song_videos as clipId. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "soundTitle": {
+              "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "url": {
+              "description": "Canonical TikTok URL of the photo post.",
+              "type": "string",
+              "x-anyapi-domain": "tiktok.com"
+            },
+            "views": {
+              "description": "View count.",
+              "type": "integer"
             }
-          }
+          },
+          "required": [
+            "id",
+            "images"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "False when the post carries no photo-mode images: a plain video (use tiktok.video_download), or a deleted or private post.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok Photos output",
+  "type": "object",
+  "x-anyapi-result-list": "images"
 }
 ```
 
@@ -310,7 +314,7 @@ This API says what comes back as not found:
 
 Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `images` array.
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 

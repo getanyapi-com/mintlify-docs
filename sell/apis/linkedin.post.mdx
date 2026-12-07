@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.post`. The 
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -79,20 +79,8 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/linkedin.post.output.json",
-  "title": "LinkedIn post output",
-  "type": "object",
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean",
-      "description": "Whether the post was found."
-    },
     "data": {
       "description": "The post result, or null when not found.",
       "oneOf": [
@@ -100,7 +88,62 @@ Extra fields are kept, missing declared fields fail.
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "author": {
+              "description": "Name of the post author. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "authorImage": {
+              "description": "Author avatar or company logo image URL, or null when the serving source does not carry one. The query string is a signed token, so keep the URL intact.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-domain": "licdn.com"
+            },
+            "authorUrl": {
+              "description": "LinkedIn URL of the post author.",
+              "type": "string",
+              "x-anyapi-domain": "linkedin.com"
+            },
+            "comments": {
+              "description": "Number of comments on the post.",
+              "type": "integer"
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "image": {
+              "description": "First image attached to the post, or null when the serving source does not carry one. The query string is a signed token, so keep the URL intact.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-domain": "licdn.com"
+            },
+            "likes": {
+              "description": "Number of likes on the post.",
+              "type": "integer"
+            },
+            "text": {
+              "description": "Text content of the post. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "title": {
+              "description": "Title of the post.",
+              "type": "string"
+            },
+            "url": {
+              "description": "Canonical URL of the post. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": "linkedin.com",
+              "x-anyapi-must-populate": true
+            }
+          },
           "required": [
             "url",
             "title",
@@ -110,66 +153,27 @@ Extra fields are kept, missing declared fields fail.
             "comments",
             "createdUtc"
           ],
-          "properties": {
-            "url": {
-              "x-anyapi-domain": "linkedin.com",
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Canonical URL of the post."
-            },
-            "title": {
-              "type": "string",
-              "description": "Title of the post."
-            },
-            "text": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Text content of the post."
-            },
-            "author": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "Name of the post author."
-            },
-            "likes": {
-              "type": "integer",
-              "description": "Number of likes on the post."
-            },
-            "comments": {
-              "type": "integer",
-              "description": "Number of comments on the post."
-            },
-            "createdUtc": {
-              "x-anyapi-must-populate": true,
-              "type": "number",
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds."
-            },
-            "authorUrl": {
-              "x-anyapi-domain": "linkedin.com",
-              "type": "string",
-              "description": "LinkedIn URL of the post author."
-            },
-            "authorImage": {
-              "x-anyapi-domain": "licdn.com",
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Author avatar or company logo image URL, or null when the serving source does not carry one. The query string is a signed token, so keep the URL intact."
-            },
-            "image": {
-              "x-anyapi-domain": "licdn.com",
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "First image attached to the post, or null when the serving source does not carry one. The query string is a signed token, so keep the URL intact."
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "description": "Whether the post was found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn post output",
+  "type": "object"
 }
 ```
 
@@ -195,7 +199,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 
