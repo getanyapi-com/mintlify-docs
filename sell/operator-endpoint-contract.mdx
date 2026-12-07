@@ -242,8 +242,8 @@ of what they paid, or free to the customer and unpaid.
 | Your answer | Customer | You | Next source tried |
 | --- | --- | --- | --- |
 | A real result | Charged | Paid 80% | No |
-| `found: false` because the thing does not exist | Charged | Paid 80% | No |
-| `found: false` because the account is suspended, private, or unavailable | Charged | Paid 80% | No |
+| `found: false` because the thing does not exist (not paid on an API whose response schema lists the reason `sign_in_required`) | Charged | Paid 80% | No |
+| `found: false` because the account is suspended, private, or unavailable (not paid on an API whose response schema lists the reason `sign_in_required`) | Charged | Paid 80% | No |
 | A search with zero results | Charged | Paid 80% | No |
 | A bot wall or block page | Free | Unpaid | Yes |
 | `found: true` with every required field empty | Free | Unpaid | Yes |
@@ -256,6 +256,12 @@ If the site blocked you, rate limited you, or anything else went wrong, answer w
 non-2xx status (`429` for a rate limit). Never answer `found: false` or an empty result
 for a call you could not make. A `found: false` may only carry a `reason` the API's
 output schema lists.
+
+On an API whose response schema lists the reason `sign_in_required`, a `found: false` is not
+paid and is never the answer: the request goes on to another source. When a post exists but
+the platform shows it only to signed-in users and your source cannot read it, answer
+`found: false` with `reason: "sign_in_required"`. A post that does not exist is still a plain
+`found: false`.
 
 ## Verifying answers
 
