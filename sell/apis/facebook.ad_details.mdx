@@ -1,0 +1,430 @@
+---
+title: "Facebook Ad Details"
+description: "Sell facebook.ad_details on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Look up a single Meta Ad Library ad by ID or URL and get the advertiser, creative text, call-to-action, platforms, and run dates as clean JSON.
+
+This page is the seller-facing summary of one catalog API, `facebook.ad_details`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+This API takes no input fields.
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.ad_details.input.json",
+  "example": {
+    "id": "962050096457659"
+  },
+  "title": "Facebook ad details input",
+  "type": "object",
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "id"
+      ],
+      "not": {
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "required": [
+        "url"
+      ],
+      "not": {
+        "required": [
+          "id"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Meta Ad Library ad ID (e.g. \"702369045530963\"). Provide either id or url."
+    },
+    "url": {
+      "type": "string",
+      "description": "Meta Ad Library ad URL (e.g. \"https://www.facebook.com/ads/library?id=1185617869915074\"). Provide either id or url."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.active` | boolean or null | no | Whether the ad is currently running. |
+| `data.adArchiveId` | string | yes | Ad Library archive ID (stable identity). |
+| `data.caption` | string | no | Caption line of the ad creative, usually the advertiser's display domain. |
+| `data.categories` | array | no | Ad Library categories the ad is filed under. |
+| `data.creatives` | array | no | One entry per card of a carousel, dynamic-product, or dynamic-creative ad, in the order Meta returns them, each with its own text and destination. Single-creative ads return an empty array. The same card images and videos also appear in media. Meta CDN media URLs are signed and expire. |
+| `data.creatives[].body` | string | no | Card body text. |
+| `data.creatives[].caption` | string | no | Card display caption, usually the destination domain. |
+| `data.creatives[].ctaText` | string | no | Card call-to-action label (e.g. "Shop Now"). |
+| `data.creatives[].ctaType` | string | no | Card call-to-action type (e.g. "SHOP_NOW"). |
+| `data.creatives[].image` | string | no | Card image URL. For a video card this is the poster frame. |
+| `data.creatives[].linkDescription` | string | no | Card secondary description line. |
+| `data.creatives[].linkUrl` | string | no | Card destination URL. |
+| `data.creatives[].title` | string | no | Card headline. |
+| `data.creatives[].videoUrl` | string | no | Card video file URL (HD when supplied, otherwise SD). Present only on video cards. |
+| `data.ctaText` | string or null | no | Call-to-action label. |
+| `data.currency` | string or null | no | Spend currency, may be empty. |
+| `data.displayFormat` | string or null | no | Ad creative format. |
+| `data.endDate` | integer or null | no | Run end, epoch seconds. |
+| `data.isReshared` | boolean | no | Whether the ad creative is a reshare of another post. |
+| `data.linkDescription` | string | no | Description text shown under the ad's link. |
+| `data.linkUrl` | string or null | no | Creative destination URL. |
+| `data.media` | array | no | Creative attached to the ad: one element per image, video, or carousel card, in the order the ad presents them. Empty when the ad has none. |
+| `data.media[].height` | integer | no | Pixel height of the media item, when the lane reports it. |
+| `data.media[].type` | string | yes | One of photo, video, or gif. |
+| `data.media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. |
+| `data.media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
+| `data.media[].width` | integer | no | Pixel width of the media item, when the lane reports it. |
+| `data.pageCategories` | array | no | Categories Facebook lists the advertising page under. |
+| `data.pageDeleted` | boolean | no | Whether the advertising page has been deleted. |
+| `data.pageId` | string | yes | Advertiser page ID (stable identity). |
+| `data.pageLikes` | integer | no | Like count of the advertising page. |
+| `data.pageName` | string or null | no | Advertiser page name. |
+| `data.pageProfilePicture` | string | no | Profile picture of the advertising page. This is the advertiser's identity image, not ad creative. |
+| `data.pageUrl` | string | no | Canonical Facebook URL of the advertising page. |
+| `data.platforms` | array or null | no | Publisher platforms the ad runs on. |
+| `data.sourceUrl` | string | yes | Inspectable Meta Ad Library URL for this ad. |
+| `data.startDate` | integer or null | no | Run start, epoch seconds. |
+| `data.text` | string or null | no | Ad body text. |
+| `data.title` | string or null | no | Creative title. |
+| `found` | boolean | yes |  |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "properties": {
+            "active": {
+              "description": "Whether the ad is currently running.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "adArchiveId": {
+              "description": "Ad Library archive ID (stable identity). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "caption": {
+              "description": "Caption line of the ad creative, usually the advertiser's display domain.",
+              "type": "string"
+            },
+            "categories": {
+              "description": "Ad Library categories the ad is filed under.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "creatives": {
+              "description": "One entry per card of a carousel, dynamic-product, or dynamic-creative ad, in the order Meta returns them, each with its own text and destination. Single-creative ads return an empty array. The same card images and videos also appear in media. Meta CDN media URLs are signed and expire.",
+              "items": {
+                "properties": {
+                  "body": {
+                    "description": "Card body text.",
+                    "type": "string"
+                  },
+                  "caption": {
+                    "description": "Card display caption, usually the destination domain.",
+                    "type": "string"
+                  },
+                  "ctaText": {
+                    "description": "Card call-to-action label (e.g. \"Shop Now\").",
+                    "type": "string"
+                  },
+                  "ctaType": {
+                    "description": "Card call-to-action type (e.g. \"SHOP_NOW\").",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "Card image URL. For a video card this is the poster frame.",
+                    "type": "string"
+                  },
+                  "linkDescription": {
+                    "description": "Card secondary description line.",
+                    "type": "string"
+                  },
+                  "linkUrl": {
+                    "description": "Card destination URL.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Card headline.",
+                    "type": "string"
+                  },
+                  "videoUrl": {
+                    "description": "Card video file URL (HD when supplied, otherwise SD). Present only on video cards.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "ctaText": {
+              "description": "Call-to-action label. Populated whenever the provider has data for the entity.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "currency": {
+              "description": "Spend currency, may be empty.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "displayFormat": {
+              "description": "Ad creative format. Populated whenever the provider has data for the entity.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "endDate": {
+              "description": "Run end, epoch seconds.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "isReshared": {
+              "description": "Whether the ad creative is a reshare of another post.",
+              "type": "boolean"
+            },
+            "linkDescription": {
+              "description": "Description text shown under the ad's link.",
+              "type": "string"
+            },
+            "linkUrl": {
+              "description": "Creative destination URL. Populated whenever the provider has data for the entity.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "media": {
+              "description": "Creative attached to the ad: one element per image, video, or carousel card, in the order the ad presents them. Empty when the ad has none.",
+              "items": {
+                "properties": {
+                  "height": {
+                    "description": "Pixel height of the media item, when the lane reports it.",
+                    "type": "integer"
+                  },
+                  "type": {
+                    "description": "One of photo, video, or gif.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "videoUrl": {
+                    "description": "Playable video file URL. Present only for video and gif items.",
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "width": {
+                    "description": "Pixel width of the media item, when the lane reports it.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "type",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "pageCategories": {
+              "description": "Categories Facebook lists the advertising page under.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pageDeleted": {
+              "description": "Whether the advertising page has been deleted.",
+              "type": "boolean"
+            },
+            "pageId": {
+              "description": "Advertiser page ID (stable identity). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "pageLikes": {
+              "description": "Like count of the advertising page.",
+              "type": "integer"
+            },
+            "pageName": {
+              "description": "Advertiser page name. Populated whenever the provider has data for the entity.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "pageProfilePicture": {
+              "description": "Profile picture of the advertising page. This is the advertiser's identity image, not ad creative.",
+              "format": "uri",
+              "type": "string"
+            },
+            "pageUrl": {
+              "description": "Canonical Facebook URL of the advertising page.",
+              "type": "string"
+            },
+            "platforms": {
+              "description": "Publisher platforms the ad runs on. Populated whenever the provider has data for the entity.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "sourceUrl": {
+              "description": "Inspectable Meta Ad Library URL for this ad. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "startDate": {
+              "description": "Run start, epoch seconds. Populated whenever the provider has data for the entity.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "text": {
+              "description": "Ad body text. Populated whenever the provider has data for the entity.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            },
+            "title": {
+              "description": "Creative title. Populated whenever the provider has data for the entity.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "adArchiveId",
+            "sourceUrl",
+            "pageId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook ad details output",
+  "type": "object",
+  "x-anyapi-result-list": false
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `adArchiveId`
+- `ctaText`
+- `displayFormat`
+- `linkUrl`
+- `pageId`
+- `pageName`
+- `platforms`
+- `sourceUrl`
+- `startDate`
+- `text`
+- `title`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "id": "962050096457659"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
