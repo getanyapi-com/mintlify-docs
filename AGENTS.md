@@ -34,8 +34,9 @@ with `npx skills add https://mintlify.com/docs`.
 
 ## Content boundaries
 
-- Document only customer-visible AnyAPI behavior. Do not expose upstream provider identity or
-  internal accounting details.
+- Document only customer-visible AnyAPI behavior. Name an upstream provider only as the main
+  repository's `engineering/decisions.md` ("Provider disclosure in published content") allows,
+  and never expose internal accounting details.
 - Treat the generated OpenAPI snapshot as an adapter output. Update its source in the main
   repository and use the documented post-deploy sync workflow instead of hand-editing it.
 

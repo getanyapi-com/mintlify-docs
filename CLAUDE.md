@@ -26,8 +26,9 @@ config, MCP servers, style preferences). Everything there applies. Highlights:
 
 - **Price in USD, never "credits."** Credits are an internal accounting unit and must never appear in
   docs. Show prices as USD ($/1k requests, per-call cost in USD).
-- **AnyAPI is the provider everywhere.** Never name the upstream backend that actually serves a
-  request — routing/secrets/billing stay internal. Docs describe "AnyAPI", one key, one wallet.
+- **AnyAPI is the provider everywhere.** Docs may name an upstream source only as the main
+  repository's `engineering/decisions.md` ("Provider disclosure in published content") allows;
+  an anonymous one is never named. Routing, secrets and billing stay internal.
 - Keep `docs.json` `name`, `colors`, and `logo` aligned with the AnyAPI brand (replace the leftover
   "Mintlify Starter Kit" defaults as the site is built out).
 
