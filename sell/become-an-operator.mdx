@@ -16,8 +16,13 @@ The [Seller Terms](https://getanyapi.com/seller-terms) set out the full rules.
 
 You plug into an existing catalog API rather than list a new one. Each API has a fixed
 request and response format (its *schema*). The ones you can register yourself are listed in
-[APIs open to sellers](/sell/apis/index); to sell any other one, email
-[support@getanyapi.com](mailto:support@getanyapi.com).
+[APIs open to sellers](/sell/apis/index). To sell a closed catalog API, or one the catalog
+doesn't have yet, ask with `POST /v1/operator/api-requests` (see
+[Request an API or report a schema problem](#request-an-api-or-report-a-schema-problem)) or
+email [support@getanyapi.com](mailto:support@getanyapi.com).
+
+`GET /v1/operator/opportunities` ranks the catalog APIs where a seller endpoint helps most,
+so you can pick where to start.
 
 You host an HTTPS endpoint that speaks the API's format and set your own price. AnyAPI
 sends each request to the cheapest source first, whoever runs it.
@@ -63,6 +68,21 @@ routing, earnings, and payouts, and is never shown to buyers.
     that implements its format. The [endpoint contract](/sell/operator-endpoint-contract)
     covers signed requests, the response envelope, and timeouts. The register dialog in
     the dashboard shows the exact schema for the API you pick.
+
+    To choose, call `GET /v1/operator/opportunities`. It ranks catalog APIs by where a seller
+    endpoint helps most (`"sort": "needs_help"`): first APIs whose competing sources had
+    active or recent incidents over the last `24h`, `7d`, and `14d`, then APIs with backup
+    fallback traffic, then 30-day spend. Narrow it with `?include=all|open|closed`,
+    `?platform=<name>`, and `?limit=<n>`. Each entry reports `day1Position` (where a new
+    endpoint starts), USD per 1,000 request prices, `minimumRequestsPerSecond`,
+    `requireFields`, `hasCheckVolume`, and either `expectationsPath` for an open API or
+    `requestPath` for a closed one. Before you build for an open API, read
+    `GET /v1/operator/sellable-apis/{sku}/expectations.md`.
+
+    To sell a closed API or one the catalog lacks, use `POST /v1/operator/api-requests`. If an
+    API's `input` or `output` schema looks wrong, use `POST /v1/operator/schema-reports`. Both
+    are described in
+    [Request an API or report a schema problem](#request-an-api-or-report-a-schema-problem).
   </Step>
   <Step title="Register it">
     In [Sell APIs > Endpoints](https://getanyapi.com/dashboard/sell/endpoints), enter the
@@ -272,6 +292,32 @@ or the call's `trialComparisonId` for a check call, plus a `message` saying what
 results by itself. `GET` on the same path lists your reports and their status. On the
 endpoint's page, open a missed answer and choose **This is wrong** to file the same report;
 its status then shows on that call.
+
+## Request an API or report a schema problem
+
+Both requests need accepted [Seller Terms](https://getanyapi.com/seller-terms). A seller
+account still `pending` approval can send them; a `suspended` one can't. Each `POST` takes an
+optional `Idempotency-Key` header, so a retry doesn't file twice. Neither sends you email:
+read the status and `resolutionReason` from the matching `GET`.
+
+**Ask for an API.** `POST /v1/operator/api-requests` takes a body of up to 4 KiB:
+
+- To open a closed catalog API: `{"sku": "...", "reason": "...", "usdPer1k": 1.5}`.
+- To add an API the catalog doesn't have: `{"name": "...", "platform": "...", "reason": "...", "usdPer1k": 1.5}`.
+
+`usdPer1k`, the price in USD per 1,000 requests you expect to charge, is optional. The answer
+is `409 already_open` if the API is already open to sellers, and `404 unknown_api` if AnyAPI
+doesn't know the `sku`. `GET /v1/operator/api-requests` lists your requests with a status of
+`open`, `planned`, `opened`, or `declined`. You can also email
+[support@getanyapi.com](mailto:support@getanyapi.com).
+
+**Report a schema problem.** `POST /v1/operator/schema-reports` takes a body of up to 128 KiB
+about any public catalog API:
+`{"sku": "...", "side": "input", "field": "...", "problem": "...", "proposedSchema": {...}}`.
+`side` is `input` or `output`; `field` and `proposedSchema` (a JSON object) are optional.
+AnyAPI never applies a `proposedSchema` automatically; a person reviews it.
+`GET /v1/operator/schema-reports` lists your reports with a status of `open`, `planned`,
+`accepted`, or `declined`.
 
 ## See how your endpoints are doing
 
