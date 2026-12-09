@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `twitter.search`. The
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -18,6 +18,7 @@ AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a
 | `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of search results. |
 | `query` | string | yes | Search query using X (Twitter) advanced-search syntax. IMPORTANT: bare terms are ANDed - a tweet must contain EVERY word, so a list of loosely related keywords matches nothing; use one short phrase or OR between alternatives (e.g. 'anyapi OR getanyapi'). When an operator follows an OR list, put the list in parentheses, e.g. '(anyapi OR getanyapi) -filter:replies': without them X applies the operator to the last alternative only, so such a query still runs as X reads it and the response's hint carries the corrected query. You can embed X advanced-search operators directly in the query to filter results: from:username and to:username (author or recipient), since:YYYY-MM-DD and until:YYYY-MM-DD (date range), min_faves:N, min_retweets:N, min_replies:N (engagement floors), "exact phrase", -term to exclude, filter:media and filter:links and -filter:replies (content filters), lang:en, near:city, and geocode:lat,long,radius. Examples: 'from:OpenAI', 'AI agents min_faves:500 -filter:replies', 'nvidia since:2026-01-01 until:2026-03-01'. A query with no matches returns an empty items array; prefer the fewest words that identify the topic. |
 | `queryType` | string | no | Which posts to return: 'Latest' (newest first, the default), 'Top' (most popular), 'Photos' (newest posts with images), or 'Videos' (newest posts with video). Photos and Videos search your query as written with filter:images or filter:videos added after it, so they cost the same as a Latest search. One of: `Latest`, `Top`, `Photos`, `Videos`. Default `"Latest"`. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `quotedPost`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted. |
 
 <Accordion title="Full input JSON Schema">
 
@@ -72,6 +73,18 @@ AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a
       "description": "Which posts to return: 'Latest' (newest first, the default), 'Top' (most popular), 'Photos' (newest posts with images), or 'Videos' (newest posts with video). Photos and Videos search your query as written with filter:images or filter:videos added after it, so they cost the same as a Latest search.",
       "default": "Latest"
     },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "quotedPost",
+          "retweetedPost"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `quotedPost`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
+    },
     "cursor": {
       "type": "string",
       "description": "Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of search results."
@@ -109,8 +122,18 @@ AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a
 | `data.items[].media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
 | `data.items[].media[].width` | integer | no | Pixel width of the media item, when the lane reports it. |
 | `data.items[].quoteCount` | integer | no |  |
+| `data.items[].quotedPost` | object or null | no | The post this post quotes, with its id, url, text and author username. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Name quotedPost in requireFields to be served only by a source that reports it. |
+| `data.items[].quotedPost.authorUsername` | string | no | Username of the account that posted the quoted post, without the @. |
+| `data.items[].quotedPost.id` | string | no | Id of the quoted post, as a string. |
+| `data.items[].quotedPost.text` | string | no | Text of the quoted post. |
+| `data.items[].quotedPost.url` | string | no | Link to the quoted post on X. |
 | `data.items[].replyCount` | integer | no |  |
 | `data.items[].retweetCount` | integer | no |  |
+| `data.items[].retweetedPost` | object or null | no | The post this post retweets, with its id, url, text and author username. Null when the post is not a retweet or the serving source does not report the retweeted post. Name retweetedPost in requireFields to be served only by a source that reports it. The post's own text is unchanged: on a retweet some sources give it as "RT @user: ...". |
+| `data.items[].retweetedPost.authorUsername` | string | no | Username of the account that posted the retweeted post, without the @. |
+| `data.items[].retweetedPost.id` | string | no | Id of the retweeted post, as a string. |
+| `data.items[].retweetedPost.text` | string | no | Text of the retweeted post. |
+| `data.items[].retweetedPost.url` | string | no | Link to the retweeted post on X. |
 | `data.items[].text` | string | yes |  |
 | `data.items[].url` | string | yes |  |
 | `data.items[].viewCount` | integer or null | no | Number of views. Null when the source does not report it, as for posts older than X view counts. |
@@ -235,11 +258,69 @@ Extra fields are kept, missing declared fields fail.
                   "quoteCount": {
                     "type": "integer"
                   },
+                  "quotedPost": {
+                    "description": "The post this post quotes, with its id, url, text and author username. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Name quotedPost in requireFields to be served only by a source that reports it.",
+                    "properties": {
+                      "authorUsername": {
+                        "description": "Username of the account that posted the quoted post, without the @.",
+                        "type": "string"
+                      },
+                      "id": {
+                        "description": "Id of the quoted post, as a string.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "Text of the quoted post.",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Link to the quoted post on X.",
+                        "type": "string",
+                        "x-anyapi-domain": [
+                          "x.com",
+                          "twitter.com"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "replyCount": {
                     "type": "integer"
                   },
                   "retweetCount": {
                     "type": "integer"
+                  },
+                  "retweetedPost": {
+                    "description": "The post this post retweets, with its id, url, text and author username. Null when the post is not a retweet or the serving source does not report the retweeted post. Name retweetedPost in requireFields to be served only by a source that reports it. The post's own text is unchanged: on a retweet some sources give it as \"RT @user: ...\".",
+                    "properties": {
+                      "authorUsername": {
+                        "description": "Username of the account that posted the retweeted post, without the @.",
+                        "type": "string"
+                      },
+                      "id": {
+                        "description": "Id of the retweeted post, as a string.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "Text of the retweeted post.",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Link to the retweeted post on X.",
+                        "type": "string",
+                        "x-anyapi-domain": [
+                          "x.com",
+                          "twitter.com"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "text": {
                     "description": "Populated whenever the provider has data for the entity.",

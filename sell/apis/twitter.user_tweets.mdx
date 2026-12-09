@@ -52,7 +52,9 @@ AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
-          "isPinned"
+          "isPinned",
+          "quotedPost",
+          "retweetedPost"
         ]
       },
       "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `isPinned`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
@@ -96,8 +98,18 @@ AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a
 | `data.tweets[].media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original. |
 | `data.tweets[].media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
 | `data.tweets[].media[].width` | integer | no |  |
+| `data.tweets[].quotedPost` | object or null | no | The post this post quotes, with its id, url, text and author username. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Name quotedPost in requireFields to be served only by a source that reports it. |
+| `data.tweets[].quotedPost.authorUsername` | string | no | Username of the account that posted the quoted post, without the @. |
+| `data.tweets[].quotedPost.id` | string | no | Id of the quoted post, as a string. |
+| `data.tweets[].quotedPost.text` | string | no | Text of the quoted post. |
+| `data.tweets[].quotedPost.url` | string | no | Link to the quoted post on X. |
 | `data.tweets[].quotes` | integer | no |  |
 | `data.tweets[].replies` | integer | yes |  |
+| `data.tweets[].retweetedPost` | object or null | no | The post this post retweets, with its id, url, text and author username. Null when the post is not a retweet or the serving source does not report the retweeted post. Name retweetedPost in requireFields to be served only by a source that reports it. The post's own text is unchanged: on a retweet some sources give it as "RT @user: ...". |
+| `data.tweets[].retweetedPost.authorUsername` | string | no | Username of the account that posted the retweeted post, without the @. |
+| `data.tweets[].retweetedPost.id` | string | no | Id of the retweeted post, as a string. |
+| `data.tweets[].retweetedPost.text` | string | no | Text of the retweeted post. |
+| `data.tweets[].retweetedPost.url` | string | no | Link to the retweeted post on X. |
 | `data.tweets[].retweets` | integer | yes |  |
 | `data.tweets[].source` | string | no | Client the post was sent from, e.g. "Twitter Web App". |
 | `data.tweets[].text` | string | yes |  |
@@ -217,11 +229,69 @@ Extra fields are kept, missing declared fields fail.
                     },
                     "type": "array"
                   },
+                  "quotedPost": {
+                    "description": "The post this post quotes, with its id, url, text and author username. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Name quotedPost in requireFields to be served only by a source that reports it.",
+                    "properties": {
+                      "authorUsername": {
+                        "description": "Username of the account that posted the quoted post, without the @.",
+                        "type": "string"
+                      },
+                      "id": {
+                        "description": "Id of the quoted post, as a string.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "Text of the quoted post.",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Link to the quoted post on X.",
+                        "type": "string",
+                        "x-anyapi-domain": [
+                          "x.com",
+                          "twitter.com"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "quotes": {
                     "type": "integer"
                   },
                   "replies": {
                     "type": "integer"
+                  },
+                  "retweetedPost": {
+                    "description": "The post this post retweets, with its id, url, text and author username. Null when the post is not a retweet or the serving source does not report the retweeted post. Name retweetedPost in requireFields to be served only by a source that reports it. The post's own text is unchanged: on a retweet some sources give it as \"RT @user: ...\".",
+                    "properties": {
+                      "authorUsername": {
+                        "description": "Username of the account that posted the retweeted post, without the @.",
+                        "type": "string"
+                      },
+                      "id": {
+                        "description": "Id of the retweeted post, as a string.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "Text of the retweeted post.",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "Link to the retweeted post on X.",
+                        "type": "string",
+                        "x-anyapi-domain": [
+                          "x.com",
+                          "twitter.com"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "retweets": {
                     "type": "integer"
