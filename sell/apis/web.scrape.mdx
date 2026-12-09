@@ -143,74 +143,78 @@ Extra fields are kept, missing declared fields fail.
 
 ```json
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getanyapi.com/schemas/web.scrape.output.json",
-  "title": "Web scrape output",
-  "type": "object",
-  "x-anyapi-heavy": true,
-  "x-anyapi-empty-fails-over": true,
-  "x-anyapi-app-shell-check": true,
   "additionalProperties": false,
-  "required": [
-    "found",
-    "data"
-  ],
   "properties": {
-    "found": {
-      "type": "boolean"
-    },
     "data": {
       "oneOf": [
         {
           "type": "null"
         },
         {
-          "type": "object",
+          "properties": {
+            "description": {
+              "description": "The page meta description.",
+              "type": "string"
+            },
+            "html": {
+              "description": "The page HTML exactly as the browser received it, head and script tags included. Present when 'html' is among the requested formats (the default).",
+              "type": "string"
+            },
+            "language": {
+              "description": "Two-letter language code the page declares (its html lang attribute or the equivalent metadata).",
+              "type": "string"
+            },
+            "markdown": {
+              "description": "The page content as clean Markdown. Present when 'markdown' is among the requested formats (the default). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "rawHtml": {
+              "description": "The same bytes as 'html'. Deprecated alias returned only when 'rawHtml' is among the requested formats; use 'html'.",
+              "type": "string"
+            },
+            "statusCode": {
+              "description": "HTTP status code the website answered with, such as 200, 404 or 500. Absent when it could not be determined. Some sources report it only when the website answered with an error; name `statusCode` in requireFields to be served only by a source that always reports it.",
+              "type": "integer"
+            },
+            "title": {
+              "description": "The page title from its metadata.",
+              "type": "string"
+            },
+            "url": {
+              "description": "The canonical source URL of the scraped page. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            }
+          },
           "required": [
             "url",
             "title",
             "description"
           ],
-          "properties": {
-            "url": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "The canonical source URL of the scraped page."
-            },
-            "title": {
-              "type": "string",
-              "description": "The page title from its metadata."
-            },
-            "description": {
-              "type": "string",
-              "description": "The page meta description."
-            },
-            "language": {
-              "type": "string",
-              "description": "Two-letter language code the page declares (its html lang attribute or the equivalent metadata)."
-            },
-            "statusCode": {
-              "type": "integer",
-              "description": "HTTP status code the website answered with, such as 200, 404 or 500. Absent when it could not be determined. Some sources report it only when the website answered with an error; name `statusCode` in requireFields to be served only by a source that always reports it."
-            },
-            "markdown": {
-              "x-anyapi-must-populate": true,
-              "type": "string",
-              "description": "The page content as clean Markdown. Present when 'markdown' is among the requested formats (the default)."
-            },
-            "html": {
-              "type": "string",
-              "description": "The page HTML exactly as the browser received it, head and script tags included. Present when 'html' is among the requested formats (the default)."
-            },
-            "rawHtml": {
-              "type": "string",
-              "description": "The same bytes as 'html'. Deprecated alias returned only when 'rawHtml' is among the requested formats; use 'html'."
-            }
-          }
+          "type": "object"
         }
       ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
     }
-  }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Web scrape output",
+  "type": "object",
+  "x-anyapi-app-shell-check": true,
+  "x-anyapi-empty-fails-over": true,
+  "x-anyapi-heavy": true
 }
 ```
 
@@ -234,7 +238,7 @@ When the entity does not exist, answer 2xx with the not-found shape:
 }
 ```
 
-This output schema declares no `reason` field, so `found: false` is the whole not-found answer.
+The schema allows these `reason` values: `not_found`.
 
 ## Example request
 
