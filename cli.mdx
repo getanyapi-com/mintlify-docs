@@ -26,16 +26,19 @@ Repo: [github.com/getanyapi-com/cli](https://github.com/getanyapi-com/cli)
 | Command | What it does |
 | --- | --- |
 | `anyapi signup [--label <label>] [--show-key]` | Mints a free trial key, saves it locally, and prints trial guidance. The secret is hidden unless you pass `--show-key`. |
-| `anyapi connect` | Starts an OAuth flow to connect a wallet and upgrade past the trial (anyapi-cli >= 0.3.0). |
+| `anyapi connect` | Continues past the free trial with one human approval, from any machine. After `402 trial_cap_reached` it waits for the approval link from that response and keeps the trial receipt; otherwise it signs in like `anyapi login` (device flow and no localhost callback since anyapi-cli 0.10.0). |
 | `anyapi login` | Signs in to an AnyAPI account with the cross-device OAuth device flow. It does not bind a localhost callback. |
 | `anyapi login --api-key aa_live_...` | Stores an existing dashboard key locally without starting OAuth. |
 | `anyapi search [query] [--category <category>] [--platform <platform>]` | Searches the public catalog and prints matching SKUs, names, and USD price terms. The query is optional when you pass `--category` or `--platform` (anyapi-cli >= 0.9.0). |
 | `anyapi list [--category <category>]` | Lists catalog APIs, optionally filtered by category. |
-| `anyapi describe <sku>` | Prints the authenticated API definition, including schemas and USD pricing. |
-| `anyapi run <sku> --input '<json>' [-i file] [--no-wait] [--fields a,b] [--max-items N] [--summary] [-o path] [--json]` | Runs an API with JSON input and waits for durable completion by default. |
+| `anyapi describe <sku>` | Prints the API definition, including schemas and USD pricing. Needs no key from anyapi-cli 0.10.0. |
+| `anyapi run <sku> --input '<json>' [-i file] [--no-wait] [--max-pages N] [--max-cost <usd>] [--fields a,b] [--max-items N] [--summary] [-o path] [--json]` | Runs an API with JSON input and waits for durable completion by default. |
+| `anyapi requests list [--limit N] [--before <cursor>]` | Lists the last 24 hours of requests with outcome and USD cost, newest first (anyapi-cli >= 0.10.0). |
 | `anyapi requests get <request-id>` | Gets the current state of a durable Request. |
 | `anyapi requests wait <request-id>` | Waits for a durable Request and prints its result. |
-| `anyapi balance` | Prints the remaining USD balance for the active key. |
+| `anyapi balance` | Prints the remaining USD balance for the active key, to the precision the gateway returns. |
+| `anyapi usage [--days 7\|30\|90]` | Prints USD spend per SKU and per day (anyapi-cli >= 0.10.0). |
+| `anyapi transactions [--limit N] [--before <cursor>]` | Lists wallet top-ups and charges in USD, newest first (anyapi-cli >= 0.10.0). |
 | `anyapi report-bug <summary> [--details <text>] [--sku <sku>] [--request-id <id>] [--contact <email>]` | Reports something broken: a wrong or empty result, a misleading error, a price that looks off. Free, never charged (anyapi-cli >= 0.8.0). |
 | `anyapi feedback <summary> [--details <text>] [--sku <sku>] [--request-id <id>] [--contact <email>]` | Sends feedback that is not a defect: a missing API, a missing field, confusing docs. Free, never charged (anyapi-cli >= 0.8.0). |
 | `anyapi init [--all] [--yes]` | Installs bundled agent skills, shows or applies MCP setup snippets, and mints a free trial key if none is stored. |
@@ -72,9 +75,11 @@ anyapi login
 
 The CLI prints a verification URL and user code and opens the URL when it can. Approve
 from any browser or device. The CLI saves the access token, refresh token, expiry, and
-scope to `~/.anyapi/config.json` and refreshes the token before it expires. This is
-separate from `anyapi connect`, which upgrades a saved free trial and preserves its
-trial receipt.
+scope to `~/.anyapi/config.json` and refreshes the token before it expires. CLI
+processes running in parallel share one refresh, so they never sign each other out
+(anyapi-cli >= 0.10.0). If the session expires or is revoked, commands tell you to run
+`anyapi login` again. This is separate from `anyapi connect`, which continues a free
+trial that hit its cap and preserves its trial receipt.
 
 The CLI connects to the account selected in the dashboard when you approve. To use a
 [Team](/teams#connected-apps), switch to it before you approve.
@@ -102,16 +107,34 @@ $0.05, creates no account, and self-expires in 7 days.
 By default, `anyapi run` writes JSON to:
 
 ```text
-.anyapi/<sku>-<timestamp>.json
+.anyapi/<sku>-<timestamp>-<random>.json
 ```
 
-The command prints the output path, `costUsd`, and item count. Use `--json` to print the
+The random part keeps runs started in parallel from overwriting each other. The saved
+file includes the run's `requestId`, which you can pass to `anyapi report-bug --request-id`.
+The command prints the output path, `costUsd`, item count, and any hint about the result,
+such as `paging_unavailable:`. Use `--json` to print the
 response to stdout, or `-o path` to choose the file. The CLI does not rewrite `output`.
 
 For a long-running API, the CLI polls the Request until it finishes. Pass `--no-wait` to
 return its Request ID immediately. If you press Ctrl-C after acceptance, the CLI prints the
 `anyapi requests wait <request-id>` command to resume. Each CLI invocation uses a fresh
 random idempotency key.
+
+## Pages and price ceilings
+
+`--max-pages N` follows `nextCursor`, passing it back as the `cursor` input, for up to N
+pages:
+
+```bash
+anyapi run reddit.post_comments --input '{"url":"https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/"}' --max-pages 5 --max-cost 0.01
+```
+
+Each page is billed separately and saved to its own file as soon as it arrives, so a page
+that fails later never loses the pages already paid for. The CLI prints each page's cost and
+the total, and says when more pages remain. `--max-cost <usd>` sends
+[`max_cost_usd`](/choose-sources#control-cost-with-a-price-ceiling) on every run: sources that
+charge more are skipped, and a run with none left is refused at no charge.
 
 ## Context-budget flags
 
@@ -127,16 +150,18 @@ They trim only what is returned. `costUsd` still reflects the full result the AP
 
 ## 402 and upgrading past the trial
 
-When the trial budget is spent, a run returns `402 trial_cap_reached`. To keep going,
-connect a wallet (anyapi-cli >= 0.3.0):
+When the trial budget is spent, a run returns `402 trial_cap_reached`. The CLI saves the
+approval link from that response. To keep going, run:
 
 ```bash
 anyapi connect
 ```
 
-This starts an OAuth flow with a localhost callback and prints one consent URL. A human
-opens it, signs in at the [dashboard](https://getanyapi.com/dashboard/authorize), sets a
-spend limit, and approves. The agent then keeps working on the same session.
+From anyapi-cli 0.10.0, this prints the approval link and waits. A human opens it on any
+device, signs in at the [dashboard](https://getanyapi.com/dashboard/authorize), sets a spend
+limit, and approves. The CLI picks up the new credential by polling, with no localhost
+callback, so it also works on remote and headless machines. The agent then keeps working
+on the same session.
 
 A human with a funded account can instead create a non-expiring key at the
 [dashboard](https://getanyapi.com/dashboard/keys) and store it with
