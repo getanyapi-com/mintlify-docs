@@ -151,7 +151,8 @@ after registration, then continue with identity verification, PayPal, and submis
     **Reliability** is how many calls to your endpoint failed. A failed call is never a miss,
     but too many of them fail the check by themselves. A check that did not pass says which of
     the two failed it: `summary.failReason` is `data_quality` or `reliability`, with
-    `summary.failReasonText` in plain words.
+    `summary.failReasonText` in plain words. A check that passed but whose approval AnyAPI
+    held has `summary.failReason` `approval_held` (see the next step).
 
     The check passes once **at least 95% of answers are clean, at 95% confidence**: 59 clean
     answers with no miss, 93 judged answers with 1 miss, or 124 with 2, within 500 calls.
@@ -204,8 +205,17 @@ after registration, then continue with identity verification, PayPal, and submis
     then run the check again**, or call `POST /v1/operator/endpoints/{id}/trial/restart` and run
     the registration tests again; their pass starts a new check, unless AnyAPI did not require
     that check for the endpoint. You can restart while the check
-    runs, or in draft after one; a check that already passed can't be restarted. Earlier calls
-    stay readable but stop counting.
+    runs, or in draft after one; a check that already passed can't be restarted, unless AnyAPI
+    held its approval (below). Earlier calls stay readable but stop counting.
+
+    **A passed check can still have its approval held.** After your endpoint passes, a person at
+    AnyAPI reads the misses the check found and can hold its approval. The endpoint goes back to
+    draft and is not approved until a new check passes. You get an `approval_held` event with
+    the reason and an email, and the endpoint's page shows it. In
+    `GET /v1/operator/endpoints/{id}/trial`, `summary.failReason` is `approval_held` and
+    `summary.failReasonText` gives the reason. Handle it like a failed check: fix what the
+    reason says, restart the check, and run the registration tests again. Once the new check
+    passes, submit the endpoint for approval again.
 
     **The first check is free. Running it again costs what the previous check cost AnyAPI to
     run** (its own fetches and the AI review), taken from your AnyAPI balance when the new check

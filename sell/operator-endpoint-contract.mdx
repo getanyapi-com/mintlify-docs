@@ -589,9 +589,13 @@ server answered. `GET /v1/operator/events` lists every check that ended and ever
 AnyAPI made, across your endpoints; AnyAPI emails the account about the same events. When the check ends, `summary.rundown` holds the reviewer's data
 quality rundown: a summary, the top fixes, and for each output field a rating (`fine`,
 `could_be_better`, or `wrong`), what it saw, what to change, the answers affected, and up to 3
-example calls. To start over after a fix, call `POST /v1/operator/endpoints/{id}/trial/restart`:
-the endpoint returns to draft and a new check starts once it passes the registration tests
-again. The first check is free; a repeat costs what the previous check cost AnyAPI to run,
+example calls. A person at AnyAPI can hold the approval of a check that passed, after reading
+its misses: the endpoint goes back to draft until a new check passes, `summary.failReason` is
+`approval_held` with the reason in `summary.failReasonText`, and you get an `approval_held`
+event and email with the reason. Handle it like a failed check. To start over after a fix, call
+`POST /v1/operator/endpoints/{id}/trial/restart` (refused once a check has passed, except after a
+held approval): the endpoint returns to draft and a new check starts once it passes the
+registration tests again. The first check is free; a repeat costs what the previous check cost AnyAPI to run,
 taken from your AnyAPI balance, and a restart your balance can't cover answers HTTP 402
 `check_charge_short` naming the amount. A check AnyAPI runs again because the earlier failure
 was its own fault is free.
