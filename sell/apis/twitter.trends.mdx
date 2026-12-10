@@ -1,0 +1,237 @@
+---
+title: "X / Twitter Trends"
+description: "Sell twitter.trends on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Get current X (Twitter) trends for worldwide, a country, or a city in X ranking order, including the resolved location.
+
+This page is the seller-facing summary of one catalog API, `twitter.trends`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$0.10 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `limit` | integer | no | Maximum number of ranked trends to return (1-50, default 50). Default `50`. |
+| `location` | string | no | Country name, city name, or ISO country code. Omit for worldwide trends. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `promoted`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a trend that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/twitter.trends.input.json",
+  "example": {
+    "location": "US",
+    "limit": 10
+  },
+  "title": "X / Twitter trends input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Country name, city name, or ISO country code. Omit for worldwide trends."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 50,
+      "description": "Maximum number of ranked trends to return (1-50, default 50)."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "isHashtag",
+          "promoted"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `promoted`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a trend that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The resolved location and its current ranked trends, or null when unavailable. |
+| `data.asOfUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items` | array | yes | Current trends in X's own ranking order. Distinct ranks may carry the same trend name. |
+| `data.items[].isHashtag` | boolean | no | Whether the trend text is a hashtag. |
+| `data.items[].name` | string | yes | Trend text displayed by X. |
+| `data.items[].promoted` | boolean | no | Whether X marks the trend as promoted. |
+| `data.items[].query` | string | yes | Search query corresponding to the trend. |
+| `data.items[].rank` | integer | yes | One-based position in X's trend ranking. |
+| `data.items[].url` | string | no | X search URL for the trend. |
+| `data.location` | string | yes | Resolved X trend-location name. |
+| `data.locationId` | string | yes | Resolved Yahoo WOEID used by X, exposed as a stable location identifier. |
+| `found` | boolean | yes | Whether X trends were resolved for the requested location. |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The resolved location and its current ranked trends, or null when unavailable.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "asOfUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "items": {
+              "description": "Current trends in X's own ranking order. Distinct ranks may carry the same trend name. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "isHashtag": {
+                    "description": "Whether the trend text is a hashtag.",
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "Trend text displayed by X. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "promoted": {
+                    "description": "Whether X marks the trend as promoted.",
+                    "type": "boolean"
+                  },
+                  "query": {
+                    "description": "Search query corresponding to the trend. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "rank": {
+                    "description": "One-based position in X's trend ranking. Populated whenever the provider has data for the entity.",
+                    "minimum": 1,
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "X search URL for the trend.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "x.com",
+                      "twitter.com"
+                    ]
+                  }
+                },
+                "required": [
+                  "rank",
+                  "name",
+                  "query"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "location": {
+              "description": "Resolved X trend-location name. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "locationId": {
+              "description": "Resolved Yahoo WOEID used by X, exposed as a stable location identifier. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "location",
+            "locationId",
+            "asOfUtc",
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "Whether X trends were resolved for the requested location.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "X / Twitter trends output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `asOfUtc`
+- `items`
+- `location`
+- `locationId`
+- `name`
+- `query`
+- `rank`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "location": "US",
+  "limit": 10
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

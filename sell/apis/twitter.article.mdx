@@ -1,0 +1,425 @@
+---
+title: "X / Twitter Article"
+description: "Sell twitter.article on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Get a public X long-form article from its wrapper post URL, including its author, engagement, cover image, and structured content blocks.
+
+This page is the seller-facing summary of one catalog API, `twitter.article`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$0.49 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `entities` or `height`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on an article that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
+| `url` | string | yes | Canonical x.com or twitter.com URL of the public wrapper post for an X Article. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/twitter.article.input.json",
+  "example": {
+    "url": "https://x.com/Decentralisedco/status/1905545699552375179"
+  },
+  "title": "X / Twitter Article input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "pattern": "^https?://(?:(?:www|mobile)\\.)?(?:x\\.com|twitter\\.com)/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+/?(?:[?#].*)?$",
+      "description": "Canonical x.com or twitter.com URL of the public wrapper post for an X Article."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "entities",
+          "height",
+          "width"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `entities` or `height`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on an article that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Normalized public article, or null when the wrapper post is not an article. |
+| `data.author` | object | yes | Article author profile at retrieval time. |
+| `data.author.avatarUrl` | string | no | Profile avatar image URL. |
+| `data.author.bio` | string | no | Profile biography. |
+| `data.author.blueVerified` | boolean | no | Whether the account has X blue verification. |
+| `data.author.coverUrl` | string | no | Profile cover image URL when available. |
+| `data.author.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.author.followers` | integer | no | Follower count at retrieval time. |
+| `data.author.following` | integer | no | Following count at retrieval time. |
+| `data.author.handle` | string | yes | Current X handle without @. |
+| `data.author.id` | string | yes | Stable numeric X user ID. |
+| `data.author.location` | string | no | Self-reported profile location. |
+| `data.author.mediaCount` | integer | no | Number of media items the author has published. |
+| `data.author.name` | string | no | Profile display name. |
+| `data.author.posts` | integer | no | Number of posts the author has published. |
+| `data.author.url` | string | yes | Canonical public X profile URL. |
+| `data.author.verified` | boolean | no | Whether the account has legacy verification. |
+| `data.contentBlocks` | array | yes | Ordered, explicitly normalized article blocks. Unknown future block types remain representable through type and optional fields. |
+| `data.contentBlocks[].entities` | array | no | Entity references within the block text. |
+| `data.contentBlocks[].entities[].key` | integer | yes | Upstream entity table key. |
+| `data.contentBlocks[].entities[].length` | integer | yes | Entity character length. |
+| `data.contentBlocks[].entities[].offset` | integer | yes | Zero-based character offset. |
+| `data.contentBlocks[].height` | integer | no | Image height in pixels when supplied. |
+| `data.contentBlocks[].image` | string | no | Canonical image URL for an image block. |
+| `data.contentBlocks[].inlineStyles` | array | no | Formatting ranges within the block text. |
+| `data.contentBlocks[].inlineStyles[].length` | integer | yes | Formatted character length. |
+| `data.contentBlocks[].inlineStyles[].offset` | integer | yes | Zero-based character offset. |
+| `data.contentBlocks[].inlineStyles[].style` | string | yes | Inline style name reported by X. |
+| `data.contentBlocks[].text` | string | no | Text content for a text-bearing block. |
+| `data.contentBlocks[].type` | string | yes | Block type reported by X, such as unstyled, header-two, image, divider, blockquote, or list item. |
+| `data.contentBlocks[].width` | integer | no | Image width in pixels when supplied. |
+| `data.coverImage` | string | no | Canonical article cover image URL when available. |
+| `data.createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.id` | string | yes | Stable X Article entity ID. |
+| `data.likes` | integer | no | Wrapper post like count at retrieval time. |
+| `data.previewText` | string | no | Preview text supplied by X. |
+| `data.quotes` | integer | no | Wrapper post quote count at retrieval time. |
+| `data.replies` | integer | no | Wrapper post reply count at retrieval time. |
+| `data.title` | string | yes | Article title. |
+| `data.views` | integer | no | Wrapper post view count at retrieval time. |
+| `found` | boolean | yes | True when the wrapper post contains a public X Article. |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Normalized public article, or null when the wrapper post is not an article.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "description": "Article author profile at retrieval time. Populated whenever the provider has data for the entity.",
+              "properties": {
+                "avatarUrl": {
+                  "description": "Profile avatar image URL.",
+                  "format": "uri",
+                  "type": "string",
+                  "x-anyapi-domain": "twimg.com"
+                },
+                "bio": {
+                  "description": "Profile biography.",
+                  "type": "string"
+                },
+                "blueVerified": {
+                  "description": "Whether the account has X blue verification.",
+                  "type": "boolean"
+                },
+                "coverUrl": {
+                  "description": "Profile cover image URL when available.",
+                  "format": "uri",
+                  "type": "string",
+                  "x-anyapi-domain": "twimg.com"
+                },
+                "createdUtc": {
+                  "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                  "type": "number"
+                },
+                "followers": {
+                  "description": "Follower count at retrieval time.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "following": {
+                  "description": "Following count at retrieval time.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "handle": {
+                  "description": "Current X handle without @. Populated whenever the provider has data for the entity.",
+                  "type": "string",
+                  "x-anyapi-must-populate": true
+                },
+                "id": {
+                  "description": "Stable numeric X user ID. Populated whenever the provider has data for the entity.",
+                  "type": "string",
+                  "x-anyapi-must-populate": true
+                },
+                "location": {
+                  "description": "Self-reported profile location.",
+                  "type": "string"
+                },
+                "mediaCount": {
+                  "description": "Number of media items the author has published.",
+                  "type": "integer"
+                },
+                "name": {
+                  "description": "Profile display name.",
+                  "type": "string"
+                },
+                "posts": {
+                  "description": "Number of posts the author has published.",
+                  "type": "integer"
+                },
+                "url": {
+                  "description": "Canonical public X profile URL. Populated whenever the provider has data for the entity.",
+                  "format": "uri",
+                  "type": "string",
+                  "x-anyapi-domain": [
+                    "x.com",
+                    "twitter.com"
+                  ],
+                  "x-anyapi-must-populate": true
+                },
+                "verified": {
+                  "description": "Whether the account has legacy verification.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "handle",
+                "url"
+              ],
+              "type": "object",
+              "x-anyapi-must-populate": true
+            },
+            "contentBlocks": {
+              "description": "Ordered, explicitly normalized article blocks. Unknown future block types remain representable through type and optional fields. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "entities": {
+                    "description": "Entity references within the block text.",
+                    "items": {
+                      "properties": {
+                        "key": {
+                          "description": "Upstream entity table key.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "length": {
+                          "description": "Entity character length.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "description": "Zero-based character offset.",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "offset",
+                        "length"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "height": {
+                    "description": "Image height in pixels when supplied.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "image": {
+                    "description": "Canonical image URL for an image block.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "twimg.com"
+                  },
+                  "inlineStyles": {
+                    "description": "Formatting ranges within the block text.",
+                    "items": {
+                      "properties": {
+                        "length": {
+                          "description": "Formatted character length.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "description": "Zero-based character offset.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "style": {
+                          "description": "Inline style name reported by X.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "style",
+                        "offset",
+                        "length"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "text": {
+                    "description": "Text content for a text-bearing block.",
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "Block type reported by X, such as unstyled, header-two, image, divider, blockquote, or list item. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "width": {
+                    "description": "Image width in pixels when supplied.",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "coverImage": {
+              "description": "Canonical article cover image URL when available.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": "twimg.com"
+            },
+            "createdUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "id": {
+              "description": "Stable X Article entity ID. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "likes": {
+              "description": "Wrapper post like count at retrieval time.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "previewText": {
+              "description": "Preview text supplied by X.",
+              "type": "string"
+            },
+            "quotes": {
+              "description": "Wrapper post quote count at retrieval time.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "replies": {
+              "description": "Wrapper post reply count at retrieval time.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "title": {
+              "description": "Article title. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "views": {
+              "description": "Wrapper post view count at retrieval time.",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "createdUtc",
+            "author",
+            "contentBlocks"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when the wrapper post contains a public X Article.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "X / Twitter Article output",
+  "type": "object",
+  "x-anyapi-result-list": false
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `author`
+- `contentBlocks`
+- `createdUtc`
+- `handle`
+- `id`
+- `title`
+- `type`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "url": "https://x.com/Decentralisedco/status/1905545699552375179"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
