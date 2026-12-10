@@ -9,15 +9,14 @@ This page is the seller-facing summary of one catalog API, `reddit.post_comments
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.53 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
 | Field | Type | Required | What it means |
 | --- | --- | --- | --- |
-| `cursor` | string | no | Cursor from a previous response for more comments. |
-| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `media`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted. |
-| `url` | string | yes | Full Reddit post URL on reddit.com. A gallery link (https://www.reddit.com/gallery/&lt;id&gt;) is read as the post it belongs to, and a relative permalink (/r/&lt;subreddit&gt;/comments/&lt;id&gt;/...) as the same path on https://www.reddit.com. |
+| `url` | any | yes |  |
+| `id` | any | yes |  |
 
 <Accordion title="Full input JSON Schema">
 
@@ -31,9 +30,12 @@ AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a
   "title": "Reddit post comments input",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "url"
-  ],
+  "x-aliases": {
+    "postId": "id"
+  },
+  "x-anyapi-input-links": {
+    "url": "reddit_post"
+  },
   "x-anyapi-input-normalizers": {
     "url": "reddit_gallery_to_post"
   },
@@ -42,6 +44,16 @@ AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a
       "type": "string",
       "pattern": "^(?:https?://)?(?:[A-Za-z0-9-]+\\.)*(?:reddit\\.com|redd\\.it)(?:[/?#]|$)",
       "description": "Full Reddit post URL on reddit.com. A gallery link (https://www.reddit.com/gallery/<id>) is read as the post it belongs to, and a relative permalink (/r/<subreddit>/comments/<id>/...) as the same path on https://www.reddit.com."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:t3_)?[A-Za-z0-9]+$",
+      "description": "Reddit post ID, as reddit.search_comments and reddit.search return it in postId or id, with or without the t3_ prefix, e.g. \"z1c9z\". Use it when you have the ID and no URL. Send url or id."
+    },
+    "subreddit": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+$",
+      "description": "Subreddit the post is in, without r/, e.g. \"IAmA\". Optional, used only with id. Send it with id whenever you have it: one source needs the subreddit in the post URL, so an id without it is served by every source but that one."
     },
     "cursor": {
       "type": "string",
@@ -53,13 +65,39 @@ AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
+          "authorAvatar",
+          "authorId",
+          "editedUtc",
           "media",
+          "post",
           "type"
         ]
       },
       "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `media`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "minLength": 1
+        }
+      }
+    }
+  ]
 }
 ```
 
@@ -72,8 +110,11 @@ AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a
 | `data` | null or object | yes |  |
 | `data.comments` | array | yes |  |
 | `data.comments[].author` | string | yes | Commenter username, without the u/ prefix. |
+| `data.comments[].authorAvatar` | string | no | Avatar image of the commenter. Absent when the source that served this request does not report it. |
+| `data.comments[].authorId` | string | no | Reddit account ID of the commenter, without the t2_ prefix. Absent when the source that served this request does not report it. |
 | `data.comments[].body` | string | yes | Comment text, as Markdown. |
 | `data.comments[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.comments[].editedUtc` | number | no | UTC epoch timestamp in seconds (Unix time) of the comment's last edit. Multiply by 1000 for a JS Date in milliseconds. Absent when the comment was never edited or the source that served this request does not report it. |
 | `data.comments[].id` | string | yes | Reddit comment ID (base-36, without the t1_ prefix). |
 | `data.comments[].parentId` | string | no | ID of the comment this one replies to (base-36, without the t1_ prefix). Empty for a top-level comment that replies to the post itself. |
 | `data.comments[].score` | integer | no | Net score (upvotes minus downvotes) on the comment at fetch time. |
@@ -85,6 +126,13 @@ AnyAPI publishes this API from **$0.54 per 1,000 requests**. That is the price a
 | `data.media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
 | `data.media[].width` | integer | no |  |
 | `data.nextCursor` | string or null | yes | Opaque cursor for the next page of comments, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.post` | object or null | no | The post these comments belong to. Each member is absent when the source that served this request does not report it; null when the source reports none of the post. |
+| `data.post.author` | string | no | Author username, without the u/ prefix. |
+| `data.post.id` | string | no | Reddit post ID (base-36, without the t3_ prefix). |
+| `data.post.numComments` | integer | no | Total number of comments on the post. |
+| `data.post.score` | integer | no | Net score (upvotes minus downvotes) at fetch time. |
+| `data.post.title` | string | no | Post title. |
+| `data.post.url` | string | no | The post's thread on reddit.com. |
 | `found` | boolean | yes |  |
 
 Extra fields are kept, missing declared fields fail.
@@ -112,6 +160,22 @@ Extra fields are kept, missing declared fields fail.
                     "type": "string",
                     "x-anyapi-must-populate": true
                   },
+                  "authorAvatar": {
+                    "description": "Avatar image of the commenter. Absent when the source that served this request does not report it.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "redd.it",
+                      "redditmedia.com",
+                      "redditstatic.com"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "authorId": {
+                    "description": "Reddit account ID of the commenter, without the t2_ prefix. Absent when the source that served this request does not report it.",
+                    "type": "string",
+                    "x-anyapi-source-dependent": true
+                  },
                   "body": {
                     "description": "Comment text, as Markdown. Populated whenever the provider has data for the entity.",
                     "type": "string",
@@ -120,6 +184,11 @@ Extra fields are kept, missing declared fields fail.
                   "createdUtc": {
                     "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
                     "type": "number"
+                  },
+                  "editedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) of the comment's last edit. Multiply by 1000 for a JS Date in milliseconds. Absent when the comment was never edited or the source that served this request does not report it.",
+                    "type": "number",
+                    "x-anyapi-source-dependent": true
                   },
                   "id": {
                     "description": "Reddit comment ID (base-36, without the t1_ prefix). Populated whenever the provider has data for the entity.",
@@ -205,6 +274,42 @@ Extra fields are kept, missing declared fields fail.
                 "string",
                 "null"
               ]
+            },
+            "post": {
+              "description": "The post these comments belong to. Each member is absent when the source that served this request does not report it; null when the source reports none of the post.",
+              "properties": {
+                "author": {
+                  "description": "Author username, without the u/ prefix.",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Reddit post ID (base-36, without the t3_ prefix).",
+                  "type": "string"
+                },
+                "numComments": {
+                  "description": "Total number of comments on the post.",
+                  "type": "integer"
+                },
+                "score": {
+                  "description": "Net score (upvotes minus downvotes) at fetch time.",
+                  "type": "integer"
+                },
+                "title": {
+                  "description": "Post title.",
+                  "type": "string"
+                },
+                "url": {
+                  "description": "The post's thread on reddit.com.",
+                  "format": "uri",
+                  "type": "string",
+                  "x-anyapi-domain": "reddit.com"
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
             }
           },
           "required": [

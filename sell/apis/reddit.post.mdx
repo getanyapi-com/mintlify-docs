@@ -9,13 +9,14 @@ This page is the seller-facing summary of one catalog API, `reddit.post`. The tr
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
 | Field | Type | Required | What it means |
 | --- | --- | --- | --- |
-| `url` | string | yes | Reddit post URL on reddit.com, e.g. "https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/". The /r/&lt;subreddit&gt;/comments/&lt;id&gt;/, /user/&lt;name&gt;/comments/&lt;id&gt;/, /comments/&lt;id&gt;/ and /gallery/&lt;id&gt; forms are accepted. Any other link, such as a share link or a link to another site, is refused as invalid input, with no charge. |
+| `url` | any | yes |  |
+| `id` | any | yes |  |
 
 <Accordion title="Full input JSON Schema">
 
@@ -29,9 +30,12 @@ AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a
   "title": "Reddit post input",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "url"
-  ],
+  "x-aliases": {
+    "postId": "id"
+  },
+  "x-anyapi-input-links": {
+    "url": "reddit_post"
+  },
   "x-anyapi-input-normalizers": {
     "url": "reddit_relative_permalink"
   },
@@ -41,8 +45,40 @@ AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a
       "minLength": 1,
       "pattern": "^(?:https?://)?(?:[A-Za-z0-9-]+\\.)*(?:reddit\\.com|redd\\.it)/(?:[^?#]*/)?(?:comments|gallery)/[A-Za-z0-9]+",
       "description": "Reddit post URL on reddit.com, e.g. \"https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/\". The /r/<subreddit>/comments/<id>/, /user/<name>/comments/<id>/, /comments/<id>/ and /gallery/<id> forms are accepted. Any other link, such as a share link or a link to another site, is refused as invalid input, with no charge."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:t3_)?[A-Za-z0-9]+$",
+      "description": "Reddit post ID, as reddit.search_comments and reddit.search return it in postId or id, with or without the t3_ prefix, e.g. \"z1c9z\". Use it when you have the ID and no URL. Send url or id."
+    },
+    "subreddit": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+$",
+      "description": "Subreddit the post is in, without r/, e.g. \"IAmA\". Optional, used only with id."
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "minLength": 1
+        }
+      }
+    }
+  ]
 }
 ```
 

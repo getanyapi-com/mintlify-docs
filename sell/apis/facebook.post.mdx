@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `facebook.post`. The 
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.64 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.62 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -44,10 +44,16 @@ AnyAPI publishes this API from **$0.64 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
+          "audioId",
+          "authorHandle",
+          "authorImage",
+          "authorUrl",
           "authorVerified",
+          "durationSeconds",
           "feedbackId",
           "reactions",
           "sharedPostText",
+          "soundTitle",
           "videoUrl",
           "views"
         ]
@@ -65,9 +71,12 @@ AnyAPI publishes this API from **$0.64 per 1,000 requests**. That is the price a
 | Field | Type | Always present | What it means |
 | --- | --- | --- | --- |
 | `data` | null or object | yes |  |
+| `data.audioId` | string or null | no | Facebook id of the audio track on the post. Null when the post has no audio track or the serving source does not report it. |
+| `data.authorHandle` | string or null | no | Facebook username of the page or profile that posted, the name in its facebook.com/&lt;username&gt; address. Null when the account has no username or the serving source does not report it. |
 | `data.authorId` | string | no | Numeric Facebook id of the page or profile that posted. |
 | `data.authorImage` | string | no | Profile picture URL of the page or profile that posted. |
 | `data.authorName` | string | no | Display name of the page or profile that posted. |
+| `data.authorUrl` | string or null | no | Facebook profile or page URL of the account that posted. Null when the serving source does not report it. |
 | `data.authorVerified` | boolean | no | Whether the posting page or profile carries a Facebook verification badge. |
 | `data.comments` | integer | yes |  |
 | `data.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
@@ -86,11 +95,12 @@ AnyAPI publishes this API from **$0.64 per 1,000 requests**. That is the price a
 | `data.reactions.wow` | integer | no | Wow reactions. |
 | `data.sharedPostText` | string or null | no | Text of the post this post shares. Null when the post shares nothing, when the shared post has no readable text, or when the serving source does not report it. To be served by a source that reports it, name `sharedPostText` in `requireFields`. |
 | `data.shares` | integer | yes |  |
+| `data.soundTitle` | string or null | no | Name of the audio track on the post, for example "Nike · Original audio" for the creator's own audio. Null when the post has no audio track or the serving source does not report it. |
 | `data.text` | string | yes | Text of the post. On a post that shares another post, some sources return the shared post's text here instead of the words its author added; name `sharedPostText` in `requireFields` to be served by a source that returns the author's own words here and the shared post's text in `sharedPostText`. |
 | `data.url` | string | no | Canonical Facebook URL of the post. |
 | `data.videoId` | string or null | no | Facebook video id of the post's reel or video, the id that appears in its /reel/&lt;id&gt; URL. Null when the post carries no video or this lane cannot read it. |
 | `data.videoUrl` | string or null | no | Playable video file URL of the post's reel or video. Null when the post carries no video or this source cannot read it. |
-| `data.views` | integer or null | yes | Number of views on the post's video. Null when the source cannot report an exact count, for example when it gives only a rounded figure such as 14K. |
+| `data.views` | integer or null | yes | Number of views on the post's video. Some sources give only a rounded figure such as 3.6M, served as 3600000, so the count can be approximate. Null when the source does not report it. |
 | `found` | boolean | yes |  |
 
 Extra fields are kept, missing declared fields fail.
@@ -108,6 +118,22 @@ Extra fields are kept, missing declared fields fail.
         },
         {
           "properties": {
+            "audioId": {
+              "description": "Facebook id of the audio track on the post. Null when the post has no audio track or the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
+            "authorHandle": {
+              "description": "Facebook username of the page or profile that posted, the name in its facebook.com/<username> address. Null when the account has no username or the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
             "authorId": {
               "description": "Numeric Facebook id of the page or profile that posted.",
               "type": "string"
@@ -123,6 +149,15 @@ Extra fields are kept, missing declared fields fail.
             "authorName": {
               "description": "Display name of the page or profile that posted.",
               "type": "string"
+            },
+            "authorUrl": {
+              "description": "Facebook profile or page URL of the account that posted. Null when the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-domain": "facebook.com",
+              "x-anyapi-source-dependent": true
             },
             "authorVerified": {
               "description": "Whether the posting page or profile carries a Facebook verification badge.",
@@ -209,6 +244,14 @@ Extra fields are kept, missing declared fields fail.
             "shares": {
               "type": "integer"
             },
+            "soundTitle": {
+              "description": "Name of the audio track on the post, for example \"Nike · Original audio\" for the creator's own audio. Null when the post has no audio track or the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
             "text": {
               "description": "Text of the post. On a post that shares another post, some sources return the shared post's text here instead of the words its author added; name `sharedPostText` in `requireFields` to be served by a source that returns the author's own words here and the shared post's text in `sharedPostText`. Populated whenever the provider has data for the entity.",
               "type": "string",
@@ -238,7 +281,7 @@ Extra fields are kept, missing declared fields fail.
               ]
             },
             "views": {
-              "description": "Number of views on the post's video. Null when the source cannot report an exact count, for example when it gives only a rounded figure such as 14K.",
+              "description": "Number of views on the post's video. Some sources give only a rounded figure such as 3.6M, served as 3600000, so the count can be approximate. Null when the source does not report it.",
               "type": [
                 "integer",
                 "null"

@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `tiktok.video_downloa
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.74 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -50,7 +50,15 @@ AnyAPI publishes this API from **$0.74 per 1,000 requests**. That is the price a
         "enum": [
           "authorFollowers",
           "authorVerified",
+          "comments",
+          "downloads",
           "height",
+          "likes",
+          "paidPartnership",
+          "saves",
+          "shares",
+          "soundUrl",
+          "views",
           "watermarkedUrl",
           "width"
         ]
@@ -75,19 +83,27 @@ AnyAPI publishes this API from **$0.74 per 1,000 requests**. That is the price a
 | `data.authorUserId` | string | no | Author's numeric TikTok user id. |
 | `data.authorVerified` | boolean or null | no | Whether the author's account carries a TikTok verification badge. Null when the serving source does not report it. |
 | `data.caption` | string | no | Post caption. |
+| `data.comments` | integer | no | Number of comments. Some sources round large counts (48.5K instead of 48,536); name `comments` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it. |
 | `data.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.downloads` | integer or null | no | Number of times the video was downloaded. Null when the serving source does not report it. |
 | `data.durationSeconds` | number | no | Length of the video in seconds. |
 | `data.hashtags` | array | no | Hashtags carried in the caption, without the leading #. Empty when the post uses none; @-mentions are excluded. |
 | `data.height` | integer | no | Pixel height of the file in videoUrl. |
 | `data.id` | string | yes | TikTok video id. |
 | `data.image` | string | no | Cover image for the video. A signed, short-lived TikTok CDN URL, often served as HEIC rather than JPEG, so fetch it promptly and transcode if you need broad browser support. |
+| `data.likes` | integer | no | Number of likes. Some sources round large counts (2.9M instead of 2,884,604); name `likes` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it. |
+| `data.paidPartnership` | boolean or null | no | Whether the video is labeled as a paid partnership. Null when the serving source does not report it. |
 | `data.region` | string | no | Two-letter region code the video was published from. |
+| `data.saves` | integer | no | Number of times the video was saved to favorites. Absent when the serving source does not report it. |
 | `data.sdVideoUrl` | string | no | Standard-resolution H.264 MP4 without the watermark (often 720p), playable in every browser; the same file as videoUrl when the source has no higher-resolution file. On a photo-mode post, the post's music. Signed and short-lived on the same terms as videoUrl. |
+| `data.shares` | integer | no | Number of shares. Some sources round large counts (35.9K instead of 35,923); name `shares` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it. |
 | `data.soundAuthor` | string | no | Credited author of the sound. |
 | `data.soundClipId` | string | no | Id of the sound the video uses. Pass it to tiktok.song or tiktok.song_videos as clipId. |
 | `data.soundTitle` | string | no | Name of the sound. "original sound" means the creator's own audio rather than a licensed track. Some sources answer in another language ("原声" for original sound). |
+| `data.soundUrl` | string or null | no | Audio file URL of the sound. Signed and short-lived, so keep the query string. Null when the serving source does not report it. |
 | `data.url` | string | no | Canonical TikTok URL of the video. |
 | `data.videoUrl` | string | yes | Direct MP4 without the TikTok watermark or handle overlay, at the highest resolution the source has: often 1080p and often encoded as H.265 (HEVC), which some browsers such as Firefox cannot play; use sdVideoUrl for those. On a photo-mode post it is the post's music, an audio file (MP4 or MP3), not a video. A signed, short-lived TikTok CDN URL, so fetch it promptly; the query params are the signature and must be kept intact. Send no cookies with the request - a tt_chain_token cookie makes the CDN answer 403. Still returned when the creator has turned off downloads: it is then the clean file TikTok streams for playback. |
+| `data.views` | integer | no | Number of plays. Some sources round large counts (32.7M instead of 32,736,400); name `views` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it. |
 | `data.watermarkedUrl` | string | no | Direct MP4 carrying TikTok's watermark and the creator's handle, the same file TikTok's own save button produces. Signed and short-lived on the same terms as videoUrl. Absent when the creator has turned off downloads, because TikTok then publishes no watermarked file. Usually absent on a photo-mode post. |
 | `data.width` | integer | no | Pixel width of the file in videoUrl. |
 | `found` | boolean | yes | False when the post is deleted or private. A photo-mode post can also come back false; when it comes back true, videoUrl and sdVideoUrl carry its music, not a video, and watermarkedUrl is usually absent (use tiktok.photos for its images). |
@@ -151,9 +167,22 @@ Extra fields are kept, missing declared fields fail.
               "description": "Post caption.",
               "type": "string"
             },
+            "comments": {
+              "description": "Number of comments. Some sources round large counts (48.5K instead of 48,536); name `comments` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it.",
+              "type": "integer",
+              "x-anyapi-source-dependent": true
+            },
             "createdUtc": {
               "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
               "type": "number"
+            },
+            "downloads": {
+              "description": "Number of times the video was downloaded. Null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
             },
             "durationSeconds": {
               "description": "Length of the video in seconds.",
@@ -189,9 +218,27 @@ Extra fields are kept, missing declared fields fail.
                 "lh3.googleusercontent.com"
               ]
             },
+            "likes": {
+              "description": "Number of likes. Some sources round large counts (2.9M instead of 2,884,604); name `likes` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it.",
+              "type": "integer",
+              "x-anyapi-source-dependent": true
+            },
+            "paidPartnership": {
+              "description": "Whether the video is labeled as a paid partnership. Null when the serving source does not report it.",
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
             "region": {
               "description": "Two-letter region code the video was published from.",
               "type": "string"
+            },
+            "saves": {
+              "description": "Number of times the video was saved to favorites. Absent when the serving source does not report it.",
+              "type": "integer",
+              "x-anyapi-source-dependent": true
             },
             "sdVideoUrl": {
               "description": "Standard-resolution H.264 MP4 without the watermark (often 720p), playable in every browser; the same file as videoUrl when the source has no higher-resolution file. On a photo-mode post, the post's music. Signed and short-lived on the same terms as videoUrl.",
@@ -208,6 +255,11 @@ Extra fields are kept, missing declared fields fail.
                 "tokcdn.com"
               ]
             },
+            "shares": {
+              "description": "Number of shares. Some sources round large counts (35.9K instead of 35,923); name `shares` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it.",
+              "type": "integer",
+              "x-anyapi-source-dependent": true
+            },
             "soundAuthor": {
               "description": "Credited author of the sound. Populated whenever the provider has data for the entity.",
               "type": "string",
@@ -222,6 +274,24 @@ Extra fields are kept, missing declared fields fail.
               "description": "Name of the sound. \"original sound\" means the creator's own audio rather than a licensed track. Some sources answer in another language (\"原声\" for original sound). Populated whenever the provider has data for the entity.",
               "type": "string",
               "x-anyapi-must-populate": true
+            },
+            "soundUrl": {
+              "description": "Audio file URL of the sound. Signed and short-lived, so keep the query string. Null when the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-domain": [
+                "tiktokcdn.com",
+                "tiktokcdn-us.com",
+                "tiktokcdn-eu.com",
+                "tiktokv.com",
+                "tiktokv.us",
+                "tiktokv.eu",
+                "tiktok.com",
+                "tokcdn.com"
+              ],
+              "x-anyapi-source-dependent": true
             },
             "url": {
               "description": "Canonical TikTok URL of the video.",
@@ -243,6 +313,11 @@ Extra fields are kept, missing declared fields fail.
                 "tokcdn.com"
               ],
               "x-anyapi-must-populate": true
+            },
+            "views": {
+              "description": "Number of plays. Some sources round large counts (32.7M instead of 32,736,400); name `views` in requireFields to be served only by a source that returns the exact count. Absent when the serving source does not report it.",
+              "type": "integer",
+              "x-anyapi-source-dependent": true
             },
             "watermarkedUrl": {
               "description": "Direct MP4 carrying TikTok's watermark and the creator's handle, the same file TikTok's own save button produces. Signed and short-lived on the same terms as videoUrl. Absent when the creator has turned off downloads, because TikTok then publishes no watermarked file. Usually absent on a photo-mode post.",

@@ -16,6 +16,7 @@ AnyAPI publishes this API from **$0.11 per 1,000 requests**. That is the price a
 | Field | Type | Required | What it means |
 | --- | --- | --- | --- |
 | `handle` | string | yes | Twitter/X handle without the leading @. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `likesCount`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be null on a profile that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
 
 <Accordion title="Full input JSON Schema">
 
@@ -39,6 +40,20 @@ AnyAPI publishes this API from **$0.11 per 1,000 requests**. That is the price a
     "handle": {
       "type": "string",
       "description": "Twitter/X handle without the leading @."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "affiliatesCount",
+          "likesCount",
+          "listedCount",
+          "verificationType"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `likesCount`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be null on a profile that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
     }
   }
 }
@@ -51,6 +66,7 @@ AnyAPI publishes this API from **$0.11 per 1,000 requests**. That is the price a
 | Field | Type | Always present | What it means |
 | --- | --- | --- | --- |
 | `data` | null or object | yes |  |
+| `data.affiliatesCount` | integer or null | no | Number of affiliated accounts an organization account lists. Null for an account without affiliates, or when the serving source does not report it. |
 | `data.avatarUrl` | string | yes |  |
 | `data.bio` | string | yes |  |
 | `data.coverUrl` | string | no | Profile banner image URL of the account. |
@@ -60,11 +76,14 @@ AnyAPI publishes this API from **$0.11 per 1,000 requests**. That is the price a
 | `data.following` | integer | yes |  |
 | `data.handle` | string | yes |  |
 | `data.id` | string | no | Numeric X user id of the account, as a string. |
+| `data.likesCount` | integer or null | no | Number of posts the account has liked. Null when the serving source does not report it. |
+| `data.listedCount` | integer or null | no | Number of public lists the account appears on. Null when the serving source does not report it. |
 | `data.location` | string | no | Location text on the account's profile. |
 | `data.mediaCount` | integer | no | Number of media items the account has posted. |
 | `data.pinnedPostIds` | array | no | Ids of the posts pinned to the account's profile. |
 | `data.private` | boolean | no | Whether the account is protected (private). |
 | `data.tweets` | integer | yes |  |
+| `data.verificationType` | string or null | no | Organization verification X shows on the account, such as Business or Government. Null when the account has none, or when the serving source does not report it. |
 | `data.verified` | boolean | yes |  |
 | `data.website` | string | yes |  |
 | `found` | boolean | yes |  |
@@ -84,6 +103,14 @@ Extra fields are kept, missing declared fields fail.
         },
         {
           "properties": {
+            "affiliatesCount": {
+              "description": "Number of affiliated accounts an organization account lists. Null for an account without affiliates, or when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
             "avatarUrl": {
               "description": "Populated whenever the provider has data for the entity.",
               "type": "string",
@@ -124,6 +151,22 @@ Extra fields are kept, missing declared fields fail.
               "description": "Numeric X user id of the account, as a string.",
               "type": "string"
             },
+            "likesCount": {
+              "description": "Number of posts the account has liked. Null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
+            "listedCount": {
+              "description": "Number of public lists the account appears on. Null when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
             "location": {
               "description": "Location text on the account's profile.",
               "type": "string"
@@ -145,6 +188,14 @@ Extra fields are kept, missing declared fields fail.
             },
             "tweets": {
               "type": "integer"
+            },
+            "verificationType": {
+              "description": "Organization verification X shows on the account, such as Business or Government. Null when the account has none, or when the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
             },
             "verified": {
               "type": "boolean"

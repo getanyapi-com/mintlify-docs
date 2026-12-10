@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `facebook.profile_ree
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$1.19 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -31,6 +31,9 @@ AnyAPI publishes this API from **$1.19 per 1,000 requests**. That is the price a
   "title": "Facebook profile reels input",
   "type": "object",
   "additionalProperties": false,
+  "x-anyapi-input-normalizers": {
+    "url": "facebook_page_link"
+  },
   "required": [
     "url"
   ],
@@ -49,11 +52,15 @@ AnyAPI publishes this API from **$1.19 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
+          "audioId",
+          "authorHandle",
+          "authorUrl",
           "authorVerified",
           "comments",
           "feedbackId",
           "likes",
           "shares",
+          "soundTitle",
           "videoUrl"
         ]
       },
@@ -72,9 +79,12 @@ AnyAPI publishes this API from **$1.19 per 1,000 requests**. That is the price a
 | `data` | null or object | yes | Wrapper holding the reels array, or null when nothing was found. |
 | `data.nextCursor` | string or null | no | Opaque cursor for the next page of reels, or null when this lane has no more. Pass it back as cursor to continue. |
 | `data.reels` | array | yes | The profile's reels. |
+| `data.reels[].audioId` | string or null | no | Facebook id of the audio track on the reel. Null when the reel has no audio track or the serving source does not report it. |
+| `data.reels[].authorHandle` | string or null | no | Facebook username of the page or profile that posted the reel, the name in its facebook.com/&lt;username&gt; address. Null when the account has no username or the serving source does not report it. |
 | `data.reels[].authorId` | string | no | Numeric Facebook id of the page or profile that posted the reel, as a string. |
 | `data.reels[].authorImage` | string | no | Profile picture URL of the page or profile that posted the reel. |
 | `data.reels[].authorName` | string | no | Display name of the page or profile that posted the reel. |
+| `data.reels[].authorUrl` | string or null | no | Facebook profile or page URL of the account that posted the reel. Null when the serving source does not report it. |
 | `data.reels[].authorVerified` | boolean | no | Whether the posting page or profile carries a Facebook verification badge. |
 | `data.reels[].caption` | string | yes | Reel caption text. |
 | `data.reels[].comments` | integer or null | no | Comment count on the reel. Null when this source does not report it. |
@@ -84,6 +94,7 @@ AnyAPI publishes this API from **$1.19 per 1,000 requests**. That is the price a
 | `data.reels[].id` | string | yes | Facebook post id of the reel, the same id facebook.post returns for it. This is NOT the id in the reel's /reel/ URL; that one is videoId. |
 | `data.reels[].likes` | integer or null | no | Total reaction count on the reel. Null when this source does not report it. |
 | `data.reels[].shares` | integer or null | no | Number of times the reel was shared. Null when this source does not report it. |
+| `data.reels[].soundTitle` | string or null | no | Name of the audio track on the reel, for example "Nike · Original audio" for the creator's own audio. Null when the reel has no audio track or the serving source does not report it. |
 | `data.reels[].thumbnail` | string | yes | URL of the reel thumbnail image. |
 | `data.reels[].url` | string | yes | Canonical URL of the reel. |
 | `data.reels[].videoId` | string | yes | Facebook video id of the reel, the id that appears in its /reel/&lt;id&gt; URL. |
@@ -119,6 +130,22 @@ Extra fields are kept, missing declared fields fail.
               "description": "The profile's reels. Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "audioId": {
+                    "description": "Facebook id of the audio track on the reel. Null when the reel has no audio track or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "authorHandle": {
+                    "description": "Facebook username of the page or profile that posted the reel, the name in its facebook.com/<username> address. Null when the account has no username or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorId": {
                     "description": "Numeric Facebook id of the page or profile that posted the reel, as a string.",
                     "type": "string"
@@ -135,6 +162,15 @@ Extra fields are kept, missing declared fields fail.
                   "authorName": {
                     "description": "Display name of the page or profile that posted the reel.",
                     "type": "string"
+                  },
+                  "authorUrl": {
+                    "description": "Facebook profile or page URL of the account that posted the reel. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-source-dependent": true
                   },
                   "authorVerified": {
                     "description": "Whether the posting page or profile carries a Facebook verification badge.",
@@ -183,6 +219,14 @@ Extra fields are kept, missing declared fields fail.
                       "integer",
                       "null"
                     ]
+                  },
+                  "soundTitle": {
+                    "description": "Name of the audio track on the reel, for example \"Nike · Original audio\" for the creator's own audio. Null when the reel has no audio track or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "thumbnail": {
                     "description": "URL of the reel thumbnail image. Populated whenever the provider has data for the entity.",

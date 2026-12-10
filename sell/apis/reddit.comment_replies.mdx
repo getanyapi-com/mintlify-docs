@@ -1,0 +1,235 @@
+---
+title: "Reddit Comment Replies"
+description: "Sell reddit.comment_replies on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List the replies under one Reddit comment, by the comment's permalink: text, author, score, time and depth.
+
+This page is the seller-facing summary of one catalog API, `reddit.comment_replies`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$3.75 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | nextCursor from a previous response, for the rest of the replies. |
+| `url` | string | yes | Reddit comment permalink, e.g. "https://www.reddit.com/r/IAmA/comments/z1c9z/comment/c60qyyu/". The classic form with the post's title slug (/comments/&lt;post&gt;/&lt;slug&gt;/&lt;comment&gt;/) works too. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/reddit.comment_replies.input.json",
+  "example": {
+    "url": "https://www.reddit.com/r/IAmA/comments/z1c9z/comment/c60qyyu/"
+  },
+  "title": "Reddit Comment Replies input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "description": "Reddit comment permalink, e.g. \"https://www.reddit.com/r/IAmA/comments/z1c9z/comment/c60qyyu/\". The classic form with the post's title slug (/comments/<post>/<slug>/<comment>/) works too."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "nextCursor from a previous response, for the rest of the replies."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.nextCursor` | string or null | no | Opaque cursor for the rest of the replies, or null when every reply under the comment has been returned. Pass it back as cursor to continue. |
+| `data.replies` | array | yes | Every reply under the comment, breadth first: the comment's direct replies in Reddit's order, then their replies, and so on down. An empty list means the comment has no replies. |
+| `data.replies[].author` | string or null | no | Commenter's username. Null or [deleted] when the account is gone. |
+| `data.replies[].body` | string | yes | Comment text. |
+| `data.replies[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.replies[].depth` | integer or null | no | How deep the reply sits under the requested comment: 1 for a direct reply, 2 for a reply to one, and so on. |
+| `data.replies[].id` | string | yes | Comment ID (without the t1_ prefix). |
+| `data.replies[].parentId` | string or null | no | ID of the comment this one replies to: the requested comment for a direct reply. |
+| `data.replies[].score` | integer or null | no | Score (upvotes minus downvotes) as Reddit shows it. |
+| `data.replies[].url` | string or null | no | The comment's permalink. Null when this source does not report it. |
+| `found` | boolean | yes | False when the requested item was not found. |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the rest of the replies, or null when every reply under the comment has been returned. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "replies": {
+              "description": "Every reply under the comment, breadth first: the comment's direct replies in Reddit's order, then their replies, and so on down. An empty list means the comment has no replies. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "author": {
+                    "description": "Commenter's username. Null or [deleted] when the account is gone. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "body": {
+                    "description": "Comment text. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "depth": {
+                    "description": "How deep the reply sits under the requested comment: 1 for a direct reply, 2 for a reply to one, and so on.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "description": "Comment ID (without the t1_ prefix). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "parentId": {
+                    "description": "ID of the comment this one replies to: the requested comment for a direct reply.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "score": {
+                    "description": "Score (upvotes minus downvotes) as Reddit shows it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "The comment's permalink. Null when this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": [
+                      "reddit.com"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "body"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "replies"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "False when the requested item was not found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit Comment Replies output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `author`
+- `body`
+- `createdUtc`
+- `id`
+- `replies`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> False when the requested item was not found.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `replies` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "url": "https://www.reddit.com/r/IAmA/comments/z1c9z/comment/c60qyyu/"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

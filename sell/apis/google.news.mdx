@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `google.news`. The tr
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.72 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.69 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -20,6 +20,7 @@ AnyAPI publishes this API from **$0.72 per 1,000 requests**. That is the price a
 | `limit` | integer | no | Requested article count (1-20, default 20). Google News returns its latest matching articles and may return more or fewer than requested. Price is flat per request. |
 | `location` | string | no | Fine-grained location for result localization, given as a canonical Google location string (e.g. 'New York, United States', 'London, United Kingdom'). More specific than the country-level gl. |
 | `query` | string | yes | News search query; supports operators like '-', 'OR', and 'site:' (e.g. bitcoin site:cnn.com). |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `authors`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on an article that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
 | `timeframe` | string | no | How far back to search, written as a count plus a unit: h hours, d days, w weeks, m months, y years. So 2h is the last two hours, 30d the last thirty days, 6m the last six months. Omit this field, or send 'all', to search without a time limit. |
 
 <Accordion title="Full input JSON Schema">
@@ -68,6 +69,17 @@ AnyAPI publishes this API from **$0.72 per 1,000 requests**. That is the price a
       "type": "string",
       "pattern": "^(all|[1-9][0-9]*[hdwmy])$",
       "description": "How far back to search, written as a count plus a unit: h hours, d days, w weeks, m months, y years. So 2h is the last two hours, 30d the last thirty days, 6m the last six months. Omit this field, or send 'all', to search without a time limit."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "authors"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `authors`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on an article that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
     }
   }
 }
@@ -81,6 +93,7 @@ AnyAPI publishes this API from **$0.72 per 1,000 requests**. That is the price a
 | --- | --- | --- | --- |
 | `data` | null or object | yes | Result payload, or null when nothing was found. |
 | `data.items` | array | yes | Article records: headline, source name, article link, and publish time. |
+| `data.items[].authors` | array or null | no | Names of the article's authors as Google News credits them. Null when Google News credits no author or the source that answered does not report authors. Name authors in requireFields to be served only by a source that reports them. |
 | `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Some sources only show a relative age such as "4 days ago", so the value is estimated from it and can be off by up to the label's unit (a day, a week, a month). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.items[].image` | string | no | Thumbnail image URL for the article. The query string carries the image identity, so it is kept. |
 | `data.items[].snippet` | string | no | Article snippet when available. |
@@ -110,6 +123,17 @@ Extra fields are kept, missing declared fields fail.
               "description": "Article records: headline, source name, article link, and publish time. Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "authors": {
+                    "description": "Names of the article's authors as Google News credits them. Null when Google News credits no author or the source that answered does not report authors. Name authors in requireFields to be served only by a source that reports them.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "createdUtc": {
                     "description": "UTC epoch timestamp in seconds (Unix time). Some sources only show a relative age such as \"4 days ago\", so the value is estimated from it and can be off by up to the label's unit (a day, a week, a month). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
                     "type": "number",

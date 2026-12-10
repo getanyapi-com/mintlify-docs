@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.user_reels
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.53 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -54,13 +54,16 @@ AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a
         "enum": [
           "countsHidden",
           "isPinned",
+          "locationAddress",
           "locationId",
           "locationLat",
           "locationLng",
           "locationName",
           "paidPartnership",
           "productType",
+          "reposts",
           "reshares",
+          "saves",
           "soundAuthor",
           "soundTitle",
           "taggedUsers"
@@ -106,6 +109,7 @@ AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a
 | `data.reels[].avatarUrl` | string | no | Profile picture URL of the posting account. |
 | `data.reels[].caption` | string | yes |  |
 | `data.reels[].coauthors` | array or null | no | Accounts listed as coauthors of the post. Null when the serving source does not report it. |
+| `data.reels[].coauthors[].avatarUrl` | string | no | Profile picture URL of the coauthor account. Absent when the serving source does not report it. |
 | `data.reels[].coauthors[].displayName` | string | no | Account display name. |
 | `data.reels[].coauthors[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.reels[].coauthors[].username` | string | yes | Instagram username without the leading @. |
@@ -119,6 +123,7 @@ AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a
 | `data.reels[].id` | string | yes | Instagram media id. |
 | `data.reels[].isPinned` | boolean or null | no | Whether the post is pinned to the top of a profile grid. On a collaboration post this can be true because a coauthor pinned it to their own profile. Null when the serving source does not report it. |
 | `data.reels[].likes` | integer | yes |  |
+| `data.reels[].locationAddress` | string or null | no | Street address of the place the post is tagged at, as Instagram lists it. Absent when the place lists none. Null when the serving source does not report it. |
 | `data.reels[].locationId` | string or null | no | Instagram location id the post is tagged at. Absent when the post has no location. Null when the serving source does not report it. |
 | `data.reels[].locationLat` | number or null | no | Latitude of the tagged location, in decimal degrees. Null when the serving source does not report it. |
 | `data.reels[].locationLng` | number or null | no | Longitude of the tagged location, in decimal degrees. Null when the serving source does not report it. |
@@ -132,7 +137,9 @@ AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a
 | `data.reels[].mentions` | array | no | Accounts @mentioned in the caption, each including its leading @. |
 | `data.reels[].paidPartnership` | boolean or null | no | Whether the post is tagged as a paid partnership. Null when the serving source does not report it. |
 | `data.reels[].productType` | string or null | no | Instagram's own surface label for the post, such as feed, clips or carousel_container. Null when the serving source does not report it. |
+| `data.reels[].reposts` | integer or null | no | Number of times the post has been reposted to other accounts' profiles. Null when the serving source does not report it. |
 | `data.reels[].reshares` | integer or null | no | Number of times the post has been reshared, when Instagram reports it. Null when the serving source does not report it. |
+| `data.reels[].saves` | integer or null | no | Number of times the post has been saved. Null when the serving source does not report it. |
 | `data.reels[].shortcode` | string | yes |  |
 | `data.reels[].soundAuthor` | string or null | no | Credited artist of a licensed track, or the username of the account whose original audio it is. Absent when the post has no sound. Null when the serving source does not report it. |
 | `data.reels[].soundTitle` | string or null | no | Name of the sound on a reel or a post with music. "Original audio" means the creator's own audio rather than a licensed track. Absent when the post has no sound. Null when the serving source does not report it. |
@@ -190,6 +197,15 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Accounts listed as coauthors of the post. Null when the serving source does not report it.",
                     "items": {
                       "properties": {
+                        "avatarUrl": {
+                          "description": "Profile picture URL of the coauthor account. Absent when the serving source does not report it.",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ],
+                          "x-anyapi-source-dependent": true
+                        },
                         "displayName": {
                           "description": "Account display name.",
                           "type": "string"
@@ -261,6 +277,14 @@ Extra fields are kept, missing declared fields fail.
                   },
                   "likes": {
                     "type": "integer"
+                  },
+                  "locationAddress": {
+                    "description": "Street address of the place the post is tagged at, as Instagram lists it. Absent when the place lists none. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "locationId": {
                     "description": "Instagram location id the post is tagged at. Absent when the post has no location. Null when the serving source does not report it.",
@@ -356,12 +380,28 @@ Extra fields are kept, missing declared fields fail.
                       "null"
                     ]
                   },
+                  "reposts": {
+                    "description": "Number of times the post has been reposted to other accounts' profiles. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "reshares": {
                     "description": "Number of times the post has been reshared, when Instagram reports it. Null when the serving source does not report it.",
                     "type": [
                       "integer",
                       "null"
                     ]
+                  },
+                  "saves": {
+                    "description": "Number of times the post has been saved. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "shortcode": {
                     "description": "Populated whenever the provider has data for the entity.",

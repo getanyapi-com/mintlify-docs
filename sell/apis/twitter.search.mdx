@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `twitter.search`. The
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.40 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -79,8 +79,17 @@ AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
+          "authorBio",
+          "authorCreatedUtc",
+          "authorFollowing",
+          "authorLocation",
+          "authorTweetCount",
+          "authorVerificationType",
+          "inReplyToUserId",
+          "inReplyToUsername",
           "quotedPost",
-          "retweetedPost"
+          "retweetedPost",
+          "source"
         ]
       },
       "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `quotedPost`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
@@ -101,39 +110,79 @@ AnyAPI publishes this API from **$0.55 per 1,000 requests**. That is the price a
 | --- | --- | --- | --- |
 | `data` | null or object | yes |  |
 | `data.items` | array | yes | Tweet records: text, author profile, timestamp, and engagement metrics (likes, retweets, replies, views). |
+| `data.items[].authorBio` | string or null | no | Profile bio of the account that posted. Null when the account shows none or the serving source does not report it. |
+| `data.items[].authorCreatedUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) the posting account was created. Multiply by 1000 for a JS Date in milliseconds. Null when the serving source does not report it. |
 | `data.items[].authorFollowers` | integer | no | Follower count of the account that posted. |
+| `data.items[].authorFollowing` | integer or null | no | How many accounts the posting account follows. Null when the serving source does not report it. |
 | `data.items[].authorId` | string | no | Numeric X user id of the account that posted, as a string. |
 | `data.items[].authorImage` | string | no | Avatar image URL of the account that posted. |
+| `data.items[].authorLocation` | string or null | no | Location text on the posting account's profile. Null when the account shows none or the serving source does not report it. |
 | `data.items[].authorName` | string | no |  |
+| `data.items[].authorTweetCount` | integer or null | no | How many posts the posting account has made. Null when the serving source does not report it. |
 | `data.items[].authorUsername` | string | no |  |
+| `data.items[].authorVerificationType` | string or null | no | Kind of verification the posting account holds, such as Business or Government. Null when it holds none of these or the serving source does not report it. |
 | `data.items[].authorVerified` | boolean | no |  |
 | `data.items[].bookmarkCount` | integer | no |  |
 | `data.items[].conversationId` | string | no |  |
 | `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.items[].id` | string | yes |  |
 | `data.items[].inReplyToId` | string or null | no | Id of the post this post directly replies to, as a string, or null when the post is not a reply. |
+| `data.items[].inReplyToUserId` | string or null | no | Numeric X user id of the account this post directly replies to, as a string, or null when the post is not a reply or the serving source does not report it. |
+| `data.items[].inReplyToUsername` | string or null | no | Username of the account this post directly replies to, without the @, or null when the post is not a reply or the serving source does not report it. |
 | `data.items[].isReply` | boolean | no |  |
 | `data.items[].lang` | string | no |  |
 | `data.items[].likeCount` | integer | no |  |
 | `data.items[].media` | array | no | Photo, video, and GIF attachments on the post. Empty when the post has none. |
+| `data.items[].media[].durationMs` | integer | no | Length of the video in milliseconds. Present only for videos whose source reports it. |
 | `data.items[].media[].height` | integer | no | Pixel height of the media item, when the lane reports it. |
 | `data.items[].media[].type` | string | yes | One of photo, video, or gif. |
 | `data.items[].media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original. |
 | `data.items[].media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
 | `data.items[].media[].width` | integer | no | Pixel width of the media item, when the lane reports it. |
 | `data.items[].quoteCount` | integer | no |  |
-| `data.items[].quotedPost` | object or null | no | The post this post quotes, with its id, url, text and author username. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Name quotedPost in requireFields to be served only by a source that reports it. |
+| `data.items[].quotedPost` | object or null | no | The post this post quotes, with its id, url, text and author username, and where the serving source reports them its author name, creation time, engagement counts and media. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Some sources report only its id and url, without its text or author; name quotedPost in requireFields to be served only by a source that reports all four. |
+| `data.items[].quotedPost.authorName` | string | no | Display name of the account that posted the quoted post. |
 | `data.items[].quotedPost.authorUsername` | string | no | Username of the account that posted the quoted post, without the @. |
+| `data.items[].quotedPost.bookmarkCount` | integer | no | Bookmark count of the quoted post. |
+| `data.items[].quotedPost.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the quoted post was created. Multiply by 1000 for a JS Date in milliseconds. |
 | `data.items[].quotedPost.id` | string | no | Id of the quoted post, as a string. |
+| `data.items[].quotedPost.likeCount` | integer | no | Like count of the quoted post. |
+| `data.items[].quotedPost.media` | array | no | Photo, video, and GIF attachments on the quoted post. |
+| `data.items[].quotedPost.media[].durationMs` | integer | no | Length of the video in milliseconds. Present only for videos whose source reports it. |
+| `data.items[].quotedPost.media[].height` | integer | no | Pixel height of the media item, when the source reports it. |
+| `data.items[].quotedPost.media[].type` | string | yes | One of photo, video, or gif. |
+| `data.items[].quotedPost.media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. |
+| `data.items[].quotedPost.media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
+| `data.items[].quotedPost.media[].width` | integer | no | Pixel width of the media item, when the source reports it. |
+| `data.items[].quotedPost.quoteCount` | integer | no | Quote count of the quoted post. |
+| `data.items[].quotedPost.replyCount` | integer | no | Reply count of the quoted post. |
+| `data.items[].quotedPost.retweetCount` | integer | no | Retweet count of the quoted post. |
 | `data.items[].quotedPost.text` | string | no | Text of the quoted post. |
 | `data.items[].quotedPost.url` | string | no | Link to the quoted post on X. |
+| `data.items[].quotedPost.viewCount` | integer | no | View count of the quoted post. |
 | `data.items[].replyCount` | integer | no |  |
 | `data.items[].retweetCount` | integer | no |  |
-| `data.items[].retweetedPost` | object or null | no | The post this post retweets, with its id, url, text and author username. Null when the post is not a retweet or the serving source does not report the retweeted post. Name retweetedPost in requireFields to be served only by a source that reports it. The post's own text is unchanged: on a retweet some sources give it as "RT @user: ...". |
+| `data.items[].retweetedPost` | object or null | no | The post this post retweets, with its id, url, text and author username, and where the serving source reports them its author name, creation time, engagement counts and media. Null when the post is not a retweet or the serving source does not report the retweeted post. Some sources report only its id and url, without its text or author; name retweetedPost in requireFields to be served only by a source that reports all four. The post's own text is unchanged: on a retweet some sources give it as "RT @user: ...". |
+| `data.items[].retweetedPost.authorName` | string | no | Display name of the account that posted the retweeted post. |
 | `data.items[].retweetedPost.authorUsername` | string | no | Username of the account that posted the retweeted post, without the @. |
+| `data.items[].retweetedPost.bookmarkCount` | integer | no | Bookmark count of the retweeted post. |
+| `data.items[].retweetedPost.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the retweeted post was created. Multiply by 1000 for a JS Date in milliseconds. |
 | `data.items[].retweetedPost.id` | string | no | Id of the retweeted post, as a string. |
+| `data.items[].retweetedPost.likeCount` | integer | no | Like count of the retweeted post. |
+| `data.items[].retweetedPost.media` | array | no | Photo, video, and GIF attachments on the retweeted post. |
+| `data.items[].retweetedPost.media[].durationMs` | integer | no | Length of the video in milliseconds. Present only for videos whose source reports it. |
+| `data.items[].retweetedPost.media[].height` | integer | no | Pixel height of the media item, when the source reports it. |
+| `data.items[].retweetedPost.media[].type` | string | yes | One of photo, video, or gif. |
+| `data.items[].retweetedPost.media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. |
+| `data.items[].retweetedPost.media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
+| `data.items[].retweetedPost.media[].width` | integer | no | Pixel width of the media item, when the source reports it. |
+| `data.items[].retweetedPost.quoteCount` | integer | no | Quote count of the retweeted post. |
+| `data.items[].retweetedPost.replyCount` | integer | no | Reply count of the retweeted post. |
+| `data.items[].retweetedPost.retweetCount` | integer | no | Retweet count of the retweeted post. |
 | `data.items[].retweetedPost.text` | string | no | Text of the retweeted post. |
 | `data.items[].retweetedPost.url` | string | no | Link to the retweeted post on X. |
+| `data.items[].retweetedPost.viewCount` | integer | no | View count of the retweeted post. |
+| `data.items[].source` | string or null | no | Client the post was sent from, e.g. "Twitter Web App". Null when the serving source does not report it. |
 | `data.items[].text` | string | yes |  |
 | `data.items[].url` | string | yes |  |
 | `data.items[].viewCount` | integer or null | no | Number of views. Null when the source does not report it, as for posts older than X view counts. |
@@ -160,9 +209,33 @@ Extra fields are kept, missing declared fields fail.
               "description": "Tweet records: text, author profile, timestamp, and engagement metrics (likes, retweets, replies, views). Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "authorBio": {
+                    "description": "Profile bio of the account that posted. Null when the account shows none or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "authorCreatedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) the posting account was created. Multiply by 1000 for a JS Date in milliseconds. Null when the serving source does not report it.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorFollowers": {
                     "description": "Follower count of the account that posted.",
                     "type": "integer"
+                  },
+                  "authorFollowing": {
+                    "description": "How many accounts the posting account follows. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "authorId": {
                     "description": "Numeric X user id of the account that posted, as a string.",
@@ -173,15 +246,39 @@ Extra fields are kept, missing declared fields fail.
                     "type": "string",
                     "x-anyapi-domain": "twimg.com"
                   },
+                  "authorLocation": {
+                    "description": "Location text on the posting account's profile. Null when the account shows none or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorName": {
                     "description": "Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-must-populate": true
                   },
+                  "authorTweetCount": {
+                    "description": "How many posts the posting account has made. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorUsername": {
                     "description": "Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-must-populate": true
+                  },
+                  "authorVerificationType": {
+                    "description": "Kind of verification the posting account holds, such as Business or Government. Null when it holds none of these or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "authorVerified": {
                     "type": "boolean"
@@ -209,6 +306,22 @@ Extra fields are kept, missing declared fields fail.
                       "null"
                     ]
                   },
+                  "inReplyToUserId": {
+                    "description": "Numeric X user id of the account this post directly replies to, as a string, or null when the post is not a reply or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "inReplyToUsername": {
+                    "description": "Username of the account this post directly replies to, without the @, or null when the post is not a reply or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "isReply": {
                     "type": "boolean"
                   },
@@ -222,6 +335,10 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
                     "items": {
                       "properties": {
+                        "durationMs": {
+                          "description": "Length of the video in milliseconds. Present only for videos whose source reports it.",
+                          "type": "integer"
+                        },
                         "height": {
                           "description": "Pixel height of the media item, when the lane reports it.",
                           "type": "integer"
@@ -259,15 +376,84 @@ Extra fields are kept, missing declared fields fail.
                     "type": "integer"
                   },
                   "quotedPost": {
-                    "description": "The post this post quotes, with its id, url, text and author username. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Name quotedPost in requireFields to be served only by a source that reports it.",
+                    "description": "The post this post quotes, with its id, url, text and author username, and where the serving source reports them its author name, creation time, engagement counts and media. Null when the post quotes nothing, when it is a retweet (the retweeted post's own quote is not repeated here), or when the serving source does not report the quoted post. Some sources report only its id and url, without its text or author; name quotedPost in requireFields to be served only by a source that reports all four.",
                     "properties": {
+                      "authorName": {
+                        "description": "Display name of the account that posted the quoted post.",
+                        "type": "string"
+                      },
                       "authorUsername": {
                         "description": "Username of the account that posted the quoted post, without the @.",
                         "type": "string"
                       },
+                      "bookmarkCount": {
+                        "description": "Bookmark count of the quoted post.",
+                        "type": "integer"
+                      },
+                      "createdUtc": {
+                        "description": "UTC epoch timestamp in seconds (Unix time) the quoted post was created. Multiply by 1000 for a JS Date in milliseconds.",
+                        "type": "number"
+                      },
                       "id": {
                         "description": "Id of the quoted post, as a string.",
                         "type": "string"
+                      },
+                      "likeCount": {
+                        "description": "Like count of the quoted post.",
+                        "type": "integer"
+                      },
+                      "media": {
+                        "description": "Photo, video, and GIF attachments on the quoted post.",
+                        "items": {
+                          "properties": {
+                            "durationMs": {
+                              "description": "Length of the video in milliseconds. Present only for videos whose source reports it.",
+                              "type": "integer"
+                            },
+                            "height": {
+                              "description": "Pixel height of the media item, when the source reports it.",
+                              "type": "integer"
+                            },
+                            "type": {
+                              "description": "One of photo, video, or gif.",
+                              "type": "string"
+                            },
+                            "url": {
+                              "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                              "format": "uri",
+                              "type": "string",
+                              "x-anyapi-domain": "twimg.com"
+                            },
+                            "videoUrl": {
+                              "description": "Playable video file URL. Present only for video and gif items.",
+                              "format": "uri",
+                              "type": "string",
+                              "x-anyapi-domain": "twimg.com"
+                            },
+                            "width": {
+                              "description": "Pixel width of the media item, when the source reports it.",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "url"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "quoteCount": {
+                        "description": "Quote count of the quoted post.",
+                        "type": "integer"
+                      },
+                      "replyCount": {
+                        "description": "Reply count of the quoted post.",
+                        "type": "integer"
+                      },
+                      "retweetCount": {
+                        "description": "Retweet count of the quoted post.",
+                        "type": "integer"
                       },
                       "text": {
                         "description": "Text of the quoted post.",
@@ -280,6 +466,10 @@ Extra fields are kept, missing declared fields fail.
                           "x.com",
                           "twitter.com"
                         ]
+                      },
+                      "viewCount": {
+                        "description": "View count of the quoted post.",
+                        "type": "integer"
                       }
                     },
                     "type": [
@@ -294,15 +484,84 @@ Extra fields are kept, missing declared fields fail.
                     "type": "integer"
                   },
                   "retweetedPost": {
-                    "description": "The post this post retweets, with its id, url, text and author username. Null when the post is not a retweet or the serving source does not report the retweeted post. Name retweetedPost in requireFields to be served only by a source that reports it. The post's own text is unchanged: on a retweet some sources give it as \"RT @user: ...\".",
+                    "description": "The post this post retweets, with its id, url, text and author username, and where the serving source reports them its author name, creation time, engagement counts and media. Null when the post is not a retweet or the serving source does not report the retweeted post. Some sources report only its id and url, without its text or author; name retweetedPost in requireFields to be served only by a source that reports all four. The post's own text is unchanged: on a retweet some sources give it as \"RT @user: ...\".",
                     "properties": {
+                      "authorName": {
+                        "description": "Display name of the account that posted the retweeted post.",
+                        "type": "string"
+                      },
                       "authorUsername": {
                         "description": "Username of the account that posted the retweeted post, without the @.",
                         "type": "string"
                       },
+                      "bookmarkCount": {
+                        "description": "Bookmark count of the retweeted post.",
+                        "type": "integer"
+                      },
+                      "createdUtc": {
+                        "description": "UTC epoch timestamp in seconds (Unix time) the retweeted post was created. Multiply by 1000 for a JS Date in milliseconds.",
+                        "type": "number"
+                      },
                       "id": {
                         "description": "Id of the retweeted post, as a string.",
                         "type": "string"
+                      },
+                      "likeCount": {
+                        "description": "Like count of the retweeted post.",
+                        "type": "integer"
+                      },
+                      "media": {
+                        "description": "Photo, video, and GIF attachments on the retweeted post.",
+                        "items": {
+                          "properties": {
+                            "durationMs": {
+                              "description": "Length of the video in milliseconds. Present only for videos whose source reports it.",
+                              "type": "integer"
+                            },
+                            "height": {
+                              "description": "Pixel height of the media item, when the source reports it.",
+                              "type": "integer"
+                            },
+                            "type": {
+                              "description": "One of photo, video, or gif.",
+                              "type": "string"
+                            },
+                            "url": {
+                              "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                              "format": "uri",
+                              "type": "string",
+                              "x-anyapi-domain": "twimg.com"
+                            },
+                            "videoUrl": {
+                              "description": "Playable video file URL. Present only for video and gif items.",
+                              "format": "uri",
+                              "type": "string",
+                              "x-anyapi-domain": "twimg.com"
+                            },
+                            "width": {
+                              "description": "Pixel width of the media item, when the source reports it.",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "url"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "quoteCount": {
+                        "description": "Quote count of the retweeted post.",
+                        "type": "integer"
+                      },
+                      "replyCount": {
+                        "description": "Reply count of the retweeted post.",
+                        "type": "integer"
+                      },
+                      "retweetCount": {
+                        "description": "Retweet count of the retweeted post.",
+                        "type": "integer"
                       },
                       "text": {
                         "description": "Text of the retweeted post.",
@@ -315,12 +574,24 @@ Extra fields are kept, missing declared fields fail.
                           "x.com",
                           "twitter.com"
                         ]
+                      },
+                      "viewCount": {
+                        "description": "View count of the retweeted post.",
+                        "type": "integer"
                       }
                     },
                     "type": [
                       "object",
                       "null"
                     ]
+                  },
+                  "source": {
+                    "description": "Client the post was sent from, e.g. \"Twitter Web App\". Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "text": {
                     "description": "Populated whenever the provider has data for the entity.",

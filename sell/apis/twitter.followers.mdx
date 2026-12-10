@@ -68,7 +68,9 @@ AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a
         "type": "string",
         "enum": [
           "bio",
-          "following"
+          "following",
+          "listedCount",
+          "tweets"
         ]
       },
       "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `bio`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a profile that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
@@ -91,8 +93,10 @@ AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a
 | `data.items[].followers` | integer | yes | How many followers this account has. |
 | `data.items[].following` | integer | no | How many accounts this account follows. |
 | `data.items[].id` | string | no | Numeric X user id of the account, as a string. |
+| `data.items[].listedCount` | integer or null | no | Number of public lists the account appears on. Null when the serving source does not report it. |
 | `data.items[].location` | string | yes | The account's self-reported location (may be empty). |
 | `data.items[].name` | string | yes | The account's display name. |
+| `data.items[].tweets` | integer or null | no | How many posts this account has published. Null when the serving source does not report it. |
 | `data.items[].username` | string | yes | The account's @ handle, without the @ prefix. |
 | `data.items[].verified` | boolean | yes | Whether the account is verified. |
 | `data.nextCursor` | string or null | no | Opaque cursor for the next page of followers, or null when there are no more. Pass it back as cursor to continue. |
@@ -121,6 +125,7 @@ Extra fields are kept, missing declared fields fail.
                   "avatarUrl": {
                     "description": "URL of the account's profile image (may be empty). Populated whenever the provider has data for the entity.",
                     "type": "string",
+                    "x-anyapi-domain": "twimg.com",
                     "x-anyapi-must-populate": true
                   },
                   "bio": {
@@ -143,6 +148,14 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Numeric X user id of the account, as a string.",
                     "type": "string"
                   },
+                  "listedCount": {
+                    "description": "Number of public lists the account appears on. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "location": {
                     "description": "The account's self-reported location (may be empty).",
                     "type": "string"
@@ -151,6 +164,14 @@ Extra fields are kept, missing declared fields fail.
                     "description": "The account's display name. Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-must-populate": true
+                  },
+                  "tweets": {
+                    "description": "How many posts this account has published. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "username": {
                     "description": "The account's @ handle, without the @ prefix. Populated whenever the provider has data for the entity.",

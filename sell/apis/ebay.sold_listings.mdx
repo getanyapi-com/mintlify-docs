@@ -1,0 +1,372 @@
+---
+title: "eBay Sold Listings"
+description: "Sell ebay.sold_listings on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Retrieve recently sold eBay listings for any keyword with optional price-range, condition, category, sold-date, and sort filters, page by page (sold price, sale date, condition, seller, item details); ideal for pricing research.
+
+This page is the seller-facing summary of one catalog API, `ebay.sold_listings`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$3.00 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `categoryId` | string | no | Optional numeric eBay category id to search within (e.g. 9355 for Cell Phones & Smartphones, 9394 for Cell Phone Accessories). |
+| `condition` | string | no | Item condition filter (e.g. used). One of: `any`, `new`, `used`. Default `"any"`. |
+| `endDate` | string | no | Only return listings sold on or before this date, inclusive, in YYYY-MM-DD format (e.g. 2026-09-15). This bound is applied to each page after it is fetched, so a page can hold fewer than limit listings, or none, while hasMore is still true: keep requesting the next page until hasMore is false. |
+| `freeShipping` | boolean | no | Not supported by the current sources: only false (no filter) is accepted; true is refused without charge. |
+| `limit` | integer | no | Maximum number of results to return (1-60, default 60). Default `60`. |
+| `listingType` | string | no | Restrict to a listing format; omit or use all for both (e.g. auction for auction sales only). One of: `all`, `auction`, `buy_it_now`. |
+| `maxPrice` | number | no | Optional maximum sold price in the site currency (e.g. 500). |
+| `minPrice` | number | no | Optional minimum sold price in the site currency (e.g. 200). |
+| `page` | integer | no | 1-based results page. Use with hasMore in the output to paginate, and keep query, filters, and limit the same while walking pages, because limit sets the page size. Default `1`. |
+| `query` | string | yes | Search keyword for sold items (e.g. iphone 13 pro). |
+| `returnsAccepted` | boolean | no | Not supported by the current sources: only false (no filter) is accepted; true is refused without charge. |
+| `seller` | string | no | Only this eBay seller's sold listings (eBay username). |
+| `site` | string | no | eBay country site to search. Sold-listing coverage is currently US only. One of: `ebay.com`. Default `"ebay.com"`. |
+| `sort` | string | no | Result sort order; omitted means ended_recently (e.g. price_high sorts by highest sold price plus shipping first). One of: `ended_recently`, `price_low`, `price_high`. |
+| `startDate` | string | no | Only return listings sold on or after this date, inclusive, in YYYY-MM-DD format (e.g. 2026-09-01). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/ebay.sold_listings.input.json",
+  "example": {
+    "query": "iphone 13 pro",
+    "sort": "ended_recently"
+  },
+  "title": "eBay sold listings input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "default": 60,
+      "description": "Maximum number of results to return (1-60, default 60)."
+    },
+    "query": {
+      "type": "string",
+      "description": "Search keyword for sold items (e.g. iphone 13 pro)."
+    },
+    "site": {
+      "type": "string",
+      "enum": [
+        "ebay.com"
+      ],
+      "default": "ebay.com",
+      "description": "eBay country site to search. Sold-listing coverage is currently US only."
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "any",
+        "new",
+        "used"
+      ],
+      "default": "any",
+      "description": "Item condition filter (e.g. used)."
+    },
+    "listingType": {
+      "type": "string",
+      "enum": [
+        "all",
+        "auction",
+        "buy_it_now"
+      ],
+      "description": "Restrict to a listing format; omit or use all for both (e.g. auction for auction sales only)."
+    },
+    "seller": {
+      "type": "string",
+      "description": "Only this eBay seller's sold listings (eBay username)."
+    },
+    "freeShipping": {
+      "type": "boolean",
+      "description": "Not supported by the current sources: only false (no filter) is accepted; true is refused without charge."
+    },
+    "returnsAccepted": {
+      "type": "boolean",
+      "description": "Not supported by the current sources: only false (no filter) is accepted; true is refused without charge."
+    },
+    "minPrice": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Optional minimum sold price in the site currency (e.g. 200)."
+    },
+    "maxPrice": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Optional maximum sold price in the site currency (e.g. 500)."
+    },
+    "categoryId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "Optional numeric eBay category id to search within (e.g. 9355 for Cell Phones & Smartphones, 9394 for Cell Phone Accessories)."
+    },
+    "startDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Only return listings sold on or after this date, inclusive, in YYYY-MM-DD format (e.g. 2026-09-01)."
+    },
+    "endDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Only return listings sold on or before this date, inclusive, in YYYY-MM-DD format (e.g. 2026-09-15). This bound is applied to each page after it is fetched, so a page can hold fewer than limit listings, or none, while hasMore is still true: keep requesting the next page until hasMore is false."
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "1-based results page. Use with hasMore in the output to paginate, and keep query, filters, and limit the same while walking pages, because limit sets the page size."
+    },
+    "sort": {
+      "type": "string",
+      "enum": [
+        "ended_recently",
+        "price_low",
+        "price_high"
+      ],
+      "description": "Result sort order; omitted means ended_recently (e.g. price_high sorts by highest sold price plus shipping first)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.hasMore` | boolean | no | True when another results page exists. With endDate set a page can be short or empty while this is still true; request page + 1 to continue. |
+| `data.items` | array | yes | Sold listing records: title, sold price, sale date, condition, seller, and item URL. |
+| `data.items[].bestOfferAccepted` | boolean | no | True when eBay marked the sale as Best Offer accepted. Absent when the source could not tell. |
+| `data.items[].bidCount` | integer | no | Number of bids the listing received, for auction sales. |
+| `data.items[].condition` | string | no | Item condition as listed (e.g. Pre-Owned). |
+| `data.items[].countryCode` | string | no | ISO country code of the eBay marketplace the sale happened on. |
+| `data.items[].epid` | string | no | eBay catalog product identifier (ePID), when the listing is matched to a catalog product. |
+| `data.items[].image` | string | no | Primary listing image URL. |
+| `data.items[].images` | array | no | All listing image URLs, primary first. |
+| `data.items[].itemId` | string | yes | eBay item identifier. |
+| `data.items[].listingType` | string | no | Sale format: Auction or Fixed price. |
+| `data.items[].sellerFeedbackCount` | integer | no | Seller's lifetime feedback count. |
+| `data.items[].sellerFeedbackPercent` | number | no | Seller's positive-feedback percentage. |
+| `data.items[].sellerUsername` | string | no | Seller's eBay username. |
+| `data.items[].shippingCost` | string | no | Shipping the buyer paid, in the site currency (e.g. "$5.55"; "$0" is free shipping). |
+| `data.items[].soldCurrency` | string | no | ISO currency code of the sold price (e.g. USD). |
+| `data.items[].soldPrice` | number | no | Final sold price in the site currency. When bestOfferAccepted is true this is the listing's asking price: eBay does not publish the accepted offer amount. |
+| `data.items[].soldUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the sale ended. Most sales carry the time to the minute; some carry only the day, as midnight UTC. |
+| `data.items[].title` | string | yes | Listing title as it appeared on eBay. |
+| `data.items[].url` | string | yes | Canonical listing URL. |
+| `found` | boolean | yes |  |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hasMore": {
+              "description": "True when another results page exists. With endDate set a page can be short or empty while this is still true; request page + 1 to continue.",
+              "type": "boolean"
+            },
+            "items": {
+              "description": "Sold listing records: title, sold price, sale date, condition, seller, and item URL. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "bestOfferAccepted": {
+                    "description": "True when eBay marked the sale as Best Offer accepted. Absent when the source could not tell.",
+                    "type": "boolean"
+                  },
+                  "bidCount": {
+                    "description": "Number of bids the listing received, for auction sales.",
+                    "type": "integer"
+                  },
+                  "condition": {
+                    "description": "Item condition as listed (e.g. Pre-Owned).",
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "description": "ISO country code of the eBay marketplace the sale happened on.",
+                    "type": "string"
+                  },
+                  "epid": {
+                    "description": "eBay catalog product identifier (ePID), when the listing is matched to a catalog product.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "Primary listing image URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ebayimg.com",
+                      "ebaystatic.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "images": {
+                    "description": "All listing image URLs, primary first.",
+                    "items": {
+                      "type": "string",
+                      "x-anyapi-domain": [
+                        "ebayimg.com",
+                        "ebaystatic.com"
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "itemId": {
+                    "description": "eBay item identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "listingType": {
+                    "description": "Sale format: Auction or Fixed price.",
+                    "type": "string"
+                  },
+                  "sellerFeedbackCount": {
+                    "description": "Seller's lifetime feedback count. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "sellerFeedbackPercent": {
+                    "description": "Seller's positive-feedback percentage. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "sellerUsername": {
+                    "description": "Seller's eBay username. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "shippingCost": {
+                    "description": "Shipping the buyer paid, in the site currency (e.g. \"$5.55\"; \"$0\" is free shipping).",
+                    "type": "string"
+                  },
+                  "soldCurrency": {
+                    "description": "ISO currency code of the sold price (e.g. USD).",
+                    "type": "string"
+                  },
+                  "soldPrice": {
+                    "description": "Final sold price in the site currency. When bestOfferAccepted is true this is the listing's asking price: eBay does not publish the accepted offer amount.",
+                    "type": "number"
+                  },
+                  "soldUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the sale ended. Most sales carry the time to the minute; some carry only the day, as midnight UTC.",
+                    "type": "number"
+                  },
+                  "title": {
+                    "description": "Listing title as it appeared on eBay. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical listing URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "ebay.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "itemId",
+                  "title",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "eBay sold listings output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `image`
+- `itemId`
+- `items`
+- `sellerFeedbackCount`
+- `sellerFeedbackPercent`
+- `sellerUsername`
+- `title`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "iphone 13 pro",
+  "sort": "ended_recently"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

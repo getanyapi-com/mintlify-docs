@@ -23,7 +23,8 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
 | `location` | string | no | Fine-grained location to localize results to, more specific than the country-level gl. Send it as an Active Canonical Name from Google's geo-target list: place, then each parent region, then country, with no space after each comma, e.g. 'New York,New York,United States', 'Austin,Texas,United States', 'London,England,United Kingdom'. Common variations are translated to that name when they point to exactly one place: spaces after commas, missing accents, a US state abbreviation ('Orlando, FL, United States'), or a skipped region ('Sydney, Australia'). A value that names no place, or more than one, is rejected rather than quietly searched from somewhere else. |
 | `page` | integer | no | Which page of about 10 organic results to return, starting at 1. Send page 2, 3, ... to walk deeper; each page is billed as one request. Past page 1, a query restricted with site: is served only by sources that keep the restriction on later pages. Replaces cursor. Default `1`. |
 | `query` | string | yes | The Google search query. |
-| `requireCursor` | boolean | no | Deprecated: send page instead. Serves the request only from a source that returns a nextCursor for it. Some sources return none for a query restricted with site:, so for such a query this can pick a dearer source. |
+| `requireCursor` | boolean | no | Deprecated: send page instead; requireFields does not replace it. Serves the request only from a source that returns a nextCursor for it. Some sources return none for a query restricted with site:, so for such a query this can pick a dearer source. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `relatedSearches` or `publishedUtc`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a search or a result that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
 | `timeframe` | string | no | Restrict results to a recent time window: 1h, 1d, 7d, 1y, or all. Default all (no time restriction). One of: `1h`, `1d`, `7d`, `1y`, `all`. |
 
 <Accordion title="Full input JSON Schema">
@@ -72,7 +73,7 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
     "requireCursor": {
       "type": "boolean",
       "deprecated": true,
-      "description": "Deprecated: send page instead. Serves the request only from a source that returns a nextCursor for it. Some sources return none for a query restricted with site:, so for such a query this can pick a dearer source."
+      "description": "Deprecated: send page instead; requireFields does not replace it. Serves the request only from a source that returns a nextCursor for it. Some sources return none for a query restricted with site:, so for such a query this can pick a dearer source."
     },
     "cursor": {
       "type": "string",
@@ -108,6 +109,25 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
     "autocorrect": {
       "type": "boolean",
       "description": "Toggle Google spelling autocorrect (default true). Set false to search the exact query without correction."
+    },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "aiOverview",
+          "currency",
+          "peopleAlsoAsk",
+          "price",
+          "publishedUtc",
+          "question",
+          "relatedSearches",
+          "sitelinks",
+          "sourceName"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `relatedSearches` or `publishedUtc`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a search or a result that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
     }
   }
 }
@@ -120,12 +140,23 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
 | Field | Type | Always present | What it means |
 | --- | --- | --- | --- |
 | `data` | null or object | yes |  |
+| `data.aiOverview` | string | no | Google's AI Overview text for the query. Absent when Google showed none or the source that answered does not report it; name aiOverview in requireFields to be served only by a source that reports it. |
 | `data.nextCursor` | string or null | no | Opaque cursor for the next page of results. Pass it back as cursor to continue. Null when the source that answered has no more results, or cannot continue this search (some sources on a query restricted with site:); send page for the next page instead. |
+| `data.peopleAlsoAsk` | array or null | no | Google's People also ask questions. An empty array means Google showed none; null means the source that answered cannot report them. Name peopleAlsoAsk in requireFields to be served only by a source that reports them. |
+| `data.peopleAlsoAsk[].question` | string | yes | The question. |
 | `data.query` | string | yes |  |
+| `data.relatedSearches` | array or null | no | Google's related searches for the query. An empty array means Google showed none; null means the source that answered cannot report them. Name relatedSearches in requireFields to be served only by a source that reports them. |
 | `data.results` | array | yes |  |
+| `data.results[].currency` | string or null | no | Currency symbol or code of price as Google shows it, e.g. "$". null when there is no price or the source that answered cannot report it. |
 | `data.results[].link` | string | yes | The result's destination URL. When Google withholds the destination this is a Google redirect link (google.com/goto?url=...), which google.resolve_links turns into the destination URL. |
 | `data.results[].position` | integer | yes |  |
+| `data.results[].price` | number or null | no | Price Google shows on the result, in currency. null when Google shows none or the source that answered cannot report it. Name price in requireFields to be served only by a source that reports it. |
+| `data.results[].publishedUtc` | integer or null | no | Page date Google shows for the result. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. null when Google shows no date, shows only a relative age such as "3 days ago", or the source that answered cannot report it. Name publishedUtc in requireFields to be served only by a source that reports it. |
+| `data.results[].sitelinks` | array or null | no | Links Google shows under the result into the same site. An empty array means Google showed none; null means the source that answered cannot report them. Name sitelinks in requireFields to be served only by a source that reports them. |
+| `data.results[].sitelinks[].link` | string | yes | The sitelink's URL. |
+| `data.results[].sitelinks[].title` | string | yes | The sitelink's text. |
 | `data.results[].snippet` | string | yes |  |
+| `data.results[].sourceName` | string or null | no | The site or publisher name Google shows above the result, e.g. The New York Times. null when the source that answered cannot report it. Name sourceName in requireFields to be served only by a source that reports it. |
 | `data.results[].title` | string | yes |  |
 | `found` | boolean | yes |  |
 
@@ -145,6 +176,11 @@ Extra fields are kept, missing declared fields fail.
         {
           "additionalProperties": false,
           "properties": {
+            "aiOverview": {
+              "description": "Google's AI Overview text for the query. Absent when Google showed none or the source that answered does not report it; name aiOverview in requireFields to be served only by a source that reports it.",
+              "type": "string",
+              "x-anyapi-source-dependent": true
+            },
             "nextCursor": {
               "description": "Opaque cursor for the next page of results. Pass it back as cursor to continue. Null when the source that answered has no more results, or cannot continue this search (some sources on a query restricted with site:); send page for the next page instead.",
               "type": [
@@ -152,13 +188,52 @@ Extra fields are kept, missing declared fields fail.
                 "null"
               ]
             },
+            "peopleAlsoAsk": {
+              "description": "Google's People also ask questions. An empty array means Google showed none; null means the source that answered cannot report them. Name peopleAlsoAsk in requireFields to be served only by a source that reports them.",
+              "items": {
+                "properties": {
+                  "question": {
+                    "description": "The question.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
+            },
             "query": {
               "type": "string"
+            },
+            "relatedSearches": {
+              "description": "Google's related searches for the query. An empty array means Google showed none; null means the source that answered cannot report them. Name relatedSearches in requireFields to be served only by a source that reports them.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ],
+              "x-anyapi-source-dependent": true
             },
             "results": {
               "description": "Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "currency": {
+                    "description": "Currency symbol or code of price as Google shows it, e.g. \"$\". null when there is no price or the source that answered cannot report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "link": {
                     "description": "The result's destination URL. When Google withholds the destination this is a Google redirect link (google.com/goto?url=...), which google.resolve_links turns into the destination URL. Populated whenever the provider has data for the entity.",
                     "type": "string",
@@ -167,10 +242,59 @@ Extra fields are kept, missing declared fields fail.
                   "position": {
                     "type": "integer"
                   },
+                  "price": {
+                    "description": "Price Google shows on the result, in currency. null when Google shows none or the source that answered cannot report it. Name price in requireFields to be served only by a source that reports it.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "publishedUtc": {
+                    "description": "Page date Google shows for the result. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. null when Google shows no date, shows only a relative age such as \"3 days ago\", or the source that answered cannot report it. Name publishedUtc in requireFields to be served only by a source that reports it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "sitelinks": {
+                    "description": "Links Google shows under the result into the same site. An empty array means Google showed none; null means the source that answered cannot report them. Name sitelinks in requireFields to be served only by a source that reports them.",
+                    "items": {
+                      "properties": {
+                        "link": {
+                          "description": "The sitelink's URL.",
+                          "type": "string"
+                        },
+                        "title": {
+                          "description": "The sitelink's text.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "link"
+                      ],
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "snippet": {
                     "description": "Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-must-populate": true
+                  },
+                  "sourceName": {
+                    "description": "The site or publisher name Google shows above the result, e.g. The New York Times. null when the source that answered cannot report it. Name sourceName in requireFields to be served only by a source that reports it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "title": {
                     "description": "Populated whenever the provider has data for the entity.",
@@ -213,7 +337,8 @@ Extra fields are kept, missing declared fields fail.
     "data"
   ],
   "title": "Google search output",
-  "type": "object"
+  "type": "object",
+  "x-anyapi-result-list": "results"
 }
 ```
 

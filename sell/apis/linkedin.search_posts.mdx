@@ -18,7 +18,8 @@ AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a
 | `cursor` | string | no | Pagination cursor from a previous response. |
 | `datePosted` | string | no | Filter by recency. One of last-hour, last-day, last-week, last-month, last-year. One of: `last-hour`, `last-day`, `last-week`, `last-month`, `last-year`. |
 | `query` | string | yes | The post search query. |
-| `requireCursor` | boolean | no | Deprecated. Every source for this search returns a nextCursor, so this changes nothing about the price or which source serves you; it stays accepted so callers that already send it keep working. |
+| `requireCursor` | boolean | no | Deprecated. Every source for this search returns a nextCursor, so this changes nothing about the price or which source serves you; it stays accepted so callers that already send it keep working. Name output fields in requireFields instead. |
+| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `transcript` or `authorFollowers`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
 
 <Accordion title="Full input JSON Schema">
 
@@ -56,10 +57,28 @@ AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a
       "type": "string",
       "description": "Pagination cursor from a previous response."
     },
+    "requireFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "authorFollowers",
+          "images",
+          "pollOptions",
+          "pollQuestion",
+          "pollTotalVotes",
+          "topComments",
+          "transcript",
+          "videoUrl"
+        ]
+      },
+      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `transcript` or `authorFollowers`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
+    },
     "requireCursor": {
       "type": "boolean",
       "deprecated": true,
-      "description": "Deprecated. Every source for this search returns a nextCursor, so this changes nothing about the price or which source serves you; it stays accepted so callers that already send it keep working."
+      "description": "Deprecated. Every source for this search returns a nextCursor, so this changes nothing about the price or which source serves you; it stays accepted so callers that already send it keep working. Name output fields in requireFields instead."
     }
   }
 }
@@ -74,15 +93,29 @@ AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a
 | `data` | null or object | yes | The search result, or null when not found. |
 | `data.nextCursor` | string or null | no | Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue. |
 | `data.posts` | array | yes | Posts matching the search query. |
+| `data.posts[].authorFollowers` | integer or null | no | Follower count of the post's author at capture time. Null when the serving source does not report it. |
 | `data.posts[].authorName` | string | no | Display name of the post's author. Empty when the upstream omits it. |
 | `data.posts[].authorUrl` | string | no | Canonical profile URL of the post's author, with tracking query params stripped. Empty when the upstream omits it. |
 | `data.posts[].avatarUrl` | string | no | URL of the post author's profile avatar image. |
 | `data.posts[].commentCount` | integer | no | Total number of comments on the post. |
 | `data.posts[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.posts[].id` | string | yes | The post's LinkedIn activity ID, as a string. |
+| `data.posts[].images` | array or null | no | Images attached to the post, a document post's page images included. Null when the serving source does not report them. |
+| `data.posts[].images[].url` | string | yes | URL of an attached image. The query string is a signed token, so keep the URL intact. |
+| `data.posts[].pollOptions` | array or null | no | Options and public vote counts for an attached poll, empty when the post has no poll. Null when the serving source does not report polls. |
+| `data.posts[].pollOptions[].text` | string | yes | Poll option text. |
+| `data.posts[].pollOptions[].votes` | integer | yes | Votes recorded for this option. |
+| `data.posts[].pollQuestion` | string or null | no | Question asked by an attached LinkedIn poll. Null when the post has no poll or the serving source does not report it. |
+| `data.posts[].pollTotalVotes` | integer or null | no | Total votes recorded by the attached poll. Null when the post has no poll or the serving source does not report it. |
 | `data.posts[].reactionCount` | integer | no | Total number of reactions on the post. |
 | `data.posts[].text` | string | yes | Text content of the post. |
+| `data.posts[].topComments` | array or null | no | A few of the post's top comments as the serving source returns them, not every comment. Null when the serving source does not report them. |
+| `data.posts[].topComments[].authorName` | string | no | Display name of the commenter. |
+| `data.posts[].topComments[].authorUrl` | string or null | no | LinkedIn profile URL of the commenter. |
+| `data.posts[].topComments[].text` | string | no | Text of the comment. |
+| `data.posts[].transcript` | string or null | no | Transcript of the post's video. Null when the post has no video, no transcript is available, or the serving source does not report it. |
 | `data.posts[].url` | string | yes | Canonical URL of the post. |
+| `data.posts[].videoUrl` | string or null | no | URL of the attached video file, when the post has one. The query string is a signed token, so keep the URL intact. Null when the post has no video or the serving source does not report it. |
 | `found` | boolean | yes | Whether matching posts were found. |
 
 Extra fields are kept, missing declared fields fail.
@@ -113,6 +146,14 @@ Extra fields are kept, missing declared fields fail.
               "description": "Posts matching the search query. Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "authorFollowers": {
+                    "description": "Follower count of the post's author at capture time. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorName": {
                     "description": "Display name of the post's author. Empty when the upstream omits it.",
                     "type": "string"
@@ -141,6 +182,71 @@ Extra fields are kept, missing declared fields fail.
                     "type": "string",
                     "x-anyapi-must-populate": true
                   },
+                  "images": {
+                    "description": "Images attached to the post, a document post's page images included. Null when the serving source does not report them.",
+                    "items": {
+                      "properties": {
+                        "url": {
+                          "description": "URL of an attached image. The query string is a signed token, so keep the URL intact.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": "licdn.com"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "pollOptions": {
+                    "description": "Options and public vote counts for an attached poll, empty when the post has no poll. Null when the serving source does not report polls.",
+                    "items": {
+                      "properties": {
+                        "text": {
+                          "description": "Poll option text.",
+                          "type": "string"
+                        },
+                        "votes": {
+                          "description": "Votes recorded for this option.",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "votes"
+                      ],
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "pollQuestion": {
+                    "description": "Question asked by an attached LinkedIn poll. Null when the post has no poll or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "pollTotalVotes": {
+                    "description": "Total votes recorded by the attached poll. Null when the post has no poll or the serving source does not report it.",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "reactionCount": {
                     "description": "Total number of reactions on the post.",
                     "type": "integer"
@@ -150,11 +256,57 @@ Extra fields are kept, missing declared fields fail.
                     "type": "string",
                     "x-anyapi-must-populate": true
                   },
+                  "topComments": {
+                    "description": "A few of the post's top comments as the serving source returns them, not every comment. Null when the serving source does not report them.",
+                    "items": {
+                      "properties": {
+                        "authorName": {
+                          "description": "Display name of the commenter.",
+                          "type": "string"
+                        },
+                        "authorUrl": {
+                          "description": "LinkedIn profile URL of the commenter.",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "x-anyapi-domain": "linkedin.com"
+                        },
+                        "text": {
+                          "description": "Text of the comment.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "transcript": {
+                    "description": "Transcript of the post's video. Null when the post has no video, no transcript is available, or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "url": {
                     "description": "Canonical URL of the post. Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-domain": "linkedin.com",
                     "x-anyapi-must-populate": true
+                  },
+                  "videoUrl": {
+                    "description": "URL of the attached video file, when the post has one. The query string is a signed token, so keep the URL intact. Null when the post has no video or the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": "licdn.com",
+                    "x-anyapi-source-dependent": true
                   }
                 },
                 "required": [

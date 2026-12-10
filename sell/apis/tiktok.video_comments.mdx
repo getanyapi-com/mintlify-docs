@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `tiktok.video_comment
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.47 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -56,7 +56,9 @@ AnyAPI publishes this API from **$0.47 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
+          "authorRegion",
           "authorUserId",
+          "images",
           "language"
         ]
       },
@@ -77,9 +79,11 @@ AnyAPI publishes this API from **$0.47 per 1,000 requests**. That is the price a
 | `data.comments[].author` | string | yes |  |
 | `data.comments[].authorImage` | string | no | Comment author's avatar image URL. Signed and short-lived, so the query string is load-bearing and kept intact. |
 | `data.comments[].authorName` | string | no | Comment author's display name. |
+| `data.comments[].authorRegion` | string or null | no | Two-letter country code TikTok assigns the commenter's account, such as PH. Null when the serving source does not report it. |
 | `data.comments[].authorUserId` | string or null | no | Comment author's numeric TikTok user id. Null when the serving source does not report it. |
 | `data.comments[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.comments[].id` | string | yes |  |
+| `data.comments[].images` | array or null | no | Images attached to the comment, as URLs. Signed and short-lived, so keep the query string. Empty when the comment has none. Null when the serving source does not report it. |
 | `data.comments[].language` | string or null | no | Language TikTok detected for the comment text, as a code such as en. Null when the serving source does not report it. |
 | `data.comments[].likes` | integer | yes |  |
 | `data.comments[].replies` | integer | yes |  |
@@ -130,6 +134,14 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Comment author's display name.",
                     "type": "string"
                   },
+                  "authorRegion": {
+                    "description": "Two-letter country code TikTok assigns the commenter's account, such as PH. Null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorUserId": {
                     "description": "Comment author's numeric TikTok user id. Null when the serving source does not report it.",
                     "type": [
@@ -145,6 +157,24 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-must-populate": true
+                  },
+                  "images": {
+                    "description": "Images attached to the comment, as URLs. Signed and short-lived, so keep the query string. Empty when the comment has none. Null when the serving source does not report it.",
+                    "items": {
+                      "type": "string",
+                      "x-anyapi-domain": [
+                        "tiktokcdn.com",
+                        "tiktokcdn-us.com",
+                        "tiktokcdn-eu.com",
+                        "ibyteimg.com",
+                        "ibytedtos.com"
+                      ]
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "language": {
                     "description": "Language TikTok detected for the comment text, as a code such as en. Null when the serving source does not report it.",

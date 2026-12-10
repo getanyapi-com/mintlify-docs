@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `reddit.subreddit_pos
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.32 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -87,8 +87,18 @@ AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a
       "items": {
         "type": "string",
         "enum": [
+          "authorAvatar",
+          "authorId",
+          "editedUtc",
+          "flair",
           "isArchived",
-          "isLocked"
+          "isLocked",
+          "language",
+          "media",
+          "nsfw",
+          "shareCount",
+          "subredditSubscribers",
+          "upvoteRatio"
         ]
       },
       "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `isArchived`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a post that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. On a paginated walk it applies to the first page only; later pages stay with the source that page chose, at the price it was quoted."
@@ -107,17 +117,30 @@ AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a
 | `data.nextCursor` | string or null | yes | Cursor for the next page of results; pass it back as the `cursor` input to fetch the following page. Null when there are no more results. |
 | `data.posts` | array | yes |  |
 | `data.posts[].author` | string | yes | Author username, without the u/ prefix. |
+| `data.posts[].authorAvatar` | string | no | Avatar image of the post's author. Absent when the source that served this request does not report it. |
 | `data.posts[].authorId` | string | no | Reddit account ID of the author, without the t2_ prefix. |
 | `data.posts[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.posts[].editedUtc` | number | no | UTC epoch timestamp in seconds (Unix time) of the post's last edit. Multiply by 1000 for a JS Date in milliseconds. Absent when the post was never edited or the source that served this request does not report it. |
+| `data.posts[].flair` | string | no | The post's flair label as the community shows it, for example "Discussion". A flair with an emoji carries the emoji's code, as in ":hardware: Need Help!". Absent when the post has no flair or the source that served this request does not report it. |
 | `data.posts[].id` | string | yes | Reddit post ID (base-36, without the t3_ prefix). |
 | `data.posts[].isArchived` | boolean | no | True when Reddit has archived the thread, which blocks new comments and votes. Archiving is a per-community setting, so an old thread is not necessarily archived. Absent when the source that served this request does not report it, which means unknown rather than false. |
 | `data.posts[].isLocked` | boolean | no | True when a moderator has locked the thread, which blocks new comments. Absent when the source that served this request does not report it, which means unknown rather than false. |
+| `data.posts[].language` | string | no | Language code Reddit detected for the post, for example "en". Absent when the source that served this request does not report it. |
+| `data.posts[].media` | array | no | Photo, video, and GIF attachments on the post: one photo per gallery image, at full size where the source gives it, and a video's playable file in videoUrl. Empty when the post has none. Some sources give only an image post's image, with no gallery images or video files; name media in requireFields to be served by a source that gives them. Absent when the source that served this request does not report it. |
+| `data.posts[].media[].durationSeconds` | integer | no | Length of a video item in seconds. Absent on photos and GIFs, and when the source that served this request does not report it. |
+| `data.posts[].media[].height` | integer | no |  |
+| `data.posts[].media[].type` | string | yes | One of photo, video, or gif. |
+| `data.posts[].media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. |
+| `data.posts[].media[].videoUrl` | string | no | Playable video file URL. Present only for video and gif items. |
+| `data.posts[].media[].width` | integer | no |  |
 | `data.posts[].nsfw` | boolean | no | Whether the post is marked not-safe-for-work. |
 | `data.posts[].numComments` | integer | yes | Total number of comments on the post. |
 | `data.posts[].permalink` | string | yes | Canonical reddit.com thread path for the post (e.g. "/r/golang/comments/abc123/..."). Differs from url, which is the destination link. Empty if the upstream omits it. |
 | `data.posts[].score` | integer | yes | Net score (upvotes minus downvotes) at fetch time. |
 | `data.posts[].selftext` | string | no | Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body. |
+| `data.posts[].shareCount` | integer | no | Number of times the post was shared. Absent when the source that served this request does not report it. |
 | `data.posts[].subreddit` | string | yes | Subreddit name, without the r/ prefix. |
+| `data.posts[].subredditSubscribers` | integer | no | Number of members of the subreddit the post is in, at fetch time. Absent when the source that served this request does not report it. |
 | `data.posts[].title` | string | yes | Post title. |
 | `data.posts[].upvoteRatio` | number | no | Share of votes on the post that are upvotes, between 0 and 1. |
 | `data.posts[].url` | string | yes | The post's destination link: the external URL for a link post, the media URL for an image, gallery or video post, or the thread URL for a text post. On a crosspost a source may give the original post's destination, its thread, its media file or its gallery page. Some sources give a video post's thread URL instead of its v.redd.it link. A text post that also carries an image may give either its thread URL or the image URL. permalink always holds this post's own thread. |
@@ -155,6 +178,17 @@ Extra fields are kept, missing declared fields fail.
                     "type": "string",
                     "x-anyapi-must-populate": true
                   },
+                  "authorAvatar": {
+                    "description": "Avatar image of the post's author. Absent when the source that served this request does not report it.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "redd.it",
+                      "redditmedia.com",
+                      "redditstatic.com"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
                   "authorId": {
                     "description": "Reddit account ID of the author, without the t2_ prefix.",
                     "type": "string"
@@ -163,6 +197,16 @@ Extra fields are kept, missing declared fields fail.
                     "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
                     "type": "number",
                     "x-anyapi-must-populate": true
+                  },
+                  "editedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) of the post's last edit. Multiply by 1000 for a JS Date in milliseconds. Absent when the post was never edited or the source that served this request does not report it.",
+                    "type": "number",
+                    "x-anyapi-source-dependent": true
+                  },
+                  "flair": {
+                    "description": "The post's flair label as the community shows it, for example \"Discussion\". A flair with an emoji carries the emoji's code, as in \":hardware: Need Help!\". Absent when the post has no flair or the source that served this request does not report it.",
+                    "type": "string",
+                    "x-anyapi-source-dependent": true
                   },
                   "id": {
                     "description": "Reddit post ID (base-36, without the t3_ prefix). Populated whenever the provider has data for the entity.",
@@ -176,6 +220,60 @@ Extra fields are kept, missing declared fields fail.
                   "isLocked": {
                     "description": "True when a moderator has locked the thread, which blocks new comments. Absent when the source that served this request does not report it, which means unknown rather than false.",
                     "type": "boolean"
+                  },
+                  "language": {
+                    "description": "Language code Reddit detected for the post, for example \"en\". Absent when the source that served this request does not report it.",
+                    "type": "string",
+                    "x-anyapi-source-dependent": true
+                  },
+                  "media": {
+                    "description": "Photo, video, and GIF attachments on the post: one photo per gallery image, at full size where the source gives it, and a video's playable file in videoUrl. Empty when the post has none. Some sources give only an image post's image, with no gallery images or video files; name media in requireFields to be served by a source that gives them. Absent when the source that served this request does not report it.",
+                    "items": {
+                      "properties": {
+                        "durationSeconds": {
+                          "description": "Length of a video item in seconds. Absent on photos and GIFs, and when the source that served this request does not report it.",
+                          "type": "integer",
+                          "x-anyapi-source-dependent": true
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "description": "One of photo, video, or gif.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Image URL. For a video or GIF this is the poster/thumbnail frame.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "redd.it",
+                            "redditmedia.com",
+                            "redditstatic.com"
+                          ]
+                        },
+                        "videoUrl": {
+                          "description": "Playable video file URL. Present only for video and gif items.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "redd.it",
+                            "redditmedia.com",
+                            "redditstatic.com"
+                          ]
+                        },
+                        "width": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "x-anyapi-source-dependent": true
                   },
                   "nsfw": {
                     "description": "Whether the post is marked not-safe-for-work.",
@@ -198,10 +296,20 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Body text the author wrote: Reddit Markdown, or plain text with the formatting lost, depending on the source. A link, image, video or gallery post can carry body text too. Empty when the post has none, and on a crosspost, which has no body of its own; some sources return it empty on every post that is not a text post, and some give a crosspost the original post's body.",
                     "type": "string"
                   },
+                  "shareCount": {
+                    "description": "Number of times the post was shared. Absent when the source that served this request does not report it.",
+                    "type": "integer",
+                    "x-anyapi-source-dependent": true
+                  },
                   "subreddit": {
                     "description": "Subreddit name, without the r/ prefix. Populated whenever the provider has data for the entity.",
                     "type": "string",
                     "x-anyapi-must-populate": true
+                  },
+                  "subredditSubscribers": {
+                    "description": "Number of members of the subreddit the post is in, at fetch time. Absent when the source that served this request does not report it.",
+                    "type": "integer",
+                    "x-anyapi-source-dependent": true
                   },
                   "title": {
                     "description": "Post title. Populated whenever the provider has data for the entity.",
