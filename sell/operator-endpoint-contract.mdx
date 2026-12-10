@@ -314,9 +314,11 @@ product fails.
   automatically at once and gets no requests; the same request asked again counts once. The
   endpoint's page and the email you get say it was stopped automatically and give the count
   and the API. Answers from before an earlier stop for wrong answers are not counted again. Fix
-  the endpoint, then run the re-test with `POST /v1/operator/endpoints/{id}/retest`; a re-test
-  can turn the endpoint back on only from 24 hours after the stop (the endpoint's
-  `retestFrom`). When a lookup cannot be completed, answer with an error, not with "not found"
+  the endpoint, then run the re-test with `POST /v1/operator/endpoints/{id}/retest`. A re-test
+  counts only from 24 hours after the stop (the endpoint's `retestFrom`), and a passing one
+  does not turn the endpoint back on by itself: it starts a
+  [real-request check on requests your endpoint has never been sent](#after-a-stop-the-re-test-and-its-real-request-check),
+  and only that check passing turns it back on. When a lookup cannot be completed, answer with an error, not with "not found"
   or an empty answer. An error is unpaid but never counts as a wrong answer; many errors can
   pause the endpoint, but that pause has no 24-hour wait.
 - **A result outside the request's filter is a wrong answer.** When a request filters results by
@@ -344,10 +346,12 @@ product fails.
   to your endpoint and to AnyAPI's own sources. A field passes on the first request where both
   answers fill it, and fails once AnyAPI's answers filled it 20 times and yours none. If the
   requests run out first, the field is not judged and the endpoint stays stopped. When every
-  field passes, the endpoint is back on at the first traffic share (5%), and what it answered
-  before the stop never stops it again. A re-test can turn the endpoint back on only from 24
-  hours after the stop (the endpoint's `retestFrom`); one that passes before then does not, so
-  run it again after that time. During the real-request check, the same count fails
+  field passes, the re-test starts a
+  [real-request check on requests your endpoint has never been sent](#after-a-stop-the-re-test-and-its-real-request-check).
+  The endpoint is back on at the first traffic share (5%) only when that check passes, and what
+  it answered before the stop never stops it again. A re-test counts only from 24 hours after
+  the stop (the endpoint's `retestFrom`); one that passes before then starts no check, so run
+  it again after that time. During the real-request check, the same count fails
   the check on data quality.
 - **Text addressed to an AI reader suspends your account.** An answer must hold only what
   the source holds. If a check finds text in your answer that the source does not have and
@@ -599,3 +603,26 @@ registration tests again. The first check is free; a repeat costs what the previ
 taken from your AnyAPI balance, and a restart your balance can't cover answers HTTP 402
 `check_charge_short` naming the amount. A check AnyAPI runs again because the earlier failure
 was its own fault is free.
+
+### After a stop: the re-test and its real-request check
+
+When AnyAPI stops your endpoint, a passing re-test (`POST /v1/operator/endpoints/{id}/retest`)
+does not turn it back on by itself. It starts a real-request check that sends your endpoint
+real customer requests it has never been sent, those of the same kind as the ones that went
+wrong first. Each answer is judged by the same rule as the check before approval.
+
+- The endpoint stays stopped and gets no paid requests while the check runs.
+- The check is free. It does not change what your next check before approval costs.
+- `GET /v1/operator/endpoints/{id}/trial` shows it with `summary.retest` true.
+- If it passes, the endpoint is turned back on by itself at the first traffic share (5%), and
+  an `unbenched` event is listed.
+- If it fails, the endpoint stays stopped and a `check_failed` event is listed.
+  `GET /v1/operator/endpoints/{id}/trial` lists each miss in full. Fix what they show, then run
+  the re-test again; once it passes, a new check starts.
+- If the check stops before a verdict, it decides nothing and nothing counts against your
+  endpoint. The endpoint stays stopped; run the re-test again to start a new check.
+
+This check is required even where AnyAPI would otherwise not require a real-request check for
+the endpoint. The same holds while a stop is in force on an endpoint you move to a new URL, or
+retire and register again: it must pass a real-request check before it can be approved, and
+that check costs what any repeat check costs.

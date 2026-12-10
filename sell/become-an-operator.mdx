@@ -127,7 +127,8 @@ after registration, then continue with identity verification, PayPal, and submis
     signing secret changed while the run was being started; start it again.
   </Step>
   <Step title="Pass the real-request check (free the first time)">
-    AnyAPI may not require this check for an endpoint. The dashboard then shows the step as
+    AnyAPI may not require this check for an endpoint, except while a stop by AnyAPI is in
+    force on it. The dashboard then shows the step as
     **Real-request check not required**: no check calls reach your endpoint and nothing is
     charged for it.
 
@@ -559,7 +560,8 @@ hours after the stop (the endpoint's `retestFrom`). If none of the requests it w
 can be sent again, a passing run does not clear the stop: the run's `awaitsDecision` is true,
 and a person at AnyAPI decides whether to lift the stop. Running the tests again does not
 change that. You are emailed when it is lifted; then run the tests again, and a pass starts the
-real-request check.
+real-request check. While the stop is in force, that check is required for the endpoint and
+costs what any repeat check costs.
 
 ## What the statuses mean
 
@@ -572,7 +574,7 @@ real-request check.
 | Live (monitored) | Serving and earning, with quality watched extra closely. A new endpoint starts with a share of traffic that grows a step after each 24 hours with no confirmed wrong answer. |
 | Live | Serving and earning on real customer traffic. |
 | Paused (quality) | Paused by the automatic quality checks; re-tested and restored automatically when it passes. |
-| Stopped by AnyAPI | Stopped for answers that were wrong, by a person at AnyAPI or automatically: when its false "not found" or empty answers to different requests reached the limit, or for a field its answers never filled. It gets no requests. The reason is on the endpoint's page. Fix it and run the re-test (`POST /v1/operator/endpoints/{id}/retest`). You can re-test at any time to see the result, but a re-test can turn the endpoint back on only from 24 hours after the stop (the endpoint's `retestFrom`); one that passes before then does not, so run it again after that time. If it passes then and at least one request your endpoint answered wrong before was sent again and passed (a request AnyAPI's own answers cannot judge counts neither way), the endpoint is turned back on by itself. If it was stopped for a field your answers never filled, a pass then turns it back on by itself, whether the re-test found the field filled or AnyAPI no longer requires it. Otherwise, a person at AnyAPI reviews the passing re-test and decides whether to turn it back on. When a lookup cannot be completed, answer with an error, not with "not found" or an empty answer. An error is unpaid but never counts as a wrong answer; many errors can pause the endpoint, but that pause has no 24-hour wait. |
+| Stopped by AnyAPI | Stopped for answers that were wrong, by a person at AnyAPI or automatically: when its false "not found" or empty answers to different requests reached the limit, or for a field its answers never filled. It gets no requests. The reason is on the endpoint's page. Fix it and run the re-test (`POST /v1/operator/endpoints/{id}/retest`). You can re-test at any time to see the result, but a re-test can turn the endpoint back on only from 24 hours after the stop (the endpoint's `retestFrom`); one that passes before then does not, so run it again after that time. If it passes then and at least one request your endpoint answered wrong before was sent again and passed (a request AnyAPI's own answers cannot judge counts neither way), or if it was stopped for a field your answers never filled and the re-test found the field filled or AnyAPI no longer requires it, a free real-request check starts on requests your endpoint has never been sent, judged by the same rule as the check before approval. The endpoint stays stopped while it runs and is turned back on by itself only when it passes. If the check fails or stops before a verdict, fix the endpoint and run the re-test again (see [After a stop](/sell/operator-endpoint-contract#after-a-stop-the-re-test-and-its-real-request-check)). Otherwise, a person at AnyAPI reviews the passing re-test and decides whether to turn it back on. When a lookup cannot be completed, answer with an error, not with "not found" or an empty answer. An error is unpaid but never counts as a wrong answer; many errors can pause the endpoint, but that pause has no 24-hour wait. |
 | Retired | Removed from routing; it gets no requests. Register the same API again to bring it back as a draft that must pass the registration tests and the real-request check again. A stop by AnyAPI that was in force when you retired it still applies. |
 
 ## Where to go next
