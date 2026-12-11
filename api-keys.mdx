@@ -43,8 +43,8 @@ All fields except `name` are optional:
 | `expiresIn` | `1h`, `1d`, `7d`, `30d`, `90d`, `180d`, `1y`, or `never` (default). Fixed at creation. |
 
 A request that would take the key past its limit is rejected with **402**
-`key_cap_exceeded`, and nothing is charged. The message starts
-`this API key has reached its spend limit (no charge)`, says retrying will not help until the
+`key_cap_exceeded`. The message starts `this API key has reached its spend limit`, says
+retrying will not help until the
 limit is raised or its period resets, and names
 [dashboard > API keys](https://getanyapi.com/dashboard/keys), which the body also carries as
 `actionUrl`. The wallet balance applies independently.
@@ -111,18 +111,27 @@ curl -s -X POST ... -d '{ "disabled": true }'
 
 ## When your balance runs out
 
-When your balance can't pay for a request, it fails with **402** `insufficient_balance` and
-nothing is charged. The message says to add funds and that retrying will not help until you
-do, and the body carries the page to open as `actionUrl`:
+When your balance can't pay for a request, it fails with **402** `insufficient_balance`. The
+message says to add funds and that retrying will not help until you do, and the body carries
+the page to open as `actionUrl`:
 
 ```json
 {
-  "error": "insufficient balance (no charge). Add funds at https://getanyapi.com/dashboard/billing; retrying will not help until the balance is topped up.",
+  "error": "insufficient balance. Add funds at https://getanyapi.com/dashboard/billing; retrying will not help until the balance is topped up. To top up a chosen amount, send your human https://getanyapi.com/dashboard/billing?amount=<usd> (whole US dollars); they sign in and pay.",
   "code": "insufficient_balance",
   "requestId": "…",
   "actionUrl": "https://getanyapi.com/dashboard/billing"
 }
 ```
+
+Usually nothing is charged. If sources AnyAPI already tried billed for their failed calls
+before the balance ran out, the body also carries a `payment` object with the `costUsd`
+charged for them; the same holds for the spend-limit refusals above and below.
+
+An agent can send its person `https://getanyapi.com/dashboard/billing?amount=<usd>` with a
+whole-dollar amount. After they sign in, the top-up form opens on that amount, and nothing is
+paid until they click Pay. An amount outside your account's top-up range opens the form on
+the usual default instead.
  AnyAPI emails you when your balance runs low and again when it runs out.
 
 If a key keeps calling 48 hours or more after your balance ran out, AnyAPI pauses that key.
