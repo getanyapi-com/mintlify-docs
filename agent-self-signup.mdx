@@ -73,6 +73,25 @@ real API call. Report what you did.
     ```
 
     The agent stores `secret` as `ANYAPI_API_KEY` and relays `notice` to you verbatim.
+
+    An agent that calls a `/v1` endpoint with no key at all learns this from the error: the
+    **401** `unauthorized` body names the signup endpoint in its message and in `signup`, and
+    the `WWW-Authenticate` header points an OAuth client at the protected-resource metadata.
+
+    ```json
+    {
+      "error": "missing credential: send an AnyAPI key as a Bearer token. An agent can get a trial key by calling POST https://api.getanyapi.com/agent/signup; a person can sign up at https://getanyapi.com/sign-up.",
+      "code": "unauthorized",
+      "signup": {
+        "agentUrl": "https://api.getanyapi.com/agent/signup",
+        "humanUrl": "https://getanyapi.com/sign-up"
+      }
+    }
+    ```
+
+    ```text
+    WWW-Authenticate: Bearer resource_metadata="https://api.getanyapi.com/.well-known/oauth-protected-resource"
+    ```
   </Step>
   <Step title="Starts working immediately">
     The agent lists APIs, reads schemas, checks its USD balance, and runs calls over
