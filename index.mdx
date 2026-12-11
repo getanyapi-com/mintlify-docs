@@ -71,7 +71,14 @@ price still charges only for the results it returns.
 Catalog and `get_api` results carry nested `pricing`. `pricing.from` is the cheapest
 complete flat or linear offer, and `pricing.failoverMaxUsd` is the greatest fallback
 ceiling. Linear offers name their billable `unit` and include `baseUsd`, `perUnitUsd`, and
-`maxUsd`, so you can budget before a call.
+`maxUsd`, so you can budget before a call. An offer whose per-unit price depends on an input,
+such as `youtube.video_download`'s `quality`, also carries `rates`: the input `field`, the
+`perUnitUsd` at each of its values, and how a call is counted: `billedUnit` (a video second),
+`billedPerUnit` of them to the offer's unit (60 to a video minute), and `addedBilledUnits` added
+to every call (1). A call costs `baseUsd` + (billed units + `addedBilledUnits`) x the rate /
+`billedPerUnit`, rounded up once to $0.00001: a 74-second Short at 360p is $0.0001 + 75 x $0.011 /
+60 = $0.01385. Its `perUnitUsd` is then the lowest rate and `maxUsd` the most at the dearest.
+`POST /v1/apis/youtube.video_download/quote` looks the video up and returns that exact price.
 
 ### Every static price in two denominations
 
