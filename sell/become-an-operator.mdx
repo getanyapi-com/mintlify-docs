@@ -284,10 +284,13 @@ after registration, then continue with identity verification, PayPal, and submis
     traffic in a monitored phase, and fully live while quality holds. You earn from the first
     request you win. An endpoint can receive a share of the requests it is the cheapest for that
     is below all of them, with the rest served elsewhere. That share grows step by step, 5%, then
-    25%, then 50%, then all of them. Each move up takes 24 hours at the current share with no
-    wrong answer AnyAPI confirms in that time, while the endpoint is not failing often enough to
-    be paused. A confirmed wrong answer starts the 24 hours again at the same share, and time
-    while you have paused the endpoint does not count. The share never goes down, but an
+    25%, then 50%, then all of them. AnyAPI looks at the share on a regular check, not on every
+    request: at a check it moves up one step when the latest customer request the endpoint was
+    sent at its current share succeeded, while it is not resting after a rate limit, recovering
+    from failed calls or failing often enough to be paused. After a rate limit it needs a new
+    success once its rest is over. Time without requests does not move it up. A
+    confirmed wrong answer holds it at its share for 24 hours from that spot check, not counting
+    time you have it paused. Repeated too-busy answers can move it one step down, and an
     endpoint turned back on after a stop starts again at 5%. The endpoint's page shows its
     current share. If quality drops, the endpoint is paused automatically. An endpoint
     paused while fully live is re-tested until it recovers; one paused during its monitored phase comes back when a
