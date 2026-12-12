@@ -348,10 +348,10 @@ product fails.
   requests run out first, the field is not judged and the endpoint stays stopped. When every
   field passes, the re-test starts a
   [real-request check on requests your endpoint has never been sent](#after-a-stop-the-re-test-and-its-real-request-check).
-  The endpoint is back on at the first traffic share (5%) only when that check passes, and what
-  it answered before the stop never stops it again. A re-test counts only from 24 hours after
-  the stop (the endpoint's `retestFrom`); one that passes before then starts no check, so run
-  it again after that time. During the real-request check, the same count fails
+  The endpoint turns back on only when that check passes. Its [traffic share](#how-you-earn-a-larger-share)
+  restarts at 5% where it applies. Answers from before the stop cannot stop it again.
+  A re-test counts only from 24 hours after the stop (the endpoint's `retestFrom`).
+  One that passes before then starts no check, so run it again after that time. During the real-request check, the same count fails
   the check on data quality.
 - **Text addressed to an AI reader suspends your account.** An answer must hold only what
   the source holds. If a check finds text in your answer that the source does not have and
@@ -374,30 +374,62 @@ product fails.
 
 ## How requests reach your endpoint
 
-AnyAPI sends each request to the cheapest source on the API first, whoever runs it. Sources
-at the same price take turns going first, AnyAPI's own included: list below a source's price
-to go before it on every request (below the API's lowest price, only once your endpoint
-[qualifies](#listing-below-the-lowest-price)). Your endpoint gets at most its **capacity** in requests at
-once; further requests go to the next cheapest source until one of yours finishes.
+When customers leave the choice to AnyAPI, eligible sources start in price order, cheapest
+first. Sources at the same price take turns going first. You can list below the API's lowest
+price once your endpoint [qualifies](#listing-below-the-lowest-price).
 
-An endpoint can receive a share of that traffic below all of it, which grows a step at a
-time: 5% of the requests it is the cheapest for, then 25%, then 50%, then all of them. AnyAPI
-looks at the share on a regular check, not on every request. At a check, it moves up one step
-when the latest customer request your endpoint was sent at its current share succeeded, while
-it is not resting after a rate limit, recovering from failed calls or failing often enough to
-be paused. A rate limit counts as a failed request, so after one your endpoint needs a new
-success once its rest is over. Time without requests does not move it up. A confirmed wrong answer holds it at its share for
-24 hours from that spot check, not counting time you have it paused. If AnyAPI withdraws that
-ruling, the hold ends. Repeated too-busy answers can move it one step down, and an endpoint
-turned back on after a stop starts again at 5%. An answer that was empty or said nothing was
-found, where AnyAPI's own answer had results and a second AnyAPI source confirmed them, always
-holds the share. On a search API, an empty answer does so only when it counts as a false "not
+### How you earn a larger share
+
+Your new endpoint starts with first choice on **5% of the requests it would win on price**.
+On the rest, it moves to the end of the order. It can still serve those requests if other
+sources fail and time and attempts remain. The share does not apply when a customer names
+your source or continues a page of results your endpoint started. Endpoints that serve only
+requests that name them have no traffic share.
+
+AnyAPI checks your share regularly. Each check counts the successful and failed customer
+requests AnyAPI judged and still has on record at your current share and status. Each judged
+request that reached your endpoint counts once, even if another source tried it first.
+The count starts over when your share changes.
+
+Each failure offsets four successes. If no successes remain, or you received no requests,
+your share does not grow.
+
+For each remaining success, AnyAPI **multiplies your current share by 1.01**, up to 100%.
+That is a 1% increase relative to your current share. For example, one success with no failures
+takes your share from 5% to 5.05%.
+
+- Your share cannot grow while your endpoint is paused or failing often enough to trigger a pause.
+- A rate limit counts as a failure. Growth then requires a successful request that started
+  after the rest ended. Repeated overload can reduce your share.
+- A person at AnyAPI can set the share. If AnyAPI stops your endpoint, it restarts at 5%
+  when it returns.
+- If AnyAPI confirms a wrong answer, growth stops for 24 hours from that spot check.
+  The clock runs only while the endpoint is switched on. Growth counts successes on requests
+  started since that check. Earlier failures still count. If AnyAPI withdraws the
+  ruling, you get that time back.
+
+An empty or "not found" answer holds back growth when AnyAPI found results and a second
+source confirmed them. On a search API, an empty answer does so only when it counts as a false "not
 found" there, and so does an answer confirmed wrong for a different list (see
-[False "not found" answers](#false-not-found-answers)). `GET /v1/operator/endpoints/{id}` reports
-it as `traffic` (`sharePercent`, `growing`, `nextSharePercent`, and `countFromCheckAt` when a
-confirmed wrong answer holds it).
+[False "not found" answers](#false-not-found-answers)).
 
-On such an API a new endpoint starts at a limit of up to 5 requests at once, or its capacity if
+The `traffic` object in `GET /v1/operator/endpoints/{id}` shows where your endpoint stands.
+
+| Field | Meaning |
+| --- | --- |
+| `sharePercent` | Current share as a percentage. It can be fractional. |
+| `since` | When your endpoint reached this share. |
+| `growing` | True below full share, even when growth is on hold. |
+| `nextSharePercent` | Projected share based on current results. It can be absent. The actual increase can differ or be held back. |
+| `countFromCheckAt` | Time of the latest spot check holding back growth after a confirmed wrong answer. |
+| `minHoursAtShare` | Hours switched on that must pass from `countFromCheckAt`. Only present with that field. |
+| `nextStepEarliestAt` | Earliest possible increase, when known. This time does not guarantee an increase. |
+
+### How many requests you can serve at once
+
+Your endpoint never receives more requests at once than its capacity. An endpoint serving
+only requests that name it gets its declared or default capacity immediately. Otherwise, a
+new endpoint starts at a limit of up to 5 requests at once, or its capacity if
 lower. The limit goes up by one only when requests are waiting because the endpoint is full at
 its limit and it then serves one successfully, up to its capacity, so an endpoint with room to
 spare keeps the limit it has. After a rate limit answer the limit halves for a while, then grows
@@ -625,8 +657,8 @@ wrong first. Each answer is judged by the same rule as the check before approval
 - The endpoint stays stopped and gets no paid requests while the check runs.
 - The check is free. It does not change what your next check before approval costs.
 - `GET /v1/operator/endpoints/{id}/trial` shows it with `summary.retest` true.
-- If it passes, the endpoint is turned back on by itself at the first traffic share (5%), and
-  an `unbenched` event is listed.
+- If it passes, your endpoint turns back on automatically and you see an `unbenched` event.
+  Where a [traffic share](#how-you-earn-a-larger-share) applies, it restarts at 5%.
 - If it fails, the endpoint stays stopped and a `check_failed` event is listed.
   `GET /v1/operator/endpoints/{id}/trial` lists each miss in full. Fix what they show, then run
   the re-test again; once it passes, a new check starts.

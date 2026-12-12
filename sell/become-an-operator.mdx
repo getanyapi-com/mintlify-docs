@@ -282,19 +282,25 @@ after registration, then continue with identity verification, PayPal, and submis
     endpoint you have not submitted. Approval starts paid traffic at once, and AnyAPI sends
     your account one email listing every endpoint that went live. An approved endpoint serves real
     traffic in a monitored phase, and fully live while quality holds. You earn from the first
-    request you win. An endpoint can receive a share of the requests it is the cheapest for that
-    is below all of them, with the rest served elsewhere. That share grows step by step, 5%, then
-    25%, then 50%, then all of them. AnyAPI looks at the share on a regular check, not on every
-    request: at a check it moves up one step when the latest customer request the endpoint was
-    sent at its current share succeeded, while it is not resting after a rate limit, recovering
-    from failed calls or failing often enough to be paused. After a rate limit it needs a new
-    success once its rest is over. Time without requests does not move it up. A
-    confirmed wrong answer holds it at its share for 24 hours from that spot check, not counting
-    time you have it paused. Repeated too-busy answers can move it one step down, and an
-    endpoint turned back on after a stop starts again at 5%. The endpoint's page shows its
-    current share. If quality drops, the endpoint is paused automatically. An endpoint
+    request you win.
+
+    When AnyAPI chooses the source, your new endpoint starts with first choice on 5% of
+    the requests it would win on price. Regular checks weigh the successful and failed customer
+    requests AnyAPI judged at your current share and status. Failures offset successes.
+    Your share can grow to 100%. Without requests it cannot grow. Repeated overload can
+    reduce it. After a rate limit, your endpoint needs a new success once its rest ends.
+    Growth stops while the endpoint is paused or failing often enough to trigger a pause.
+    A confirmed wrong answer holds back growth for 24 hours from that spot check, counting
+    only time switched on.
+
+    Your endpoint's page shows your current share. An endpoint that serves only requests
+    that name it has no share limit. See
+    [How you earn a larger share](/sell/operator-endpoint-contract#how-you-earn-a-larger-share)
+    for the calculation and what happens after a stop.
+
+    If quality drops, the endpoint is paused automatically. An endpoint
     paused while fully live is re-tested until it recovers; one paused during its monitored phase comes back when a
-    person at AnyAPI turns it on, at the first share of traffic (see
+    person at AnyAPI turns it on again (see
     [Quality affects earnings](/sell/pricing-fees-payouts#quality-affects-earnings)). You can also pause it yourself, and resume it later, from its page (see
     [Pause and resume an endpoint](#pause-and-resume-an-endpoint)). Withdraw
     your earnings to PayPal from $20 once your seller account is approved, and AnyAPI
@@ -575,7 +581,7 @@ costs what any repeat check costs.
 | Tests running | AnyAPI is verifying your responses match the API's schema. |
 | Check running | Real past customer requests are sent to you, and an AI reviewer compares each answer with AnyAPI's. |
 | Checks complete | The checks AnyAPI requires are done; receives no traffic until you have verified your identity, connected PayPal and submitted it for approval, and AnyAPI has approved it. After you submit it, the dashboard shows **Submitted, waiting for approval**. |
-| Live (monitored) | Serving and earning, with quality watched extra closely. A new endpoint starts with a share of traffic that grows a step after each 24 hours with no confirmed wrong answer. |
+| Live (monitored) | Serving and earning, with quality watched extra closely. Where a traffic share applies, regular checks weigh successes and failures on customer requests to decide how often your endpoint goes first. |
 | Live | Serving and earning on real customer traffic. |
 | Paused (quality) | Paused by the automatic quality checks; re-tested and restored automatically when it passes. |
 | Stopped by AnyAPI | Stopped for answers that were wrong, by a person at AnyAPI or automatically: when its false "not found" or empty answers to different requests reached the limit, or for a field its answers never filled. It gets no requests. The reason is on the endpoint's page. Fix it and run the re-test (`POST /v1/operator/endpoints/{id}/retest`). You can re-test at any time to see the result, but a re-test can turn the endpoint back on only from 24 hours after the stop (the endpoint's `retestFrom`); one that passes before then does not, so run it again after that time. If it passes then and at least one request your endpoint answered wrong before was sent again and passed (a request AnyAPI's own answers cannot judge counts neither way), or if it was stopped for a field your answers never filled and the re-test found the field filled or AnyAPI no longer requires it, a free real-request check starts on requests your endpoint has never been sent, judged by the same rule as the check before approval. The endpoint stays stopped while it runs and is turned back on by itself only when it passes. If the check fails or stops before a verdict, fix the endpoint and run the re-test again (see [After a stop](/sell/operator-endpoint-contract#after-a-stop-the-re-test-and-its-real-request-check)). Otherwise, a person at AnyAPI reviews the passing re-test and decides whether to turn it back on. When a lookup cannot be completed, answer with an error, not with "not found" or an empty answer. An error is unpaid but never counts as a wrong answer; many errors can pause the endpoint, but that pause has no 24-hour wait. |
