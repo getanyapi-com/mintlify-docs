@@ -66,19 +66,22 @@ another customer both return `404`.
 ## Downloads priced by length
 
 `youtube.video_download` returns an MP4 file of one YouTube video or Short at the `quality` you
-choose. Its listed price is per minute of video at that quality, metered by the second on the
-video's length plus one second, plus a small amount per call; the catalog lists every quality's
-rate and the added second under `pricing.from.rates`, and a quote returns that price for one
-video. It is the most the download can cost. AnyAPI looks the video's length up before it starts,
-so a call whose listed price is over your `maxCost`, or a live stream or premiere that has no
-length yet, is refused with `400` and no charge. You are charged only when the file is ready.
+choose. The quote's `maxCostUsd` is the most you can pay. It includes the per-call fee and the
+rate for your quality, billed by the second for the video's length plus one second.
+The catalog lists the rates and the added second under `pricing.from.rates`.
 
-AnyAPI tries a download priced by file size first. When it delivers the file, you pay the lower of
-the listed price and $0.00219 per file plus $0.12 per GB of the file's actual size (1 GB is
-1,000,000,000 bytes, charged per byte), rounded up to $0.00001. By size, a 50 MB file is $0.00819. If AnyAPI
-has to fall back to another download, you pay the listed price. You cannot choose which download
-serves the call. The `costUsd` on the finished run is what you were charged. The answer's `videoUrl` plays and downloads with no API key until `expiresUtc`,
-3 days after the download.
+AnyAPI checks the video's length before starting. If the maximum exceeds your `maxCost`, or a
+live stream or premiere has no length yet, you get a `400` response with no charge.
+
+Some downloads qualify for an automatic discount. You pay the lower of the length-based price
+and $0.00219 plus $0.12 per GB of the finished file. AnyAPI uses the exact `fileSizeBytes`
+(1 GB = 1,000,000,000 bytes) and rounds the total up to the nearest $0.00001.
+For example, a 50 MB file costs $0.00819 if the discount applies and the length-based price is higher.
+Other downloads, including those completed by a backup, use the length-based price.
+
+You pay only when the file is ready. Check `costUsd` on the finished run for the actual charge.
+You can play or download the file from `videoUrl` without an API key until `expiresUtc`, three
+days after the download.
 
 ## Lookups charged when they start
 
