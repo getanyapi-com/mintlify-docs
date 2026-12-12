@@ -1,6 +1,6 @@
 ---
 title: "SDKs"
-description: "Official typed TypeScript and Python SDKs for AnyAPI - one key, USD pricing, and a typed method for every API in the catalog."
+description: "Use the official TypeScript and Python SDKs. Give a Python assistant tools for TikTok posts, Reddit threads and Google Maps listings with one key."
 ---
 
 AnyAPI has two official typed SDKs.
@@ -54,16 +54,19 @@ client = AnyAPI()  # reads ANYAPI_API_KEY from the environment
 <CodeGroup>
 ```ts TypeScript
 const res = await client.reddit.search({ query: "mechanical keyboard" });
-for (const post of res.output.posts) {
-  console.log(post.title, post.score);
+if (res.output.found) {
+  for (const post of res.output.data.posts) {
+    console.log(post.title, post.score);
+  }
 }
 console.log("charged", res.costUsd, "USD");
 ```
 
 ```python Python
 res = client.reddit.search(query="mechanical keyboard")
-for post in res.output.posts:
-    print(post.title, post.score)
+if res.output.found:
+    for post in res.output.data.posts:
+        print(post.title, post.score)
 print("charged", res.cost_usd, "USD")
 ```
 </CodeGroup>
@@ -74,6 +77,53 @@ print("charged", res.cost_usd, "USD")
   (`item.reviews_count` reads the wire `reviewsCount`), and `model_dump(by_alias=True)`
   reproduces the wire shape.
 </Note>
+
+## Give a Python assistant tools for TikTok, Reddit and Google Maps
+
+Install `getanyapi` with `pip install getanyapi` and set `ANYAPI_API_KEY`. Register these
+functions as tools in your assistant. They share one key and one pay-as-you-go USD
+wallet. You don't need a monthly subscription.
+
+```python
+from getanyapi import AnyAPI
+
+client = AnyAPI()
+
+def tiktok_posts(query: str):
+    """Find TikTok videos by keyword."""
+    out = client.tiktok.search_keyword(query=query).output
+    if not out.found:
+        return []
+    return [{"caption": v.caption, "views": v.views} for v in out.data.videos]
+
+def reddit_search(query: str):
+    """Find Reddit threads and their post IDs."""
+    out = client.reddit.search(query=query).output
+    if not out.found:
+        return []
+    return [{"id": p.id, "title": p.title} for p in out.data.posts]
+
+def reddit_thread(post_id: str):
+    """Read a Reddit post and the first page of top-level comments."""
+    post = client.reddit.post(id=post_id).output
+    if not post.found:
+        return None
+    page = client.reddit.post_comments(id=post_id, subreddit=post.data.subreddit).output
+    comments = [c.body for c in page.data.comments] if page.found else []
+    return {"title": post.data.title, "body": post.data.body, "comments": comments}
+
+def maps_listings(query: str, location: str):
+    """Find Google Maps listings by business type and location."""
+    out = client.maps.search(query=query, location=location).output
+    if not out.found:
+        return []
+    return [{"name": p.name, "placeId": p.place_id} for p in out.data.items]
+```
+
+Try `tiktok_posts("plumbing")`, `reddit_search("plumbing")` or
+`maps_listings("plumbers", "Austin, TX")`. Pass a Reddit result's `id` to
+`reddit_thread`. Each lookup can charge your wallet. Reading a thread makes a
+separate request for comments when the post exists.
 
 ## Call any API by slug
 
@@ -195,8 +245,7 @@ except ResultNotFoundError:
 
 `ResultNotFoundError` subclasses `NotFoundError`, so catching `NotFoundError` catches
 both an HTTP 404 and an empty result; catch `ResultNotFoundError` to handle only empty
-results. A few APIs (such as `reddit.search`) have no `found` wrapper, and `unwrap`
-returns their `output` as-is.
+results. For APIs without a `found` wrapper, `unwrap` returns `output` as-is.
 
 ## Pagination
 

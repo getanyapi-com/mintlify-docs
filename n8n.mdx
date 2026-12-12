@@ -1,6 +1,6 @@
 ---
 title: "n8n community node"
-description: "Run any AnyAPI endpoint inside an n8n workflow on one credential, billed per request in USD."
+description: "Use one AnyAPI credential in n8n to save competitors' Instagram captions and active Facebook ad copy to Google Sheets."
 ---
 
 The official [n8n](https://n8n.io) community node runs any API in the catalog inside a
@@ -62,13 +62,12 @@ pass its input.
 ## Operations
 
 <AccordionGroup>
-  <Accordion title="Run API - execute any API by SKU" icon="bolt">
-    Run an API by its SKU with a JSON **Input** payload. The **API** dropdown loads live from
-    the public catalog.
+  <Accordion title="Run API - call any API" icon="bolt">
+    Choose an endpoint under **API Name or ID**. Enter its input as fields or raw JSON.
 
     Returns the normalized `output`, `provider` (always **AnyAPI**), `costUsd`, and `items`
-    (the number of results charged for). See [Not found vs error](/sdks#not-found-vs-error)
-    for when a miss or a failed call is billed.
+    (the number of results returned). See [Not found vs error](/sdks#not-found-vs-error)
+    for when an empty result or a failed call is billed.
 
     The node polls long-running calls until they finish. Enable **Return Immediately** to emit a
     resumable Request ID. The node sends the paid POST once.
@@ -114,30 +113,59 @@ change what you are billed (`costUsd` reflects the full result the API produced)
 
 ## Worked example
 
-Add an **AnyAPI** node, select **Run API**, pick **Reddit Search** (`reddit.search`) from the
-**API** dropdown, and set **Input** to:
+Select **Run API** and choose **Reddit Search** (`reddit.search`) under **API Name or ID**.
+Set **Input Mode** to **Raw JSON** and paste this into **Input (JSON)**.
 
 ```json
 { "query": "apify alternative" }
 ```
 
-Execute. The node returns:
+When `output.found` is true, read the posts from `output.data.posts`. Each post has a
+`title`, `url` and `score`. When `output.found` is false, `output.data` is null.
 
-```json
-{
-  "output": {
-    "posts": [
-      { "title": "Looking for an Apify alternative", "url": "https://reddit.com/...", "score": 128 }
-    ]
-  },
-  "provider": "AnyAPI",
-  "costUsd": 0.003,
-  "items": 25
+## Save Instagram posts and active Facebook ads to Google Sheets
+
+Connect a **Schedule Trigger** to two **AnyAPI** nodes. Use the same credential, **Run API**
+and **Raw JSON** in both. Replace the example values with your competitor's Instagram
+handle (without `@`) and Facebook Ad Library page ID.
+
+| API Name or ID | Input (JSON) |
+| --- | --- |
+| [Instagram User Posts](https://getanyapi.com/api/instagram/user-posts) (`instagram.user_posts`) | `{"handle":"nasa"}` |
+| [Facebook Company Ads](https://getanyapi.com/api/facebook/company-ads) (`facebook.company_ads`) | `{"pageId":"15087023444","status":"ACTIVE","sortBy":"recent"}` |
+
+Connect both outputs to **Merge** in **Append** mode. Add a JavaScript **Code** node
+in **Run Once for All Items** mode. Instagram uses `caption`. For ads, use `text`
+because `caption` can be a display domain. Check `platforms` to keep ads shown on Facebook.
+
+```js
+const rows = new Map();
+for (const { json: { output } } of $input.all()) {
+  if (!output?.found || !output.data) continue;
+  for (const post of output.data.posts ?? []) {
+    const key = `instagram:${post.id}`;
+    rows.set(key, { json: { key, caption: post.caption, media: post.url } });
+  }
+  for (const ad of output.data.ads ?? []) {
+    if (!ad.active || !ad.platforms.some(p => p.toLowerCase() === "facebook")) continue;
+    const key = `facebook:${ad.id}`;
+    const media = (ad.media ?? []).map(m => m.url).join("\n");
+    rows.set(key, { json: { key, caption: ad.text, media } });
+  }
 }
+return [...rows.values()];
 ```
 
-Every API returns the same envelope on the same credential, so one workflow can run several
-AnyAPI nodes and combine them with a **Merge** node.
+Create a sheet with headers `key`, `caption` and `media`. The `media` column holds the
+Instagram post link or the ad's image and preview URLs when available.
+
+Connect **Google Sheets** and select **Append or Update Row**. Map columns automatically
+and match on `key`. Set **Cell Format** to **Let n8n format** to keep captions as text.
+The key combines the platform and ID, so later checks update the same row.
+
+Each branch reads one page. For more pages, pass `output.data.nextCursor` as `cursor`
+to the same API while it has a value. Each page is a separate request. The sheet keeps
+previously seen ads even after they stop running.
 
 <Tip>
   The same catalog is available over REST (see the [Quickstart](/quickstart)) and the
