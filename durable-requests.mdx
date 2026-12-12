@@ -54,11 +54,14 @@ curl https://api.getanyapi.com/v1/requests/req_123 \
   -H "Authorization: Bearer $ANYAPI_API_KEY"
 ```
 
-The public status is `queued`, `running`, `succeeded`, `failed`, or `expired`. Honor
-`retryAfterSeconds` before polling again: AnyAPI admits one read of a pending Request per that
-interval, and an earlier read returns `429` with a new `Retry-After`. Reading a Request is free.
-A succeeded snapshot includes the standard run envelope as `result`. A failed snapshot includes a
-safe AnyAPI error code.
+The status is `queued`, `running`, `succeeded`, `failed`, or `expired`. For
+[metadata only](/quickstart#read-a-past-response), append `/status` to the URL in `Location`.
+Use the original URL to get `result` after the Request succeeds. If it fails, both URLs return
+the error code.
+
+Both reads are free and share one polling interval per Request. While the status is `queued`
+or `running`, wait `retryAfterSeconds` before reading either URL again. An early read returns
+`429` with a new `Retry-After`.
 
 Request IDs are private to the wallet customer that created them. Unknown IDs and IDs owned by
 another customer both return `404`.
