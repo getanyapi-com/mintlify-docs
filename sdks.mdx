@@ -262,9 +262,11 @@ The SDKs follow a `202 Accepted` response by polling the durable Request, for up
 seconds by default. If that deadline passes while work is still active, the SDK throws
 `RequestPendingError` with the resumable Request ID.
 
-Use `start` to get the handle immediately. If the same idempotency key already completed,
-`start` returns that result as `200`. Use `requests.get` or `requests.wait` to resume an
-accepted Request:
+Use `start` to get a handle while work is pending. By default, each call gets a new key.
+If you supply the same `idempotencyKey` (TypeScript) or `idempotency_key` (Python) in the
+options for an identical call within 24 hours after it succeeds, `start` returns the result
+as `200` at no extra charge. This includes a [refunded lookup that found no email](/durable-requests#refunds-and-retries).
+Use `requests.get` or `requests.wait` to resume an accepted Request:
 
 <CodeGroup>
 ```ts TypeScript

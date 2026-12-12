@@ -27,9 +27,9 @@ curl -i https://api.getanyapi.com/v1/run/YOUR_SKU \
   -d '{"your":"input"}'
 ```
 
-`Prefer: respond-async` asks AnyAPI to return the Request snapshot immediately, even if an existing
-same-key Request has already completed. Omit it to wait up to 60 seconds. You can also send
-`Prefer: wait=N`; AnyAPI clamps `N` to 90 seconds.
+`Prefer: respond-async` asks AnyAPI to return a `202` snapshot while work is pending. A replay
+of a successful Request still returns `200`. Omit the preference to wait up to 60 seconds, or
+send `Prefer: wait=N` to wait up to `N` seconds (maximum 90).
 
 A pending response includes `Location`, `Retry-After`, and `X-Anyapi-Request-Id` headers:
 
@@ -144,10 +144,18 @@ nothing changes.
 }
 ```
 
-A `youtube.channel_contact` lookup answers within 48 hours of the start. If it ends with no email,
-fails, or finds nothing within 48 hours, AnyAPI refunds the charge in full automatically: the
-Request ends `succeeded` with `found: false`, or `failed`. A finished lookup stays readable for 3
-days after it finished, through `collectUrl` or with your key.
+### Refunds and retries
+
+AnyAPI automatically refunds the full charge for a prepaid `youtube.channel_contact` lookup
+if it finds no email, fails, or reaches the 48-hour deadline. The refund also restores the
+amount available under your [spend limits](/api-keys#create-a-key) if the original spending
+period is still open.
+
+- **No email** is a successful result (`succeeded` with `found: false`). For 24 hours after
+  the lookup finishes, an identical POST with the same `Idempotency-Key` you supplied returns
+  that result at no charge, even after the refund. Use a new key to buy another lookup.
+- **Failure or timeout** ends the lookup with `failed`. AnyAPI refunds the charge and releases
+  the key you supplied. Retrying with that key can start a new paid lookup.
 
 `collectUrl` returns `404` for a wrong token, an unknown Request, or a Request whose connected app
 was disconnected.
@@ -157,11 +165,12 @@ was disconnected.
 Keep both the Request ID and the original idempotency key until the call completes. If a client wait
 times out, resume with `GET /v1/requests/{requestId}`. Do not send another paid POST.
 
-AnyAPI returns the same active Request for concurrent calls that use the same key, SKU, and input.
-It replays a completed success. Reusing a key with different input returns `409`.
+While a Request is active, repeating the same POST with the same `Idempotency-Key` returns
+the same Request. For 24 hours after it succeeds, the same POST and key replay the result
+without another charge. Reusing the key with different input during that time returns `409`.
 
-Successful output remains retrievable for 3 days after it finished, whatever your response
-retention setting; `expiresAt` says until when.
+You can read successful output by Request ID or `collectUrl` (when provided) for 3 days after
+completion, whatever your response retention setting. Check `expiresAt` for the exact time.
 After that, the output stays readable for the rest of your retention window (see
 [Read a past response](/quickstart#read-a-past-response)), and once it ends the Request metadata
 remains available with `resultExpired: true`.

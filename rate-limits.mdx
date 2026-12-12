@@ -41,9 +41,9 @@ same advice applies: wait `Retry-After` seconds and send the request again.
 ## What counts
 
 - Only new requests count toward the limit.
-- Sending a request again with the `Idempotency-Key` of one that was already accepted returns
-  that request's result without using up the limit. While the limit is reached, that call is
-  refused like a new one until the next minute.
+- Replaying an accepted request with its `Idempotency-Key` does not count. If the key has
+  expired or [been released](/durable-requests#refunds-and-retries), a new request counts.
+  If you reach the limit, even a replay must wait until the next minute.
 - Reading a request with `GET /v1/requests/{id}` or MCP `get_request` never counts. It has its
   own pacing, described in [Durable requests](/durable-requests).
 
