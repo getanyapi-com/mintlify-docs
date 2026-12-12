@@ -66,12 +66,18 @@ another customer both return `404`.
 ## Downloads priced by length
 
 `youtube.video_download` returns an MP4 file of one YouTube video or Short at the `quality` you
-choose. Its price is per minute of video at that quality, metered by the second on the video's
-length plus one second, plus a small amount per call; the catalog lists every quality's rate and
-the added second under `pricing.from.rates`, and a quote returns the exact price for one video. AnyAPI looks the
-video's length up before it starts, so a call whose price is over your `maxCost`, or a live stream
-or premiere that has no length yet, is refused with `400` and no charge. You are charged only when
-the file is ready. The answer's `videoUrl` plays and downloads with no API key until `expiresUtc`,
+choose. Its listed price is per minute of video at that quality, metered by the second on the
+video's length plus one second, plus a small amount per call; the catalog lists every quality's
+rate and the added second under `pricing.from.rates`, and a quote returns that price for one
+video. It is the most the download can cost. AnyAPI looks the video's length up before it starts,
+so a call whose listed price is over your `maxCost`, or a live stream or premiere that has no
+length yet, is refused with `400` and no charge. You are charged only when the file is ready.
+
+AnyAPI tries a download priced by file size first. When it delivers the file, you pay the lower of
+the listed price and $0.00219 per file plus $0.12 per GB of the file's actual size (1 GB is
+1,000,000,000 bytes, charged per byte), rounded up to $0.00001. By size, a 50 MB file is $0.00819. If AnyAPI
+has to fall back to another download, you pay the listed price. You cannot choose which download
+serves the call. The `costUsd` on the finished run is what you were charged. The answer's `videoUrl` plays and downloads with no API key until `expiresUtc`,
 3 days after the download.
 
 ## Lookups charged when they start
