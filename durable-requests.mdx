@@ -66,21 +66,25 @@ or `running`, wait `retryAfterSeconds` before reading either URL again. An early
 Request IDs are private to the wallet customer that created them. Unknown IDs and IDs owned by
 another customer both return `404`.
 
-## Downloads priced by length
+## Downloads priced by file size
 
 `youtube.video_download` returns an MP4 file of one YouTube video or Short at the `quality` you
-choose. The quote's `maxCostUsd` is the most you can pay. It includes the per-call fee and the
-rate for your quality, billed by the second for the video's length plus one second.
-The catalog lists the rates and the added second under `pricing.from.rates`.
+choose. When YouTube has no H.264 file of the video at that quality, you get the nearest quality
+it has, which can be higher or lower; `quality`, `width`, and `height` in the answer report the
+file you got.
+
+You pay $0.00219 plus $0.12 per GB of the finished file. AnyAPI uses the exact `fileSizeBytes`
+(1 GB = 1,000,000,000 bytes) and rounds the total up to the nearest $0.00001. For example, a
+50 MB file costs $0.00819.
+
+The charge never goes above a maximum for the `quality` you ask for: the per-call fee plus the
+rate for that quality, billed by the second for the video's length plus one second. The catalog
+lists the rates and the added second under `pricing.from.rates`, and the quote's `maxCostUsd` is
+that maximum for your video.
 
 AnyAPI checks the video's length before starting. If the maximum exceeds your `maxCost`, or a
-live stream or premiere has no length yet, you get a `400` response with no charge.
-
-Some downloads qualify for an automatic discount. You pay the lower of the length-based price
-and $0.00219 plus $0.12 per GB of the finished file. AnyAPI uses the exact `fileSizeBytes`
-(1 GB = 1,000,000,000 bytes) and rounds the total up to the nearest $0.00001.
-For example, a 50 MB file costs $0.00819 if the discount applies and the length-based price is higher.
-Other downloads, including those completed by a backup, use the length-based price.
+live stream or premiere has no length yet, you get a `400` response with no charge. A download
+that fails costs nothing.
 
 You pay only when the file is ready. Check `costUsd` on the finished run for the actual charge.
 You can play or download the file from `videoUrl` without an API key until `expiresUtc`, three
