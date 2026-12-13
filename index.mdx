@@ -80,9 +80,13 @@ such as `youtube.video_download`'s `quality`, also carries `rates`: the input `f
 to every call (1). The length-based maximum is `baseUsd` + (billed units + `addedBilledUnits`) x
 the rate / `billedPerUnit`, rounded up once to $0.00001. For a 74-second Short at 360p, the
 maximum is $0.00219 + 75 x $0.00348 / 60 = $0.00654. The offer's `perUnitUsd` is the lowest rate.
-`POST /v1/apis/youtube.video_download/quote` returns the maximum for your video in `maxCostUsd`.
-The download is [charged by file size](/durable-requests#downloads-priced-by-file-size) up to
-that maximum, shown in `costUsd`.
+An offer that can charge a delivered file by its size also carries `filePrice`: `baseUsd` per
+file plus `perGbUsd` per decimal GB of the file, rounded up once to $0.00001. The download is
+[charged by file size](/durable-requests#downloads-priced-by-file-size), never more than the
+offer's maximum, so show a person the file price and treat `maxUsd` and `maxPer1kUsd` as its cap.
+`POST /v1/apis/youtube.video_download/quote` returns the range for your video: `minCostUsd` is
+the price of the smallest file, `maxCostUsd` the maximum, and the file's size settles the charge
+between them, shown in `costUsd`.
 
 ### Every static price in two denominations
 
@@ -96,6 +100,8 @@ Every static discovery offer publishes its maximum twice:
 | `pricing.failoverMaxPer1kUsd` | That same fallback ceiling per 1,000 requests |
 
 Lane-level `pricing` objects carry `maxPer1kUsd` too.
+
+On an offer that carries `filePrice`, the maximum is a cap, not the usual price: show the file price.
 
 **AnyAPI quotes customers per 1,000 requests**, because most of the catalog costs a
 fraction of a cent per call. When you show a catalog price to a person, read
