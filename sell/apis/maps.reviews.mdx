@@ -17,7 +17,7 @@ AnyAPI publishes this API from **$1.15 per 1,000 requests**. That is the price a
 | --- | --- | --- | --- |
 | `language` | string | no | Two-letter language code for the review details (e.g. en). Default `"en"`. |
 | `limit` | integer | no | Maximum number of results to return (1-100, default 100). |
-| `placeId` | string | yes | The Google Maps place ID to fetch reviews for (e.g. ChIJj61dQgK6j4AR4GeTYWZsKWw). |
+| `placeId` | string | yes | Google Maps place ID (e.g. ChIJN1t_tDeuEmsRUsoyG83frY4) or decimal CID as a string (e.g. 10281119596374313554). Fewer sources support CIDs, so some filters and output fields may be unavailable. |
 | `postedLimit` | string | no | Only return reviews posted within this window: 24h (past 24 hours), week (past 7 days), month (past month), or year (past year). Omit for no recency filter. One of: `24h`, `week`, `month`, `year`. |
 | `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `isLocalGuide` or `placeId`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a review that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
 | `reviewsFilterString` | string | no | Only return reviews that Google's review search matches for this keyword or phrase. It matches whole words, case-insensitive, so mail does not match email. Omit to return all reviews (e.g. parking). |
@@ -48,7 +48,7 @@ AnyAPI publishes this API from **$1.15 per 1,000 requests**. That is the price a
     },
     "placeId": {
       "type": "string",
-      "description": "The Google Maps place ID to fetch reviews for (e.g. ChIJj61dQgK6j4AR4GeTYWZsKWw)."
+      "description": "Google Maps place ID (e.g. ChIJN1t_tDeuEmsRUsoyG83frY4) or decimal CID as a string (e.g. 10281119596374313554). Fewer sources support CIDs, so some filters and output fields may be unavailable."
     },
     "sort": {
       "type": "string",
@@ -118,7 +118,7 @@ AnyAPI publishes this API from **$1.15 per 1,000 requests**. That is the price a
 | `data.items[].origin` | string | no | Source of the review (e.g. Google). |
 | `data.items[].ownerResponse` | string | no | Owner's reply text; empty when there is none. |
 | `data.items[].ownerResponseAt` | string | no | ISO 8601 timestamp of the owner's reply; empty when there is none. One source knows it only for the first few reviews of a call and omits it on later replies; name it in requireFields to be served by a source that returns it for every reply. |
-| `data.items[].placeId` | string | no | Google Maps place id the review belongs to. Echoes the requested placeId; a lane that does not repeat it per review omits it. |
+| `data.items[].placeId` | string | no | Google Maps place ID for the reviewed business, when available. If you send a decimal CID, this can be the corresponding Google place ID rather than the CID. |
 | `data.items[].publishedAgo` | string | no | Human-relative publish time (e.g. '7 hours ago'). |
 | `data.items[].rating` | number | no | Star rating the reviewer gave (1-5). |
 | `data.items[].reviewId` | string | yes | Stable Google review id. |
@@ -193,7 +193,7 @@ Extra fields are kept, missing declared fields fail.
                     "type": "string"
                   },
                   "placeId": {
-                    "description": "Google Maps place id the review belongs to. Echoes the requested placeId; a lane that does not repeat it per review omits it.",
+                    "description": "Google Maps place ID for the reviewed business, when available. If you send a decimal CID, this can be the corresponding Google place ID rather than the CID.",
                     "type": "string"
                   },
                   "publishedAgo": {
