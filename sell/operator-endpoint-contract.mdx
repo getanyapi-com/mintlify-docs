@@ -389,7 +389,8 @@ requests that name them have no traffic share.
 AnyAPI checks your share regularly. Each check counts the successful and failed customer
 requests AnyAPI judged and still has on record at your current share and status. Each judged
 request that reached your endpoint counts once, even if another source tried it first.
-The count starts over when your share changes.
+The count starts over when your share changes. After a reduction for blocking a page, you must
+earn new successes, but earlier failures and any hold for a wrong answer still count.
 
 Each failure offsets four successes. If no successes remain, or you received no requests,
 your share does not grow.
@@ -403,6 +404,12 @@ takes your share from 5% to 5.05%.
   after the rest ended. Repeated overload can reduce your share.
 - A person at AnyAPI can set the share. If AnyAPI stops your endpoint, it restarts at 5%
   when it returns.
+- Paged results only: if you pause your endpoint, each next page a customer asks for during the
+  pause on a cursor your endpoint issued divides your share by 1.01 four times (the four successes
+  a failure offsets), but not below 5%, when you resume. It also counts once as a failed request
+  in your 7-day availability, though your endpoint was not called, however often the customer
+  retries that page. The pause itself, a first page and a call without a cursor add nothing. An
+  endpoint that serves only requests that name it has no share to reduce.
 - If AnyAPI confirms a wrong answer, growth stops for 24 hours from that spot check.
   The clock runs only while the endpoint is switched on. Growth counts successes on requests
   started since that check. Earlier failures still count. If AnyAPI withdraws the
@@ -489,12 +496,13 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   floorUsdPer1k, availabilityPercent, daysLive, judgedRequests, capacityCovers, needs}`. Any
   endpoint may list at `lowestPriceUsdPer1k`; one that is `qualified` may list below it, down
   to `floorUsdPer1k`. To qualify it needs `needs.availabilityPercent` (95) availability over the
-  last 7 days (`availabilityPercent`, absent while no request was judged), `needs.daysLive` (7)
+  last 7 days (`availabilityPercent`, absent with no judged requests or blocked pages), `needs.daysLive` (7)
   days live (`daysLive`) and `needs.judgedRequests` (200) requests in those 7 days
   (`judgedRequests`), and both figures declared and covering what its API needs
   (`capacityCovers`, absent while not known). Time paused, by you or by AnyAPI for failing, or
   otherwise not serving counts against availability, and so do too-busy answers and failures;
-  failures on every source at once do not. `measuring` is `true` while AnyAPI has not finished
+  failures on every source at once do not. Blocking a page during your own pause lowers
+  availability but does not add to `judgedRequests`. `measuring` is `true` while AnyAPI has not finished
   measuring what the API needs. `recordCompletesAt` is set while the rule is not yet in force:
   the uptime record it is judged on is still being collected and holds a full 7 days at that
   time, and until then any endpoint may list down to `floorUsdPer1k`. `recordGaps` is `true`
