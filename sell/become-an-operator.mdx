@@ -72,8 +72,10 @@ after registration, then continue with identity verification, PayPal, and submis
   <Step title="Build your endpoint">
     Pick one of the [APIs open to sellers](/sell/apis/index) and deploy an HTTPS endpoint
     that implements its format. The [endpoint contract](/sell/operator-endpoint-contract)
-    covers signed requests, the response envelope, and timeouts. The register dialog in
-    the dashboard shows the exact schema for the API you pick.
+    covers the 1-line `Authorization: Bearer <secret>` check, the response envelope, and timeouts.
+    Picking an open API in **Register endpoint** in the dashboard immediately displays its full
+    input and output schemas, expectations guide, and recorded example answer, with a 1-click
+    **Copy full spec for AI agent** button.
 
     To choose, call `GET /v1/operator/opportunities`. It ranks catalog APIs by where a seller
     endpoint helps most (`"sort": "needs_help"`): first APIs whose competing sources had
@@ -102,9 +104,9 @@ after registration, then continue with identity verification, PayPal, and submis
     covering that only counts toward listing below the API's lowest price. If the API lets customers ask for fields by name,
     tick the ones your endpoint fills (`fillsRequireFields` in the API); see
     [fields customers ask for](/sell/operator-endpoint-contract#fields-customers-ask-for).
-    You get a **signing secret, shown
-    exactly once**. Store it; your endpoint uses it to verify that requests come from
-    AnyAPI.
+    You get an **endpoint secret, shown
+    exactly once**. Store it; your endpoint verifies `Authorization: Bearer <secret>` on incoming
+    requests to confirm they come from AnyAPI.
   </Step>
   <Step title="Pass the registration tests">
     Run the registration tests from the endpoint's page, or with
@@ -170,8 +172,8 @@ after registration, then continue with identity verification, PayPal, and submis
     would pass it, and `reliability` (`callsFailed`, `callsAnswered`, and `successNeeded`, how
     many more calls must succeed before the failed ones stop holding a pass back). Each call
     shows the verdict and reason, its notes per field, each compared field with your value and
-    AnyAPI's, how your endpoint failed the call if it did, and the request's `X-AnyAPI-Nonce`
-    header so you can find it in your own logs.
+    AnyAPI's, how your endpoint failed the call if it did, and the request's `X-AnyAPI-Request-Id`
+    (also sent as `X-AnyAPI-Nonce`) header so you can find it in your own logs.
 
     **See one call in full.** Open a checked answer on the endpoint's page, or call
     `GET /v1/operator/endpoints/{id}/trial/calls/{trialComparisonId}`: it returns the request

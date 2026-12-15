@@ -1,9 +1,9 @@
 ---
 title: "The operator endpoint contract"
-description: "The request your endpoint receives from AnyAPI, how to verify its signature, and the response it must return, with verification code in TypeScript, Python, and Go."
+description: "The request your endpoint receives from AnyAPI, how to verify Authorization: Bearer in one line, and the response schema it must return."
 ---
 
-Your endpoint serves one catalog API. AnyAPI sends it signed POST requests in that API's
+Your endpoint serves one catalog API. AnyAPI sends it authenticated POST requests in that API's
 input format, and your endpoint answers in its output format.
 
 <Info>
@@ -24,6 +24,8 @@ AnyAPI POSTs the API's input as JSON to your registered path (default `/run`):
 POST /run HTTP/1.1
 Host: scraper.example.com
 Content-Type: application/json
+Authorization: Bearer opsk_4e8f...
+X-AnyAPI-Request-Id: 3f9c2ab84d1e07c6b52a91f0d4e8a713
 X-AnyAPI-Operator: op_9f2kd83m
 X-AnyAPI-Timestamp: 1767312000
 X-AnyAPI-Nonce: 3f9c2ab84d1e07c6b52a91f0d4e8a713
@@ -32,184 +34,85 @@ X-AnyAPI-Signature: 8d1f0a5b9c3e...
 {"query": "best pizza brooklyn", "limit": 10}
 ```
 
-The body always matches the API's **input JSON Schema**. Read it and the output schema
-from the catalog:
+The body always matches the API's **input JSON Schema** (with AnyAPI's own routing options stripped before forwarding). In the [dashboard](https://getanyapi.com/dashboard/sell/endpoints), picking an open API in **Register endpoint** (or opening an endpoint's **Contract** tab) shows the full schema, recorded example input and output, and expectations immediately, with a 1-click **Copy full spec for AI agent** button. You can also fetch the schemas and expectations guide directly:
 
 ```bash
 curl https://api.getanyapi.com/v1/apis/{sku} \
   -H "Authorization: Bearer aa_live_..."
+curl https://api.getanyapi.com/v1/operator/sellable-apis/{sku}/expectations.md \
+  -H "Authorization: Bearer aa_live_..."
 ```
-
-The response includes `inputSchema` and `outputSchema`, which the registration tests and
-the real-request check judge against. The register dialog in the
-[dashboard](https://getanyapi.com/dashboard/sell/endpoints) shows them too.
 
 Redirects are never followed, so answer directly at the registered URL.
 
-## Verifying the signature (required)
+## Verifying requests from AnyAPI (required)
 
-Every request carries four headers:
+Every request to a newly registered (or secret-rotated) endpoint carries:
 
 | Header | Value |
 | --- | --- |
-| `X-AnyAPI-Operator` | your operator id |
-| `X-AnyAPI-Timestamp` | unix seconds |
-| `X-AnyAPI-Nonce` | random 128-bit hex, unique per request |
-| `X-AnyAPI-Signature` | HMAC-SHA256, lowercase hex |
+| `Authorization` | `Bearer <your-secret>` (the secret shown once when you register or rotate) |
+| `X-AnyAPI-Request-Id` | random 128-bit hex unique to each request, for log lookup (also sent as `X-AnyAPI-Nonce`) |
 
-Recompute the signature over this dot-joined string:
-
-```text
-<timestamp>.<nonce>.<method>.<path>.<sha256hex(body)>
-```
-
-`method` is `POST`, `path` is your registered path, and `sha256hex(body)` is the
-lowercase-hex SHA-256 of the raw body bytes. Then:
-
-1. HMAC-SHA256 the string with the signing secret you got at registration.
-2. Compare it with the header in constant time.
-3. Reject timestamps older than about 5 minutes.
-4. Remember nonces for that window to block replays.
-
-Reject failures with 401 and never process an unverified body.
+Check `Authorization: Bearer <your-secret>` on every incoming request, reject missing or mismatched headers with `401`, and never process an unauthenticated body:
 
 <CodeGroup>
 
 ```typescript verify.ts
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 
-const FRESH_SECONDS = 300;
-const seenNonces = new Map<string, number>(); // nonce -> expiry (use Redis in production)
-
-export function verify(
-  secret: string,
-  headers: Record<string, string>,
-  method: string,
-  path: string,
-  rawBody: Buffer,
-): boolean {
-  const ts = headers['x-anyapi-timestamp'];
-  const nonce = headers['x-anyapi-nonce'];
-  const sig = headers['x-anyapi-signature'];
-  if (!ts || !nonce || !sig) return false;
-
-  const age = Math.abs(Date.now() / 1000 - Number(ts));
-  if (!Number.isFinite(age) || age > FRESH_SECONDS) return false;
-
-  const now = Date.now() / 1000;
-  for (const [n, exp] of seenNonces) if (exp < now) seenNonces.delete(n);
-  if (seenNonces.has(nonce)) return false;
-  seenNonces.set(nonce, now + FRESH_SECONDS);
-
-  const bodyHash = createHash('sha256').update(rawBody).digest('hex');
-  const canonical = `${ts}.${nonce}.${method}.${path}.${bodyHash}`;
-  const expected = createHmac('sha256', secret).update(canonical).digest('hex');
-
-  const a = Buffer.from(sig, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
-  return a.length === b.length && timingSafeEqual(a, b);
+export function verifyBearer(secret: string, authHeader: string | undefined): boolean {
+  if (!authHeader) return false;
+  const expected = Buffer.from(`Bearer ${secret}`, 'utf8');
+  const actual = Buffer.from(authHeader, 'utf8');
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 ```
 
 ```python verify.py
-import hashlib
 import hmac
-import time
-
-FRESH_SECONDS = 300
-seen_nonces: dict[str, float] = {}  # nonce -> expiry (use Redis in production)
 
 
-def verify(secret: str, headers: dict, method: str, path: str, raw_body: bytes) -> bool:
-    ts = headers.get("x-anyapi-timestamp", "")
-    nonce = headers.get("x-anyapi-nonce", "")
-    sig = headers.get("x-anyapi-signature", "")
-    if not ts or not nonce or not sig:
+def verify_bearer(secret: str, auth_header: str | None) -> bool:
+    if not auth_header:
         return False
-
-    try:
-        if abs(time.time() - int(ts)) > FRESH_SECONDS:
-            return False
-    except ValueError:
-        return False
-
-    now = time.time()
-    for n in [n for n, exp in seen_nonces.items() if exp < now]:
-        del seen_nonces[n]
-    if nonce in seen_nonces:
-        return False
-    seen_nonces[nonce] = now + FRESH_SECONDS
-
-    body_hash = hashlib.sha256(raw_body).hexdigest()
-    canonical = f"{ts}.{nonce}.{method}.{path}.{body_hash}"
-    expected = hmac.new(secret.encode(), canonical.encode(), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(sig, expected)
+    return hmac.compare_digest(auth_header, f"Bearer {secret}")
 ```
 
 ```go verify.go
 package main
 
 import (
-	"crypto/hmac"
-	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/hex"
-	"math"
 	"net/http"
-	"strconv"
-	"sync"
-	"time"
 )
 
-const freshSeconds = 300
-
-var (
-	nonceMu sync.Mutex
-	nonces  = map[string]time.Time{} // nonce -> expiry (use Redis in production)
-)
-
-func verify(secret string, r *http.Request, path string, rawBody []byte) bool {
-	ts := r.Header.Get("X-AnyAPI-Timestamp")
-	nonce := r.Header.Get("X-AnyAPI-Nonce")
-	sig := r.Header.Get("X-AnyAPI-Signature")
-	if ts == "" || nonce == "" || sig == "" {
-		return false
-	}
-
-	sec, err := strconv.ParseInt(ts, 10, 64)
-	if err != nil || math.Abs(time.Since(time.Unix(sec, 0)).Seconds()) > freshSeconds {
-		return false
-	}
-
-	nonceMu.Lock()
-	now := time.Now()
-	for n, exp := range nonces {
-		if exp.Before(now) {
-			delete(nonces, n)
-		}
-	}
-	_, replay := nonces[nonce]
-	nonces[nonce] = now.Add(freshSeconds * time.Second)
-	nonceMu.Unlock()
-	if replay {
-		return false
-	}
-
-	bodyHash := sha256.Sum256(rawBody)
-	canonical := ts + "." + nonce + "." + r.Method + "." + path + "." + hex.EncodeToString(bodyHash[:])
-	mac := hmac.New(sha256.New, []byte(secret))
-	mac.Write([]byte(canonical))
-	expected := hex.EncodeToString(mac.Sum(nil))
-	return subtle.ConstantTimeCompare([]byte(sig), []byte(expected)) == 1
+func verifyBearer(secret string, r *http.Request) bool {
+	want := "Bearer " + secret
+	got := r.Header.Get("Authorization")
+	return len(got) == len(want) && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
 }
 ```
 
 </CodeGroup>
 
+<Accordion title="Optional: legacy HMAC-SHA256 headers">
+  For compatibility with earlier endpoints, AnyAPI also sends four HMAC headers on every request:
+
+  | Header | Value |
+  | --- | --- |
+  | `X-AnyAPI-Operator` | your operator id |
+  | `X-AnyAPI-Timestamp` | unix seconds |
+  | `X-AnyAPI-Nonce` | random 128-bit hex, unique per request |
+  | `X-AnyAPI-Signature` | lowercase-hex HMAC-SHA256 over `<timestamp>.<nonce>.POST.<path>.<sha256hex(body)>` |
+
+  Endpoints registered before Bearer auth keep their legacy header set (no `Authorization` header) so reverse proxies that reject unexpected `Authorization` headers continue working unchanged. Calling `POST /v1/operator/endpoints/{id}/rotate-secret` (or clicking **Rotate secret** on the endpoint's Settings tab) mints a new secret and upgrades the endpoint to send `Authorization: Bearer <new-secret>` and `X-AnyAPI-Request-Id` alongside the HMAC headers.
+</Accordion>
+
 <Note>
-  Rotating the secret (dashboard > endpoint > Rotate secret, or
-  `POST /v1/operator/endpoints/{id}/rotate-secret`) starts a 24-hour window in which both
-  the old and new secret verify, so you can roll your deployment without dropping requests.
+  Rotating the secret (dashboard > endpoint > Settings > Rotate secret, or
+  `POST /v1/operator/endpoints/{id}/rotate-secret`) mints a new secret immediately and keeps the
+  previous secret stored for a 24-hour window. Update your endpoint right after rotating.
 </Note>
 
 ## The response you must return
@@ -637,8 +540,8 @@ the `Retry-After` header) says when to read again. A check that can no longer pa
 failed and the endpoint goes back to draft.
 
 Each call is listed at `GET /v1/operator/endpoints/{id}/trial` with the reviewer's verdict,
-its reason and notes per field, the field results, and the request's `X-AnyAPI-Nonce` so you
-can match it in your logs. `GET /v1/operator/endpoints/{id}/trial/calls/{trialComparisonId}`
+its reason and notes per field, the field results, and the request's `X-AnyAPI-Request-Id`
+(also sent as `X-AnyAPI-Nonce`) so you can match it in your logs. `GET /v1/operator/endpoints/{id}/trial/calls/{trialComparisonId}`
 returns one call in full: the request sent, both answers, and for a failed call what your
 server answered. `GET /v1/operator/events` lists every check that ended and every status change
 AnyAPI made, across your endpoints; AnyAPI emails the account about the same events. When the check ends, `summary.rundown` holds the reviewer's data
