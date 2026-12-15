@@ -1,0 +1,306 @@
+---
+title: "Instagram Profile Search"
+description: "Sell instagram.search_profiles on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search public Instagram profiles by a bio or caption keyword through a web search index rather than Instagram's own user search. Results are the profiles that index has found for the keyword, so coverage skews to accounts it has indexed. For Instagram's own user search use instagram.search.
+
+This page is the seller-facing summary of one catalog API, `instagram.search_profiles`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$1.20 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor returned by a previous response. |
+| `query` | string | yes | Bio or caption keyword/phrase to search for. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/instagram.search_profiles.input.json",
+  "example": {
+    "query": "coffee roaster"
+  },
+  "title": "Instagram Profile Search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Bio or caption keyword/phrase to search for."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor returned by a previous response."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of profiles, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.profiles` | array | yes |  |
+| `data.profiles[].avatarUrl` | string or null | yes | Profile picture URL. Null when the serving source does not report it. |
+| `data.profiles[].bio` | string or null | yes | The account's biography text. Null when the serving source does not report it. |
+| `data.profiles[].bioLinks` | array or null | no | Every link the account publishes in its bio, in the order Instagram returns them. Null when this source does not report them. |
+| `data.profiles[].bioLinks[].title` | string | no | Display label for the link, empty when the account set none. |
+| `data.profiles[].bioLinks[].url` | string | yes | Destination URL, exactly as the account published it. |
+| `data.profiles[].category` | string or null | no | Instagram's category label for the account (for example "Coffee shop"). Null when the account publishes none or this source does not report it. |
+| `data.profiles[].displayName` | string | yes |  |
+| `data.profiles[].externalUrl` | string | no | External link the account lists in its bio. |
+| `data.profiles[].followers` | integer or null | yes | Follower count. Null when the serving source does not report it. |
+| `data.profiles[].following` | integer or null | yes | Number of accounts this account follows. Null when the serving source does not report it. |
+| `data.profiles[].handle` | string | yes |  |
+| `data.profiles[].id` | string or null | yes | Instagram's numeric account id. Null when the serving source does not report it. |
+| `data.profiles[].isBusiness` | boolean or null | no | Whether Instagram flags the account as a business account. Null when this source does not report it. |
+| `data.profiles[].posts` | integer or null | yes | Total number of posts on the account. Null when the serving source does not report it. |
+| `data.profiles[].private` | boolean or null | yes | Whether the account is private. Null when the serving source does not report it. |
+| `data.profiles[].url` | string | no | Canonical URL of the profile. |
+| `data.profiles[].verified` | boolean or null | yes | Whether the account is verified. Null when the serving source does not report it. |
+| `found` | boolean | yes |  |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of profiles, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profiles": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "avatarUrl": {
+                    "description": "Profile picture URL. Null when the serving source does not report it. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "bio": {
+                    "description": "The account's biography text. Null when the serving source does not report it. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "bioLinks": {
+                    "description": "Every link the account publishes in its bio, in the order Instagram returns them. Null when this source does not report them.",
+                    "items": {
+                      "properties": {
+                        "title": {
+                          "description": "Display label for the link, empty when the account set none.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Destination URL, exactly as the account published it.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "category": {
+                    "description": "Instagram's category label for the account (for example \"Coffee shop\"). Null when the account publishes none or this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "displayName": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "externalUrl": {
+                    "description": "External link the account lists in its bio.",
+                    "type": "string"
+                  },
+                  "followers": {
+                    "description": "Follower count. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "following": {
+                    "description": "Number of accounts this account follows. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "handle": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Instagram's numeric account id. Null when the serving source does not report it. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "isBusiness": {
+                    "description": "Whether Instagram flags the account as a business account. Null when this source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "posts": {
+                    "description": "Total number of posts on the account. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "private": {
+                    "description": "Whether the account is private. Null when the serving source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "Canonical URL of the profile.",
+                    "type": "string"
+                  },
+                  "verified": {
+                    "description": "Whether the account is verified. Null when the serving source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "handle",
+                  "displayName",
+                  "bio",
+                  "followers",
+                  "following",
+                  "posts",
+                  "verified",
+                  "private",
+                  "avatarUrl"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "nextCursor",
+            "profiles"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Instagram Profile Search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `avatarUrl`
+- `bio`
+- `displayName`
+- `handle`
+- `id`
+- `profiles`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `profiles` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "coffee roaster"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
