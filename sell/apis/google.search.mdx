@@ -23,8 +23,6 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
 | `location` | string | no | Fine-grained location to localize results to, more specific than the country-level gl. Send it as an Active Canonical Name from Google's geo-target list: place, then each parent region, then country, with no space after each comma, e.g. 'New York,New York,United States', 'Austin,Texas,United States', 'London,England,United Kingdom'. Common variations are translated to that name when they point to exactly one place: spaces after commas, missing accents, a US state abbreviation ('Orlando, FL, United States'), or a skipped region ('Sydney, Australia'). A value that names no place, or more than one, is rejected rather than quietly searched from somewhere else. |
 | `page` | integer | no | Which page of about 10 organic results to return, starting at 1. Send page 2, 3, ... to walk deeper; each page is billed as one request. Past page 1, a query restricted with site: is served only by sources that keep the restriction on later pages. Replaces cursor. Default `1`. |
 | `query` | string | yes | The Google search query. |
-| `requireCursor` | boolean | no | Deprecated: send page instead; requireFields does not replace it. Serves the request only from a source that returns a nextCursor for it. Some sources return none for a query restricted with site:, so for such a query this can pick a dearer source. |
-| `requireFields` | array | no | Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `relatedSearches` or `publishedUtc`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a search or a result that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge. |
 | `timeframe` | string | no | Restrict results to a recent time window: 1h, 1d, 7d, 1y, or all. Default all (no time restriction). One of: `1h`, `1d`, `7d`, `1y`, `all`. |
 
 <Accordion title="Full input JSON Schema">
@@ -70,11 +68,6 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
       "default": 1,
       "description": "Which page of about 10 organic results to return, starting at 1. Send page 2, 3, ... to walk deeper; each page is billed as one request. Past page 1, a query restricted with site: is served only by sources that keep the restriction on later pages. Replaces cursor."
     },
-    "requireCursor": {
-      "type": "boolean",
-      "deprecated": true,
-      "description": "Deprecated: send page instead; requireFields does not replace it. Serves the request only from a source that returns a nextCursor for it. Some sources return none for a query restricted with site:, so for such a query this can pick a dearer source."
-    },
     "cursor": {
       "type": "string",
       "minLength": 1,
@@ -109,25 +102,6 @@ AnyAPI publishes this API from **$0.44 per 1,000 requests**. That is the price a
     "autocorrect": {
       "type": "boolean",
       "description": "Toggle Google spelling autocorrect (default true). Set false to search the exact query without correction."
-    },
-    "requireFields": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "enum": [
-          "aiOverview",
-          "currency",
-          "peopleAlsoAsk",
-          "price",
-          "publishedUtc",
-          "question",
-          "relatedSearches",
-          "sitelinks",
-          "sourceName"
-        ]
-      },
-      "description": "Optional; omit it and routing is unchanged, with the cheapest source serving. Name the output fields this request must be able to return, for example `relatedSearches` or `publishedUtc`, and it is served only by a source that returns every one of them. Fields you do not name are still returned whenever the serving source has them. This can raise your price: when the cheapest source cannot return a named field, a dearer source serves, and you are quoted and charged its price. A named field can still be absent on a search or a result that genuinely lacks it. Naming a combination that no single source returns together is refused as invalid input, with no charge."
     }
   }
 }

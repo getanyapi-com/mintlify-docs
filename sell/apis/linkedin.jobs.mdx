@@ -1,0 +1,473 @@
+---
+title: "LinkedIn Jobs"
+description: "Sell linkedin.jobs on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search LinkedIn jobs by title and location: full job listings with description, salary, seniority, applicant count, and company, up to 25 per call.
+
+This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+AnyAPI publishes this API from **$31.20 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `company` | string | no | Filter to a specific company by name (e.g. Google). |
+| `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of job listings. |
+| `easyApply` | boolean | no | When true, only return jobs offering LinkedIn Easy Apply. |
+| `employmentType` | string | no | Filter by employment type. One of: `full-time`, `part-time`, `contract`, `internship`, `temporary`. |
+| `experienceLevel` | string | no | Filter by required seniority/experience level. One of: `internship`, `entry`, `associate`, `mid-senior`, `director`, `executive`. |
+| `limit` | integer | no | Accepted for compatibility and ignored: each call returns one full page of up to 25 jobs at one flat price per call; follow nextCursor for more. |
+| `location` | string | no | City, region, or country to search within (e.g. United States, San Francisco). |
+| `postedLimit` | string | no | Only jobs posted within this window (past hour, 24 hours, week, or month). One of: `1h`, `24h`, `week`, `month`. |
+| `query` | string | yes | Job title or keywords to search. Supports LinkedIn boolean operators. |
+| `salary` | string | no | Filter by minimum base salary band (US dollars). One of: `40k+`, `60k+`, `80k+`, `100k+`, `120k+`, `140k+`, `160k+`, `180k+`, `200k+`. |
+| `sortBy` | string | no | Sort order: most recent (date) or best match (relevance). One of: `date`, `relevance`. |
+| `under10Applicants` | boolean | no | When true, only return jobs with fewer than 10 applicants (lower competition). |
+| `workplaceType` | string | no | Filter by workplace type (remote, hybrid, or onsite). One of: `remote`, `hybrid`, `onsite`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/linkedin.jobs.input.json",
+  "example": {
+    "query": "software engineer",
+    "location": "United States",
+    "workplaceType": "remote",
+    "limit": 3
+  },
+  "title": "LinkedIn Jobs input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25,
+      "description": "Accepted for compatibility and ignored: each call returns one full page of up to 25 jobs at one flat price per call; follow nextCursor for more."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of job listings."
+    },
+    "query": {
+      "type": "string",
+      "description": "Job title or keywords to search. Supports LinkedIn boolean operators."
+    },
+    "location": {
+      "type": "string",
+      "description": "City, region, or country to search within (e.g. United States, San Francisco)."
+    },
+    "employmentType": {
+      "type": "string",
+      "enum": [
+        "full-time",
+        "part-time",
+        "contract",
+        "internship",
+        "temporary"
+      ],
+      "description": "Filter by employment type."
+    },
+    "workplaceType": {
+      "type": "string",
+      "enum": [
+        "remote",
+        "hybrid",
+        "onsite"
+      ],
+      "description": "Filter by workplace type (remote, hybrid, or onsite)."
+    },
+    "experienceLevel": {
+      "type": "string",
+      "enum": [
+        "internship",
+        "entry",
+        "associate",
+        "mid-senior",
+        "director",
+        "executive"
+      ],
+      "description": "Filter by required seniority/experience level."
+    },
+    "salary": {
+      "type": "string",
+      "enum": [
+        "40k+",
+        "60k+",
+        "80k+",
+        "100k+",
+        "120k+",
+        "140k+",
+        "160k+",
+        "180k+",
+        "200k+"
+      ],
+      "description": "Filter by minimum base salary band (US dollars)."
+    },
+    "company": {
+      "type": "string",
+      "description": "Filter to a specific company by name (e.g. Google)."
+    },
+    "postedLimit": {
+      "type": "string",
+      "enum": [
+        "1h",
+        "24h",
+        "week",
+        "month"
+      ],
+      "description": "Only jobs posted within this window (past hour, 24 hours, week, or month)."
+    },
+    "sortBy": {
+      "type": "string",
+      "enum": [
+        "date",
+        "relevance"
+      ],
+      "description": "Sort order: most recent (date) or best match (relevance)."
+    },
+    "easyApply": {
+      "type": "boolean",
+      "description": "When true, only return jobs offering LinkedIn Easy Apply."
+    },
+    "under10Applicants": {
+      "type": "boolean",
+      "description": "When true, only return jobs with fewer than 10 applicants (lower competition)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The results wrapper, or null when nothing was found. |
+| `data.items` | array | yes | Full job listing records for the search. |
+| `data.items[].applicantTrackingSystem` | string | no | Applicant tracking system behind the external apply link (e.g. Greenhouse). |
+| `data.items[].applicants` | integer | no | Number of applicants reported by LinkedIn. |
+| `data.items[].applyUrl` | string | no | External company apply URL when the job applies off-site. |
+| `data.items[].benefits` | array | no | Listed benefits. |
+| `data.items[].city` | string | no | City of the job location. |
+| `data.items[].company` | object | no | Hiring company details. |
+| `data.items[].company.description` | string | no | Company About text. |
+| `data.items[].company.employeeCount` | integer | no | Number of employees LinkedIn reports for the company. |
+| `data.items[].company.followerCount` | integer | no | Number of followers of the company page. |
+| `data.items[].company.id` | string | no | LinkedIn's numeric company id, as a string. |
+| `data.items[].company.linkedinUrl` | string | no | Canonical LinkedIn company URL. |
+| `data.items[].company.logo` | string | no | Company logo image URL. |
+| `data.items[].company.name` | string | no | Company name. |
+| `data.items[].company.universalName` | string | no | Company LinkedIn universal (vanity) name. |
+| `data.items[].company.website` | string | no | Company website. |
+| `data.items[].country` | string | no | Country of the job location. |
+| `data.items[].countryCode` | string | no | Two-letter country code of the job location. |
+| `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the job was posted. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].descriptionText` | string | no | Full job description as plain text. |
+| `data.items[].easyApplyUrl` | string | no | LinkedIn Easy Apply URL when available. |
+| `data.items[].employmentType` | string | no | Employment type (e.g. full_time, contract, part_time). |
+| `data.items[].experienceLevel` | string | no | Seniority / experience level (e.g. Mid-Senior level, Entry level). |
+| `data.items[].expireUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the posting expires. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].id` | string | no | LinkedIn job listing id. |
+| `data.items[].industries` | array | no | Industries associated with the role. |
+| `data.items[].jobState` | string | no | Posting state reported by LinkedIn (e.g. LISTED, CLOSED). |
+| `data.items[].location` | string | no | Job location (city, region, or country). |
+| `data.items[].remote` | boolean | no | Whether LinkedIn flags the role as remote-allowed. |
+| `data.items[].salary` | object | no | Salary range when disclosed by the poster. |
+| `data.items[].salary.max` | number or null | no | Maximum salary; null when the posting shows none. |
+| `data.items[].salary.min` | number or null | no | Minimum salary; null when the posting shows none. |
+| `data.items[].salary.text` | string | no | Salary as displayed (e.g. '300,000 - 330,000 USD'). |
+| `data.items[].state` | string | no | State or region of the job location. |
+| `data.items[].title` | string | yes | Job title. |
+| `data.items[].url` | string | yes | Canonical LinkedIn job listing URL. |
+| `data.items[].views` | integer | no | Number of views LinkedIn reports for the posting. |
+| `data.items[].workplaceType` | string | no | Workplace type (e.g. remote, on_site, hybrid). |
+| `data.nextCursor` | string or null | no | Opaque cursor for the next page of job listings, or null when there are no more. Pass it back as cursor to continue. |
+| `found` | boolean | yes | True when at least one job listing was returned. |
+
+Extra fields are kept, missing declared fields fail.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The results wrapper, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Full job listing records for the search. Populated whenever the provider has data for the entity.",
+              "items": {
+                "description": "A LinkedIn job listing with full detail: title, description, salary, applicant count, seniority, company, and benefits.",
+                "properties": {
+                  "applicantTrackingSystem": {
+                    "description": "Applicant tracking system behind the external apply link (e.g. Greenhouse).",
+                    "type": "string"
+                  },
+                  "applicants": {
+                    "description": "Number of applicants reported by LinkedIn. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "applyUrl": {
+                    "description": "External company apply URL when the job applies off-site.",
+                    "type": "string"
+                  },
+                  "benefits": {
+                    "description": "Listed benefits.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "city": {
+                    "description": "City of the job location.",
+                    "type": "string"
+                  },
+                  "company": {
+                    "description": "Hiring company details.",
+                    "properties": {
+                      "description": {
+                        "description": "Company About text.",
+                        "type": "string"
+                      },
+                      "employeeCount": {
+                        "description": "Number of employees LinkedIn reports for the company.",
+                        "type": "integer"
+                      },
+                      "followerCount": {
+                        "description": "Number of followers of the company page.",
+                        "type": "integer"
+                      },
+                      "id": {
+                        "description": "LinkedIn's numeric company id, as a string.",
+                        "type": "string"
+                      },
+                      "linkedinUrl": {
+                        "description": "Canonical LinkedIn company URL.",
+                        "type": "string"
+                      },
+                      "logo": {
+                        "description": "Company logo image URL.",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "Company name.",
+                        "type": "string"
+                      },
+                      "universalName": {
+                        "description": "Company LinkedIn universal (vanity) name.",
+                        "type": "string"
+                      },
+                      "website": {
+                        "description": "Company website.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "country": {
+                    "description": "Country of the job location.",
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "description": "Two-letter country code of the job location.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) the job was posted. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "descriptionText": {
+                    "description": "Full job description as plain text. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "easyApplyUrl": {
+                    "description": "LinkedIn Easy Apply URL when available.",
+                    "type": "string"
+                  },
+                  "employmentType": {
+                    "description": "Employment type (e.g. full_time, contract, part_time).",
+                    "type": "string"
+                  },
+                  "experienceLevel": {
+                    "description": "Seniority / experience level (e.g. Mid-Senior level, Entry level).",
+                    "type": "string"
+                  },
+                  "expireUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) the posting expires. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "LinkedIn job listing id.",
+                    "type": "string"
+                  },
+                  "industries": {
+                    "description": "Industries associated with the role.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "jobState": {
+                    "description": "Posting state reported by LinkedIn (e.g. LISTED, CLOSED).",
+                    "type": "string"
+                  },
+                  "location": {
+                    "description": "Job location (city, region, or country).",
+                    "type": "string"
+                  },
+                  "remote": {
+                    "description": "Whether LinkedIn flags the role as remote-allowed.",
+                    "type": "boolean"
+                  },
+                  "salary": {
+                    "description": "Salary range when disclosed by the poster.",
+                    "properties": {
+                      "max": {
+                        "description": "Maximum salary; null when the posting shows none.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "min": {
+                        "description": "Minimum salary; null when the posting shows none.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "text": {
+                        "description": "Salary as displayed (e.g. '300,000 - 330,000 USD').",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "state": {
+                    "description": "State or region of the job location.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Job title.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Canonical LinkedIn job listing URL.",
+                    "type": "string"
+                  },
+                  "views": {
+                    "description": "Number of views LinkedIn reports for the posting.",
+                    "type": "integer"
+                  },
+                  "workplaceType": {
+                    "description": "Workplace type (e.g. remote, on_site, hybrid).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of job listings, or null when there are no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when at least one job listing was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn Jobs output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `applicants`
+- `descriptionText`
+- `items`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "software engineer",
+  "location": "United States",
+  "workplaceType": "remote",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
