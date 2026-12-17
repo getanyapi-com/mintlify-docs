@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.user_reels
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.53 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.49 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -93,7 +93,10 @@ AnyAPI publishes this API from **$0.53 per 1,000 requests**. That is the price a
 | `data.reels[].countsHidden` | boolean or null | no | Whether the author has hidden the like and view counts. Null when the serving source does not report it. |
 | `data.reels[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.reels[].displayName` | string | no | Display name of the posting account. |
+| `data.reels[].displayedViews` | integer or null | no | The view count Instagram's app shows on the reels tab, which can be much smaller than views. Null when the serving source does not report it; none of AnyAPI's own sources do. |
 | `data.reels[].durationSeconds` | number | yes | Reel duration in seconds. |
+| `data.reels[].facebookLikes` | integer or null | no | Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
+| `data.reels[].facebookViews` | integer or null | no | Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.reels[].hashtags` | array | no | Hashtags carried in the caption, each including its leading #. |
 | `data.reels[].id` | string | yes | Instagram media id. |
 | `data.reels[].isPinned` | boolean or null | no | Whether the post is pinned to the top of a profile grid. On a collaboration post this can be true because a coauthor pinned it to their own profile. Null when the serving source does not report it. |
@@ -125,7 +128,7 @@ AnyAPI publishes this API from **$0.53 per 1,000 requests**. That is the price a
 | `data.reels[].userId` | string | no | Instagram user id of the posting account. |
 | `data.reels[].username` | string | yes | Username of the account that posted the reel. A reels tab includes collaborator reels, so this is not always the requested handle. |
 | `data.reels[].verified` | boolean | yes | True when the posting account is verified. |
-| `data.reels[].views` | integer | yes |  |
+| `data.reels[].views` | integer | yes | Instagram's own play count for the reel, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; displayedViews holds that figure when the serving source reports it. |
 | `found` | boolean | yes |  |
 
 Extra fields are kept, missing declared fields fail.
@@ -226,9 +229,32 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Display name of the posting account.",
                     "type": "string"
                   },
+                  "displayedViews": {
+                    "description": "The view count Instagram's app shows on the reels tab, which can be much smaller than views. Null when the serving source does not report it; none of AnyAPI's own sources do.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-seller-supplied": true,
+                    "x-anyapi-source-dependent": true
+                  },
                   "durationSeconds": {
                     "description": "Reel duration in seconds.",
                     "type": "number"
+                  },
+                  "facebookLikes": {
+                    "description": "Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "facebookViews": {
+                    "description": "Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "hashtags": {
                     "description": "Hashtags carried in the caption, each including its leading #. Populated whenever the provider has data for the entity.",
@@ -438,6 +464,7 @@ Extra fields are kept, missing declared fields fail.
                     "type": "boolean"
                   },
                   "views": {
+                    "description": "Instagram's own play count for the reel, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; displayedViews holds that figure when the serving source reports it.",
                     "type": "integer"
                   }
                 },

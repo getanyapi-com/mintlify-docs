@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.hashtag_to
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$1.88 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -66,6 +66,8 @@ AnyAPI publishes this API from **$1.88 per 1,000 requests**. That is the price a
 | `data.posts[].comments` | integer | no | Comment count. |
 | `data.posts[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.posts[].durationSeconds` | number | no | Video duration in seconds. Absent on photo posts. |
+| `data.posts[].facebookLikes` | integer or null | no | Likes of the post on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
+| `data.posts[].facebookViews` | integer or null | no | Plays of the post on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.posts[].hashtags` | array | no | Hashtags carried in the caption, each including its leading #. |
 | `data.posts[].id` | string | yes | Instagram media id. |
 | `data.posts[].likes` | integer | no | Like count. Absent when the account hides it. |
@@ -91,7 +93,7 @@ AnyAPI publishes this API from **$1.88 per 1,000 requests**. That is the price a
 | `data.posts[].url` | string | yes | Canonical permalink to the post. |
 | `data.posts[].username` | string | yes | Username of the account that posted. |
 | `data.posts[].verified` | boolean | no | True when the posting account is verified. |
-| `data.posts[].views` | integer | no | Play count. Present on video posts. |
+| `data.posts[].views` | integer | no | Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts. |
 | `found` | boolean | yes |  |
 
 Extra fields are kept, missing declared fields fail.
@@ -132,6 +134,10 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Profile picture URL of the posting account. Populated whenever the provider has data for the entity.",
                     "format": "uri",
                     "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ],
                     "x-anyapi-must-populate": true
                   },
                   "caption": {
@@ -146,7 +152,11 @@ Extra fields are kept, missing declared fields fail.
                         "avatarUrl": {
                           "description": "Coauthor's profile picture URL, as Instagram's CDN serves it.",
                           "format": "uri",
-                          "type": "string"
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ]
                         },
                         "userId": {
                           "description": "Instagram's numeric account id, as a string.",
@@ -178,6 +188,20 @@ Extra fields are kept, missing declared fields fail.
                   "durationSeconds": {
                     "description": "Video duration in seconds. Absent on photo posts.",
                     "type": "number"
+                  },
+                  "facebookLikes": {
+                    "description": "Likes of the post on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "facebookViews": {
+                    "description": "Plays of the post on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "hashtags": {
                     "description": "Hashtags carried in the caption, each including its leading #. Populated whenever the provider has data for the entity.",
@@ -235,12 +259,20 @@ Extra fields are kept, missing declared fields fail.
                         "url": {
                           "description": "Image URL. For a video this is the cover frame.",
                           "format": "uri",
-                          "type": "string"
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ]
                         },
                         "videoUrl": {
                           "description": "Playable video file URL. Present only for video items.",
                           "format": "uri",
-                          "type": "string"
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ]
                         }
                       },
                       "required": [
@@ -329,6 +361,7 @@ Extra fields are kept, missing declared fields fail.
                   "url": {
                     "description": "Canonical permalink to the post. Populated whenever the provider has data for the entity.",
                     "type": "string",
+                    "x-anyapi-domain": "instagram.com",
                     "x-anyapi-must-populate": true
                   },
                   "username": {
@@ -341,7 +374,7 @@ Extra fields are kept, missing declared fields fail.
                     "type": "boolean"
                   },
                   "views": {
-                    "description": "Play count. Present on video posts.",
+                    "description": "Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts.",
                     "type": "integer"
                   }
                 },

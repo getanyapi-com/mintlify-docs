@@ -65,6 +65,8 @@ AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a
 | `data.reels[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.reels[].displayName` | string | no | Display name of the author. |
 | `data.reels[].durationSeconds` | number | yes | Reel duration in seconds. |
+| `data.reels[].facebookLikes` | integer or null | no | Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
+| `data.reels[].facebookViews` | integer or null | no | Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.reels[].hasAudio` | boolean | no | True when the reel carries an audio track. |
 | `data.reels[].hashtags` | array | no | Hashtags carried in the caption, each including its leading #. |
 | `data.reels[].id` | string | no | Reel media identifier. |
@@ -88,7 +90,7 @@ AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a
 | `data.reels[].username` | string | yes | Username of the account that posted the reel. |
 | `data.reels[].verified` | boolean | yes | True when the posting account is verified. |
 | `data.reels[].videoUrl` | string | no | Direct URL to the reel video. |
-| `data.reels[].views` | integer | no | Play count of the reel. |
+| `data.reels[].views` | integer | no | Instagram's own play count for the reel, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. |
 | `found` | boolean | yes | True when matching reels were found; false when the search returned nothing. |
 
 Extra fields are kept, missing declared fields fail.
@@ -179,6 +181,22 @@ Extra fields are kept, missing declared fields fail.
                   "durationSeconds": {
                     "description": "Reel duration in seconds.",
                     "type": "number"
+                  },
+                  "facebookLikes": {
+                    "description": "Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
+                  },
+                  "facebookViews": {
+                    "description": "Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-source-dependent": true
                   },
                   "hasAudio": {
                     "description": "True when the reel carries an audio track.",
@@ -317,7 +335,7 @@ Extra fields are kept, missing declared fields fail.
                     ]
                   },
                   "views": {
-                    "description": "Play count of the reel.",
+                    "description": "Instagram's own play count for the reel, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews.",
                     "type": "integer"
                   }
                 },

@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.profile`. 
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.36 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -81,6 +81,8 @@ AnyAPI publishes this API from **$0.36 per 1,000 requests**. That is the price a
 | `data.latestPosts[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.latestPosts[].displayName` | string | no | Display name of the posting account. |
 | `data.latestPosts[].durationSeconds` | number | no | Video duration in seconds. Absent on photo posts. |
+| `data.latestPosts[].facebookLikes` | integer or null | no | Likes of the post on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
+| `data.latestPosts[].facebookViews` | integer or null | no | Plays of the post on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.latestPosts[].hashtags` | array | no | Hashtags carried in the caption, each including its leading #. |
 | `data.latestPosts[].id` | string | yes | Instagram media id. |
 | `data.latestPosts[].isPinned` | boolean or null | no | Whether the post is pinned to the top of a profile grid. On a collaboration post this can be true because a coauthor pinned it to their own profile. Null when the serving source does not report it. |
@@ -110,7 +112,7 @@ AnyAPI publishes this API from **$0.36 per 1,000 requests**. That is the price a
 | `data.latestPosts[].userId` | string or null | no | Instagram user id of the posting account. Null when the serving source does not report it. |
 | `data.latestPosts[].username` | string | yes | Username of the account that posted. A profile feed includes collaborator posts, so this is not always the requested handle. |
 | `data.latestPosts[].verified` | boolean | no | True when the posting account is verified. |
-| `data.latestPosts[].views` | integer | no | Play count, present on video posts and reels only. |
+| `data.latestPosts[].views` | integer | no | Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts and reels only. |
 | `data.posts` | integer or null | yes | Total number of posts on the account. On some responses this is rounded from the count Instagram displays (for example 1.2M), so it can be approximate; name posts in requireFields for an exact count. Null when the serving source does not report it. |
 | `data.private` | boolean | yes | Whether the account is private. |
 | `data.userId` | string | no | Instagram's numeric account id, as a string. |
@@ -305,6 +307,20 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Video duration in seconds. Absent on photo posts.",
                     "type": "number"
                   },
+                  "facebookLikes": {
+                    "description": "Likes of the post on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "facebookViews": {
+                    "description": "Plays of the post on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "hashtags": {
                     "description": "Hashtags carried in the caption, each including its leading #.",
                     "items": {
@@ -493,7 +509,7 @@ Extra fields are kept, missing declared fields fail.
                     "type": "boolean"
                   },
                   "views": {
-                    "description": "Play count, present on video posts and reels only.",
+                    "description": "Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts and reels only.",
                     "type": "integer"
                   }
                 },

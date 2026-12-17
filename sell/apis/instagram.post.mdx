@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.post`. The
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.42 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -72,8 +72,11 @@ AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a
 | `data.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.displayName` | string | no | Display name of the posting account. |
 | `data.displayUrl` | string | yes |  |
+| `data.displayedViews` | integer or null | no | The view count Instagram's app shows on the reel or video, which can be much smaller than plays. Null on a photo, or when the serving source does not report it. |
 | `data.durationSeconds` | number or null | no | Video duration in seconds. Null on a photo, or when this source does not report it. |
 | `data.expiresUtc` | integer | no | When `hostedUrl` stops working, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Present only when the request set `hostVideo` to true. |
+| `data.facebookLikes` | integer or null | no | Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
+| `data.facebookViews` | integer or null | no | Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.hasAudio` | boolean | no | True when the media carries an audio track. |
 | `data.hashtags` | array | no | Hashtags carried in the caption, each including its leading #. Empty when the caption uses none. |
 | `data.hostedUrl` | string | no | AnyAPI-hosted MP4 of this post's video, playable without an Instagram session. Present only when the request set `hostVideo` to true. |
@@ -94,7 +97,7 @@ AnyAPI publishes this API from **$0.45 per 1,000 requests**. That is the price a
 | `data.mentions` | array | no | Accounts mentioned in the caption, each including its leading @, in caption order. Empty when the caption mentions none. |
 | `data.owner` | string | yes |  |
 | `data.paidPartnership` | boolean or null | no | True when the post is tagged as a paid partnership. Null when this source does not report it. |
-| `data.plays` | integer | no | Number of plays of the reel or video. Absent when Instagram does not expose a play count for this media, and on lanes that cannot serve it. |
+| `data.plays` | integer or null | no | Instagram's own play count for the reel or video, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller and is displayedViews. Absent when Instagram does not expose a play count for this media. Null or absent when the serving source does not report it. |
 | `data.productType` | string | no | Instagram product type of the media, for example feed, clips or igtv. |
 | `data.reposts` | integer or null | no | Number of times the post has been reposted to other accounts' profiles. Null when the serving source does not report it. |
 | `data.reshares` | integer or null | no | Number of times the post has been reshared. Null when this source does not report it. |
@@ -234,6 +237,13 @@ Extra fields are kept, missing declared fields fail.
               ],
               "x-anyapi-must-populate": true
             },
+            "displayedViews": {
+              "description": "The view count Instagram's app shows on the reel or video, which can be much smaller than plays. Null on a photo, or when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
             "durationSeconds": {
               "description": "Video duration in seconds. Null on a photo, or when this source does not report it.",
               "type": [
@@ -244,6 +254,20 @@ Extra fields are kept, missing declared fields fail.
             "expiresUtc": {
               "description": "When `hostedUrl` stops working, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Present only when the request set `hostVideo` to true.",
               "type": "integer"
+            },
+            "facebookLikes": {
+              "description": "Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "facebookViews": {
+              "description": "Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "hasAudio": {
               "description": "True when the media carries an audio track.",
@@ -372,8 +396,11 @@ Extra fields are kept, missing declared fields fail.
               ]
             },
             "plays": {
-              "description": "Number of plays of the reel or video. Absent when Instagram does not expose a play count for this media, and on lanes that cannot serve it.",
-              "type": "integer"
+              "description": "Instagram's own play count for the reel or video, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller and is displayedViews. Absent when Instagram does not expose a play count for this media. Null or absent when the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "productType": {
               "description": "Instagram product type of the media, for example feed, clips or igtv.",
