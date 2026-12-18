@@ -74,6 +74,36 @@ A source shows its provider's name where we name it, and otherwise a stable anim
 pseudonym. An id a source was published under before keeps working in `source` and
 `ignoreSources`.
 
+## Check what a source's fields mean
+
+Every output field means what the API's output schema says, whichever source serves it. A few
+sources cannot match that meaning for a field. Such a source says so before it serves, in
+`capabilities.fieldMeanings` on its entry in `lanes[]`. The key is the output field, and the
+value says how that source's value differs.
+
+`fieldMeanings` appears in `GET /catalog`, `GET /v1/apis/{sku}`, and MCP `get_api`. A source
+whose fields all keep their standard meaning has no `fieldMeanings`. Today it has one value:
+
+| Value | What it means |
+|---|---|
+| `includes_facebook` | The count also includes the Facebook part of a post or reel shared to Facebook, because this source's data does not separate it. |
+
+Instagram `likes`, `comments`, and `views` count Instagram alone, without the Facebook part of a
+post or reel shared to Facebook, unless the serving source's `fieldMeanings` says otherwise. For
+example, on `instagram.reels_search` some sources declare `comments` as `includes_facebook`:
+
+```bash
+curl -s https://api.getanyapi.com/catalog \
+  | jq '.apis[] | select(.slug=="instagram.reels_search") | .lanes[]
+        | {id: .source.id, fieldMeanings: .capabilities.fieldMeanings}'
+```
+
+`fieldMeanings` does not change routing, `requireFields`, or prices. A request that lets routing
+choose can be served by a source that declares one. To always get the standard meaning, name
+sources without the declaration in `source` and set `allowFallbacks: false` (see
+[Allow only some sources](#allow-only-some-sources-experimental)). The successful response's
+`source.id` tells you which source served.
+
 ## Compare sources on a benchmark
 
 For `web.scrape`, [getanyapi.com/benchmarks/web.scrape](https://getanyapi.com/benchmarks/web.scrape)
