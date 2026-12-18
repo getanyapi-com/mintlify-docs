@@ -11,7 +11,8 @@ registering an endpoint, are the full rules.
 
 When you register an endpoint you set the **customer list price in USD per 1,000
 requests**, in steps of $0.01 per 1,000, from the API's [lowest price](#the-lowest-price)
-up to its price cap. That price is what the customer pays when your endpoint serves. A price
+up to its price cap. Customers pay that rate unless a [page price](#page-prices) or
+[free answer](#the-commission-split) applies. A price
 between two steps, such as $1.005, is refused with a 400 that names the two nearest prices
 ($1.00 and $1.01); it is never rounded.
 Each request goes to the cheapest source on the API first, whoever runs it, up to each
@@ -22,10 +23,10 @@ change their prices over time. See [how requests reach your endpoint](/sell/oper
 
 ### The lowest price
 
-Each API has a lowest price: the cheaper of AnyAPI's own cheapest price for it and the
-cheapest price of a seller endpoint that qualifies (below), and never under the least AnyAPI
-accepts on that API: $0.30 per 1,000 on an API whose answers can carry a `nextCursor`, and
-$0.12 per 1,000 on any other.
+Each API's lowest price is the lower of AnyAPI's cheapest price and the cheapest price of
+a seller endpoint that qualifies (below). It cannot fall below $0.30 per 1,000 for endpoints
+that serve later pages or $0.12 per 1,000 for endpoints without pagination. [Single-page
+prices](#page-prices) have their own minimum.
 
 - **Any endpoint may list at the lowest price, at any time.**
 - **To list below it, down to the least AnyAPI accepts, your endpoint must qualify.** It needs
@@ -63,6 +64,22 @@ endpoint's page says when the record completes. While AnyAPI's uptime records fo
 days have gaps, it does not judge an endpoint on them: an endpoint is neither raised nor let
 below the lowest price for that time.
 
+### Page prices
+
+On a [cursor API](/pagination), an endpoint with `paging: "pages"` can offer two discounts.
+Set either or both when you register, using the same unit and format as `pricing`. Neither
+price can exceed your regular price. If you omit a discount, the regular price applies.
+
+| Price | When it applies | Minimum per 1,000 pages |
+| --- | --- | --- |
+| Regular price | The customer omits `pages` | $0.30 |
+| `singlePagePrice` | The customer requests `pages: 1` | $0.12 |
+| `multiPagePrice` | Each billable page returned for `pages: 2` through `10` | $0.30 |
+
+An endpoint with `paging: "first_page_only"` serves only `pages: 1` requests. Set just
+the regular price, starting at $0.12 per 1,000. The API's [lowest price](#the-lowest-price)
+can be higher than these minimums.
+
 ### Changing your price
 
 Change it from the endpoint's page in the
@@ -72,15 +89,27 @@ Change it from the endpoint's page in the
 `priceUnit` and `priceUsdPer1kUnits`, and a scheduled increase as
 `pendingPriceUsdPer1kUnits`.
 
+To change a page price, send just that field to the same endpoint, for example
+`{"singlePagePrice":{"unit":"request","usdPer1kUnits":0.14}}`. To clear a discount,
+send the field as `null`. The same timing rules apply to regular and page prices.
+
 - **Decreases apply immediately**, down to the lowest price your endpoint may list at.
-- **Increases apply 50 hours after you make them.** Customers see the increase announced on the
-  public catalog changes feed at once.
+- **Increases apply 50 hours after you make them.** This includes clearing a discount to
+  return to a higher regular price. Customers see the increase announced on the public
+  catalog changes feed at once.
 - At most **2 price changes per endpoint per rolling 24 hours**.
 
 ## The commission split
 
 AnyAPI takes a flat 20% commission on what the customer paid for each sale, the same for
 every seller, so you are paid 80% of it.
+
+For a multi-page request, you earn **80% of the total customer charge** for all billable
+pages you deliver. If results end early, only those pages count. If your endpoint fails
+partway through and AnyAPI starts over with another source, you earn $0 for that request.
+
+**Below $0.15 per 1,000**, a "not found" answer (`found: false`) is free to the caller
+and earns you $0.
 
 Worked example at a $5.00/1k list price:
 

@@ -1,19 +1,41 @@
 ---
 title: "Pagination"
-description: "Follow a SKU's declared cursor contract across a large result set."
+description: "Fetch up to 10 pages in one request or follow a cursor one page at a time."
 ---
-
-Some APIs return more results than fit in one response, such as an account's followers.
-Pagination support is SKU-specific.
 
 ## Confirm pagination support
 
-Fetch the selected API's contract with `GET /v1/apis/{sku}` or MCP `get_api`. Use cursor
-pagination only when `inputSchema` declares `cursor` and the output schema declares
-`nextCursor`. Include `limit` only when `inputSchema` also declares it.
+Check `GET /v1/apis/{sku}` or MCP `get_api`. The `pages` option below is available only when
+`inputSchema` declares `cursor`. APIs without `cursor` do not add this option.
 
-Call again with `data.nextCursor` as `cursor` until `nextCursor` is `null`. The examples
-use `instagram.followers`, whose schema declares these fields.
+## Choose how many pages to fetch
+
+Omit `pages` to keep the option to continue, or set it to an integer from 1 to 10 for a
+final response without `nextCursor`.
+
+| Request | What you get | What you pay |
+| --- | --- | --- |
+| Omit `pages` (default) | One page with `nextCursor` when available | The standard per-page price |
+| `pages: 1` | Just the first page, with full failover including first-page-only sources | One page at the source's single-page rate, which can be lower |
+| `pages: 2` through `10` | Up to that many pages in one response, with the results combined into one array | Only the billable pages returned, at the applicable per-page rate |
+
+**One final page** works with every payment method. First-page-only sources can add
+capacity without changing your account limits.
+
+**Multiple pages** require your AnyAPI wallet balance. AnyAPI stops when results end.
+Failover is all or nothing. If a source fails partway through, AnyAPI discards its pages
+and starts again at page 1 with the next eligible source. You pay only for pages from the
+source that completes the request. If the merged response exceeds 20 MB, AnyAPI returns
+HTTP 400 `invalid_input` (recorded as `multi_page_limit` on the request). Request fewer pages or follow the cursor yourself.
+
+Do not combine `pages` with `cursor`, `requireCursor: true`, or `requireFields: ["nextCursor"]`.
+AnyAPI rejects these combinations with HTTP 400 before charging you.
+
+## Follow a cursor
+
+Omit `pages` and pass `output.data.nextCursor` back as `cursor` until there is no next cursor.
+These `instagram.followers` examples use `fullCoverage: true` on every call because the
+default returns only one page. This option costs more per page.
 
 <CodeGroup>
 ```python python
@@ -25,7 +47,7 @@ HEADERS = {"X-API-Key": "YOUR_ANYAPI_KEY"}
 def all_followers(username):
     results, cursor = [], None
     while True:
-        body = {"username": username, "limit": 50}
+        body = {"username": username, "fullCoverage": True}
         if cursor:
             body["cursor"] = cursor
         data = requests.post(URL, headers=HEADERS, json=body).json()["output"]["data"]
@@ -43,7 +65,7 @@ async function allFollowers(username) {
   const results = [];
   let cursor = null;
   do {
-    const body = { username, limit: 50, ...(cursor && { cursor }) };
+    const body = { username, fullCoverage: true, ...(cursor && { cursor }) };
     const res = await fetch(URL, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
     const { data } = (await res.json()).output;
     results.push(...data.items);
@@ -57,23 +79,22 @@ async function allFollowers(username) {
 # First page
 curl -s https://api.getanyapi.com/v1/run/instagram.followers \
   -H "X-API-Key: YOUR_ANYAPI_KEY" -H "Content-Type: application/json" \
-  -d '{"username":"natgeo","limit":50}'
+  -d '{"username":"natgeo","fullCoverage":true}'
 
 # Next page: pass the nextCursor from the previous response back as cursor
 curl -s https://api.getanyapi.com/v1/run/instagram.followers \
   -H "X-API-Key: YOUR_ANYAPI_KEY" -H "Content-Type: application/json" \
-  -d '{"username":"natgeo","limit":50,"cursor":"PASTE_nextCursor_HERE"}'
+  -d '{"username":"natgeo","fullCoverage":true,"cursor":"PASTE_nextCursor_HERE"}'
 ```
 </CodeGroup>
 
 ## What the fields mean
 
-- **`limit`**, when declared, is the most items you want in **this** response: a page
-  cap, not a grand total. Follow `nextCursor` for more.
+- **`limit`**, when declared in `inputSchema`, caps the number of items per page.
 - **`cursor`** is an opaque token from a previous response's `nextCursor`. Pass it to
   continue, or omit it to start from the first page. Do not parse or build it: it is sealed
   and tied to one walk.
-- **`nextCursor`** is in the response at `output.data.nextCursor`. A non-null value means
+- **`nextCursor`** appears at `output.data.nextCursor` when you omit `pages`. A non-null value means
   you can request another page. You get `null` at the end or when the source cannot continue
   the search.
 - **`page`**, on APIs whose schema declares it (such as `google.search`), picks a page directly:
@@ -93,11 +114,19 @@ later. A cursor lasts up to 24 hours from when it was issued, and the source can
 Once it has expired, start again without a cursor.
 
 <Note>
-  The selected SKU's schema defines its page-size constraints. Do not copy a `limit` value
+  The API's schema defines its page-size constraints. Do not copy a `limit` value
   from another API. If a cursor is rejected because it expired, start again without a cursor.
 </Note>
 
 ## Cost
 
-Check the selected API's `pricing` before walking a large result set. Your exact
-charge in USD is returned as `costUsd`.
+In `GET /v1/apis/{sku}` or MCP `get_api`, `pricing.from` and `pricing.failoverMaxUsd` stay
+**per page**, even for a multi-page request. Check `pricing.pages` for the page limit and
+any lower starting rates. Look for `pricing.pages.singlePageFrom` for `pages: 1` and
+`pricing.pages.multiPageFrom` for 2 to 10 pages. The response to your request reports
+the total charge in USD as `costUsd`.
+
+For each source, check `capabilities` for pagination support (`paging`), any depth limit
+(`maxPages`), and the fields it can return exactly (`fills`), approximately (`partialFills`),
+or by seller declaration (`declaredFills`). Separate rates appear as `singlePagePricing`
+and `multiPagePricing` when available.

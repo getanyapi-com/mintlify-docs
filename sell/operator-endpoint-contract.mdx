@@ -45,6 +45,20 @@ curl https://api.getanyapi.com/v1/operator/sellable-apis/{sku}/expectations.md \
 
 Redirects are never followed, so answer directly at the registered URL.
 
+### When you receive `X-AnyAPI-Pages: 1`
+
+On cursor APIs, AnyAPI sends this header only when the customer requests
+[`pages: 1`](/pagination#choose-how-many-pages-to-fetch). The body has no `cursor`.
+You can send these requests to a faster, stateless pool.
+
+Keep requests without the header on your paging pool. AnyAPI omits the header on default
+cursor requests and on **every** page of a request for 2 to 10 pages, including page 1.
+Return one page at a time. For each later page, AnyAPI sends your own `nextCursor` back
+as `cursor`.
+
+AnyAPI strips `pages` before forwarding requests on cursor APIs. The JSON body format
+and HMAC-SHA256 signature calculation stay the same.
+
 ## Verifying requests from AnyAPI (required)
 
 Every request to a newly registered (or secret-rotated) endpoint carries:
@@ -133,7 +147,7 @@ schema, in this envelope:
   the lookup and what was asked for does not exist (or is suspended or deleted), return `found: false` with
   `reason: "not_found"` and a 2xx. When it exists and has nothing to return (a search with
   no results, an account with no posts), return `found: true` with an empty list. Both are
-  valid, billable answers, and the registration tests check that you give the right one.
+  valid answers, and the registration tests check that you give the right one.
 - **A lookup you could not complete is an error.** When a lookup cannot be completed, answer
   with an error, not with "not found" or an empty answer. An error is unpaid but never counts
   as a wrong answer.
@@ -149,8 +163,7 @@ of what they paid, or free to the customer and unpaid.
 | Your answer | Customer | You | Next source tried |
 | --- | --- | --- | --- |
 | A real result | Charged | Paid 80% | No |
-| `found: false` because the thing does not exist (not paid on an API whose response schema lists the reason `sign_in_required`) | Charged | Paid 80% | No |
-| `found: false` because the account is suspended, private, or unavailable (not paid on an API whose response schema lists the reason `sign_in_required`) | Charged | Paid 80% | No |
+| `found: false` for a missing item or a suspended, private, or unavailable account, subject to the exceptions below | Charged | Paid 80% | No |
 | A search with zero results | Charged | Paid 80% | No |
 | A bot wall or block page | Free | Unpaid | Yes |
 | `found: true` with every required field empty | Free | Unpaid | Yes |
@@ -163,6 +176,9 @@ If the site blocked you, rate limited you, or anything else went wrong, answer w
 non-2xx status (`429` for a rate limit). Never answer `found: false` or an empty result
 for a call you could not make. A `found: false` may only carry a `reason` the API's
 output schema lists.
+
+Below [$0.15 per 1,000](/sell/pricing-fees-payouts#the-commission-split), a `found: false`
+answer is free to the customer and earns you $0.
 
 On an API whose response schema lists the reason `sign_in_required`, a `found: false` is not
 paid and is never the answer: the request goes on to another source. When a post exists but
@@ -470,12 +486,33 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   so a retry of one request keeps its order. An endpoint still on a share below all of its
   traffic serves only that share of the requests where it draws first.
 
+## Declare what your endpoint supports
+
+Send these fields when you register or update them with
+`PUT /v1/operator/endpoints/{id}/capabilities`. Omitted fields keep their values on update.
+
+- **`paging`** applies to cursor APIs. Use `"pages"` if you can serve later pages.
+  Use `"first_page_only"` to receive only `pages: 1` requests. Before switching to
+  `"first_page_only"`, [clear any separate page prices](/sell/pricing-fees-payouts#page-prices)
+  and wait for the changes to take effect.
+- **`maxPages`** is the deepest page you can reliably serve, as a positive integer.
+  Omit it at registration if you have no depth limit or serve only the first page.
+- **`inputConstraints`** lists limits on the API's inputs. Use `absent: true` to skip
+  requests that include an unsupported optional input, `allowed` to list the enum values
+  you accept, or `maximum` to cap a numeric input.
+
+For example, if you only support sorting by newest and cannot filter by region, send
+`{"inputConstraints":[{"field":"sort","allowed":["new"]},{"field":"region","absent":true}]}`.
+
+Narrowing coverage takes effect immediately. When you expand coverage or turn on
+pagination, the change stays in `pendingCapabilities` until the registration tests pass.
+
 ## What the registration tests check
 
 When you run the registration tests from the dashboard or
 `POST /v1/operator/endpoints/{id}/suite-runs`, AnyAPI sends the API's test inputs to your
 endpoint as signed requests: a record it finds, an empty list, each not-found reason, each
-input variant the schema allows, and, for an API that pages, the next page through your own cursor. Each answer must:
+input variant you support, and, if you serve later pages, the next page through your own cursor. Each answer must:
 
 1. Return HTTP 2xx
 2. Validate against the output schema
@@ -486,7 +523,7 @@ input variant the schema allows, and, for an API that pages, the next page throu
 Where AnyAPI has an answer for the input, the answer is also compared with it field by field;
 a test with no answer of AnyAPI's is checked against the API's contract only. Your answer to the
 example input (page 1) is compared with AnyAPI's own answer, fetched while the tests run. For an
-API that pages, your page 2 is compared with AnyAPI's page 2, fetched through AnyAPI's own
+endpoint that serves later pages, your page 2 is compared with AnyAPI's page 2, fetched through AnyAPI's own
 cursor. Each page falls back on its own. If AnyAPI's page 1 fetch fails or finds nothing, your
 page 1 is compared with AnyAPI's recorded answer instead. If AnyAPI has no page 2 to compare (its
 page 2 fetch fails, or its page 1 gave no next page), your page 2 is checked against the API's
