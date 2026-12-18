@@ -246,7 +246,7 @@ product fails.
   `request_filter` (see [Wrong answers to customer requests](/sell/become-an-operator#see-how-your-endpoints-are-doing)).
   This warning stops nothing: it does not pause your endpoint, hold its traffic share, or
   restart its count of clean spot checks.
-- **A field your answers never fill stops the endpoint.** <a id="a-field-your-answers-never-fill"></a>
+- **Fields your answers never fill.** <a id="a-field-your-answers-never-fill"></a>
   Every output field the API's output schema lists and does not require is owed whenever the
   platform shows it. A `requireFields` option is owed only if you ticked it (see
   [Fields customers ask for](#fields-customers-ask-for)). When AnyAPI checks an answer against
@@ -255,9 +255,13 @@ product fails.
   filled unless it is `null`, `""`, `[]`, `{}`, `0` or `false`, on either side. So a field your
   answers always send as `false`, `0` or `null` counts as never filled, even though it is
   present. A result where AnyAPI's own value is `false` or `0` is not counted against you.
-  Once AnyAPI's answers filled a field at least 20 times over the last 30 days and yours filled
-  it none of those times, the endpoint is stopped at once and gets no requests. The endpoint's
-  page and the email you get name each field with both counts. Fill the field whenever the
+  AnyAPI acts when its answers filled a field at least 20 times over the last 30 days
+  and yours filled it none of those times. If every such field is a `requireFields` option you
+  ticked, AnyAPI removes those options from your list. Your endpoint can still serve requests
+  that do not require them. The endpoint page, email and `fields_removed` event in
+  `GET /v1/operator/events` tell you which fields changed and why.
+  If any of those fields is one every seller must fill, AnyAPI stops the endpoint at once.
+  The endpoint page and email name each field with both counts. Fill the field whenever the
   platform shows it, then run the re-test with `POST /v1/operator/endpoints/{id}/retest`. Once
   the registration tests pass, the re-test sends requests your endpoint served before the stop
   to your endpoint and to AnyAPI's own sources. A field passes when both answers
@@ -449,8 +453,8 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   you ticked are public: `GET /v1/apis/{sku}` and the catalog list them on your source as
   `declaredFields`, described to customers as what you say you fill. Of these
   options, only the ones you ticked are listed and counted when AnyAPI reports how often your
-  answers fill each field. A ticked field that your answers never fill stops the endpoint, as
-  for any other field (see [A field your answers never fill](#a-field-your-answers-never-fill)).
+  answers fill each field. If AnyAPI [removes a field](#a-field-your-answers-never-fill) from
+  your list, you can tick it again once you fill it whenever the platform shows it.
 - **429 pauses your endpoint.** Answer `429` when you are overloaded. AnyAPI stops
   sending you requests until your `Retry-After` has passed, honored as given in seconds
   or as an HTTP date. Without a usable `Retry-After`, the pause lasts 60 seconds.
