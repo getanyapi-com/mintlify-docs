@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.user_posts
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.37 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.28 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -466,7 +466,8 @@ Extra fields are kept, missing declared fields fail.
     },
     "reason": {
       "enum": [
-        "not_found"
+        "not_found",
+        "sign_in_required"
       ],
       "type": "string"
     }
@@ -507,7 +508,9 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
 
-The schema allows these `reason` values: `not_found`.
+The schema allows these `reason` values: `not_found`, `sign_in_required`.
+
+When a profile exists but the platform shows it only to signed-in users and your source cannot read it, answer `found: false` with `reason: "sign_in_required"`. That answer is not paid and is never the answer: the request goes on to a source that can read it. It does not count against your endpoint when one of AnyAPI's own sources also found the profile behind the sign-in wall on that request; otherwise it counts like an error, so never use it for a call that failed. A plain `found: false` on this API is still the answer and is paid.
 
 ## Example request
 
