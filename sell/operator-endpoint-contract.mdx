@@ -180,11 +180,15 @@ output schema lists.
 Below [$0.15 per 1,000](/sell/pricing-fees-payouts#the-commission-split), a `found: false`
 answer is free to the customer and earns you $0.
 
-On an API whose response schema lists the reason `sign_in_required`, a `found: false` is not
-paid and is never the answer: the request goes on to another source. When a post exists but
-the platform shows it only to signed-in users and your source cannot read it, answer
-`found: false` with `reason: "sign_in_required"`. A post that does not exist is still a plain
-`found: false`.
+When something exists but the platform shows it only to signed-in users and your source
+cannot read it, answer `found: false` with `reason: "sign_in_required"` on an API whose
+response schema lists that reason (`twitter.tweet` and `instagram.user_posts`). That answer is
+not paid and is never the answer: the request goes on to a source that can read it. On
+`instagram.user_posts` it does not count against your endpoint when one of AnyAPI's own sources
+also found the profile behind the sign-in wall on that request; otherwise it counts like an
+error, so never use it for a call that failed. Something that does not exist is a plain
+`found: false`: on `twitter.tweet` every `found: false` is unpaid and never the answer, while on
+`instagram.user_posts` a plain `found: false` is the answer and is paid.
 
 ## Verifying answers
 
