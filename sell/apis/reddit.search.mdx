@@ -3,13 +3,13 @@ title: "Reddit Search"
 description: "Sell reddit.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
 ---
 
-Search Reddit posts across all subreddits by query.
+Search Reddit posts across all subreddits by query. To page through results, add nextCursor to requireFields on the first request: without it the cheapest source serves, and it may return nextCursor null, which means there is no next page to ask for.
 
 This page is the seller-facing summary of one catalog API, `reddit.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.33 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+AnyAPI publishes this API from **$0.35 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
 
 ## The request your endpoint receives
 
@@ -83,7 +83,7 @@ AnyAPI publishes this API from **$0.33 per 1,000 requests**. That is the price a
 | Field | Type | Always present | What it means |
 | --- | --- | --- | --- |
 | `data` | null or object | yes |  |
-| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of posts. Pass it back as cursor to continue. Null when there are no more results, or when the serving source cannot page; add nextCursor to requireFields on the first request to be served by a source that can. |
 | `data.posts` | array | yes |  |
 | `data.posts[].author` | string | yes | Author username, without the u/ prefix. Empty when the upstream omits it. |
 | `data.posts[].authorAvatar` | string | no | Avatar image of the post's author. Absent when the source that served this request does not report it. |
@@ -131,7 +131,7 @@ Extra fields are kept, missing declared fields fail.
           "additionalProperties": false,
           "properties": {
             "nextCursor": {
-              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue.",
+              "description": "Opaque cursor for the next page of posts. Pass it back as cursor to continue. Null when there are no more results, or when the serving source cannot page; add nextCursor to requireFields on the first request to be served by a source that can.",
               "type": [
                 "string",
                 "null"

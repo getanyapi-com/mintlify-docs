@@ -3,7 +3,7 @@ title: "LinkedIn Post Search"
 description: "Sell linkedin.search_posts on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
 ---
 
-Search public LinkedIn posts by keyword with LinkedIn's own post search: text, link, author, engagement and publish date. For web search results with top comments, video links and transcripts, use linkedin.web_search_posts.
+Search public LinkedIn posts by keyword with LinkedIn's own post search, one page per call: text, link, author, engagement, images, video link, poll and publish date. Use this when you want LinkedIn's own keyword results at a flat price per page. For filters by author, company, industry or content type, sorting, and full author and attachment details, priced per post, use linkedin.search_posts_full. For top comments and video transcripts, use linkedin.web_search_posts.
 
 This page is the seller-facing summary of one catalog API, `linkedin.search_posts`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
 
@@ -84,11 +84,11 @@ AnyAPI publishes this API from **$1.75 per 1,000 requests**. That is the price a
 | `data.posts[].pollTotalVotes` | integer or null | no | Total votes recorded by the attached poll. Null when the post has no poll or the serving source does not report it. |
 | `data.posts[].reactionCount` | integer | no | Total number of reactions on the post. |
 | `data.posts[].text` | string | yes | Text content of the post. |
-| `data.posts[].topComments` | array or null | no | A few of the post's top comments as the serving source returns them, not every comment. Null when the serving source does not report them. |
+| `data.posts[].topComments` | array or null | no | A few of the post's top comments. No source of this search returns comments today, so it is null; use linkedin.web_search_posts for posts with top comments, or linkedin.post_comments for every comment on one post. |
 | `data.posts[].topComments[].authorName` | string | no | Display name of the commenter. |
 | `data.posts[].topComments[].authorUrl` | string or null | no | LinkedIn profile URL of the commenter. |
 | `data.posts[].topComments[].text` | string | no | Text of the comment. |
-| `data.posts[].transcript` | string or null | no | Transcript of the post's video. Null when the post has no video, no transcript is available, or the serving source does not report it. |
+| `data.posts[].transcript` | string or null | no | Transcript of the post's video. No source of this search returns transcripts today, so it is null; use linkedin.web_search_posts for posts with transcripts. |
 | `data.posts[].url` | string | yes | Canonical URL of the post. |
 | `data.posts[].videoUrl` | string or null | no | URL of the attached video file, when the post has one. The query string is a signed token, so keep the URL intact. Null when the post has no video or the serving source does not report it. |
 | `found` | boolean | yes | Whether matching posts were found. |
@@ -232,7 +232,7 @@ Extra fields are kept, missing declared fields fail.
                     "x-anyapi-must-populate": true
                   },
                   "topComments": {
-                    "description": "A few of the post's top comments as the serving source returns them, not every comment. Null when the serving source does not report them.",
+                    "description": "A few of the post's top comments. No source of this search returns comments today, so it is null; use linkedin.web_search_posts for posts with top comments, or linkedin.post_comments for every comment on one post.",
                     "items": {
                       "properties": {
                         "authorName": {
@@ -261,7 +261,7 @@ Extra fields are kept, missing declared fields fail.
                     "x-anyapi-source-dependent": true
                   },
                   "transcript": {
-                    "description": "Transcript of the post's video. Null when the post has no video, no transcript is available, or the serving source does not report it.",
+                    "description": "Transcript of the post's video. No source of this search returns transcripts today, so it is null; use linkedin.web_search_posts for posts with transcripts.",
                     "type": [
                       "string",
                       "null"
