@@ -216,8 +216,9 @@ after registration, then continue with identity verification, PayPal, and submis
     runs, or in draft after one; a check that already passed can't be restarted, unless AnyAPI
     held its approval (below). Earlier calls stay readable but stop counting.
 
-    **A passed check can still have its approval held.** After your endpoint passes, a person at
-    AnyAPI reads the misses the check found and can hold its approval. The endpoint goes back to
+    **A passed check can still have its approval held.** When the check found the same fault
+    twice (a false "not found", or a wrong value in the same field), a person at AnyAPI reads
+    those misses first and can hold the approval. The endpoint goes back to
     draft and is not approved until a new check passes. You get an `approval_held` event with
     the reason and an email, and the endpoint's page shows it. In
     `GET /v1/operator/endpoints/{id}/trial`, `summary.failReason` is `approval_held` and
@@ -250,8 +251,8 @@ after registration, then continue with identity verification, PayPal, and submis
     **Connect PayPal** and sign in with Log in with PayPal. PayPal is how you get paid. The
     account must be verified, in your own name, and in a
     [country PayPal Payouts supports](https://docs.paypal.ai/growth/payouts/reference/countries-supported-features).
-    If its name differs from the name on your ID, we show a warning and check it during
-    review; it doesn't stop you. If PayPal isn't available to you, email
+    If its name differs from the name on your ID, we show a warning and check it before we
+    pay you out; it doesn't stop you. If PayPal isn't available to you, email
     [support@getanyapi.com](mailto:support@getanyapi.com) and we'll look at alternatives.
   </Step>
   <Step title="Submit for approval">
@@ -262,9 +263,11 @@ after registration, then continue with identity verification, PayPal, and submis
     API key, call `POST /v1/operator/final-submission` with a body of
     `{"endpoints": ["<endpoint id>"], "confirmGoLiveOnApproval": true}`.
 
-    By submitting, you confirm that each endpoint is ready for real customers and that it
-    goes live as soon as AnyAPI approves it, with no further step from you. Approval usually
-    takes less than a day. Until then the endpoint shows **Submitted, waiting for approval**
+    By submitting, you confirm that each endpoint is ready for real customers. Most endpoints
+    are approved in the same call: the answer already shows them with status `canary`, and paid
+    traffic starts. A person at AnyAPI looks first, usually in less than a day, when the check
+    found the same fault twice or the endpoint moved to a domain you have not served from
+    before. Until then the endpoint shows **Submitted, waiting for approval**
     in the dashboard, and `GET /v1/operator/endpoints` returns it with status `passed` and
     `submittedAt` set (`submittedAt` is `null` on every other endpoint).
 
@@ -281,10 +284,8 @@ after registration, then continue with identity verification, PayPal, and submis
     [Pause and resume an endpoint](#pause-and-resume-an-endpoint)): a paused endpoint gets no
     requests even once approved.
   </Step>
-  <Step title="Get approved and go live">
-    A person at AnyAPI reviews your check results, your identity check, and your PayPal
-    account, then approves your account and the endpoints you submitted, which may be a few at
-    a time: a submitted endpoint not approved yet keeps waiting, and AnyAPI never approves an
+  <Step title="Go live">
+    Your account is approved with your first endpoint. AnyAPI never approves an
     endpoint you have not submitted. Approval starts paid traffic at once, and AnyAPI sends
     your account one email listing every endpoint that went live. An approved endpoint serves real
     traffic in a monitored phase, and fully live while quality holds. You earn from the first
@@ -596,7 +597,7 @@ costs what any repeat check costs.
 | Draft | Registered but not serving traffic. Run the registration tests when your endpoint is ready. |
 | Tests running | AnyAPI is verifying your responses match the API's schema. |
 | Check running | Real past customer requests are sent to you, and an AI reviewer compares each answer with AnyAPI's. |
-| Checks complete | The checks AnyAPI requires are done; receives no traffic until you have verified your identity, connected PayPal and submitted it for approval, and AnyAPI has approved it. After you submit it, the dashboard shows **Submitted, waiting for approval**. |
+| Checks complete | The checks AnyAPI requires are done; receives no traffic until you have verified your identity, connected PayPal and submitted it for approval. Most endpoints go live at once; the few a person at AnyAPI looks at first show **Submitted, waiting for approval**. |
 | Live (monitored) | Serving and earning, with quality watched extra closely. Where a traffic share applies, regular checks weigh successes and failures on customer requests to decide how often your endpoint goes first. |
 | Live | Serving and earning on real customer traffic. |
 | Paused (quality) | Paused by the automatic quality checks; re-tested and restored automatically when it passes. |
