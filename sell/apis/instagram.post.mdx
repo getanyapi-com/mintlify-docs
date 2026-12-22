@@ -67,14 +67,15 @@ This page is the seller-facing summary of one catalog API, `instagram.post`. The
 | `data.coauthors[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.coauthors[].username` | string | yes | Instagram username without the leading @. |
 | `data.coauthors[].verified` | boolean | no | Whether the account carries Instagram's verified badge. |
-| `data.comments` | integer | no | Number of comments on the post. |
+| `data.comments` | integer | no | Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook. |
 | `data.countsHidden` | boolean or null | no | Whether the author has hidden the like and view counts. Null when this source does not report it. |
-| `data.createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.createdUtc` | number | no | When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either. |
 | `data.displayName` | string | no | Display name of the posting account. |
 | `data.displayUrl` | string | yes |  |
 | `data.displayedViews` | integer or null | no | The view count Instagram's app shows on the reel or video, which can be much smaller than plays. Null on a photo, or when the serving source does not report it. |
 | `data.durationSeconds` | number or null | no | Video duration in seconds. Null on a photo, or when this source does not report it. |
 | `data.expiresUtc` | integer | no | When `hostedUrl` stops working, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Present only when the request set `hostVideo` to true. |
+| `data.facebookComments` | integer or null | no | Comments on the reel on Facebook when it is cross-posted there. Absent or null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.facebookLikes` | integer or null | no | Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.facebookViews` | integer or null | no | Plays of the reel on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.hasAudio` | boolean | no | True when the media carries an audio track. |
@@ -110,6 +111,7 @@ This page is the seller-facing summary of one catalog API, `instagram.post`. The
 | `data.taggedUsers[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.taggedUsers[].username` | string | yes | Instagram username without the leading @. |
 | `data.type` | string | yes |  |
+| `data.url` | string or null | no | Canonical permalink to the post. Absent or null when the serving source does not report it. |
 | `data.userId` | string | no | Instagram user id of the posting account. |
 | `data.verified` | boolean | no | True when the posting account carries a verified badge. |
 | `data.videoUrl` | string | yes |  |
@@ -210,7 +212,7 @@ Send only these fields: an extra field in a result is removed before the custome
               "x-anyapi-source-dependent": true
             },
             "comments": {
-              "description": "Number of comments on the post.",
+              "description": "Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook.",
               "type": "integer"
             },
             "countsHidden": {
@@ -221,7 +223,7 @@ Send only these fields: an extra field in a result is removed before the custome
               ]
             },
             "createdUtc": {
-              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+              "description": "When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either.",
               "type": "number"
             },
             "displayName": {
@@ -254,6 +256,13 @@ Send only these fields: an extra field in a result is removed before the custome
             "expiresUtc": {
               "description": "When `hostedUrl` stops working, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Present only when the request set `hostVideo` to true.",
               "type": "integer"
+            },
+            "facebookComments": {
+              "description": "Comments on the reel on Facebook when it is cross-posted there. Absent or null when it is not cross-posted to Facebook or the serving source does not report it.",
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "facebookLikes": {
               "description": "Likes of the reel on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it.",
@@ -476,6 +485,14 @@ Send only these fields: an extra field in a result is removed before the custome
             },
             "type": {
               "type": "string"
+            },
+            "url": {
+              "description": "Canonical permalink to the post. Absent or null when the serving source does not report it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-anyapi-domain": "instagram.com"
             },
             "userId": {
               "description": "Instagram user id of the posting account.",

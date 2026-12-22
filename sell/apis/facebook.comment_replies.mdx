@@ -1,0 +1,259 @@
+---
+title: "Facebook Comment Replies"
+description: "Sell facebook.comment_replies on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List the replies to a Facebook post comment (text, author, reactions, and timestamps) as normalized JSON.
+
+This page is the seller-facing summary of one catalog API, `facebook.comment_replies`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response. |
+| `expansionToken` | string | yes | The expansion_token of the comment, from the post comments endpoint. |
+| `feedbackId` | string | yes | The feedback_id of the comment (not the comment id). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.comment_replies.input.json",
+  "example": {
+    "feedbackId": "ZmVlZGJhY2s6cGZiaWQwVlRmdEFjc2Zkdk1KVFdRTXVwSzl2anduUDZhSnk3bUplVVZNczg0QTYzMThhY294RGFaaDZOZUpnMllyV0N1RkJGN0c2OUtqNVBHY3dVZGdYaXdWQllpYkZpY3A2WXVBNWw=",
+    "expansionToken": "MjoxNzk3OTQ2Nzg5OgGAFiziM_OE97e7ZfdTWPQNQzZ14e92PHsHPgqgDHlCDuWT9hzn-atoAi8uUkGi3Eilm2xj7RL13lgCNfPb30O6C0-umfltGCTierHH5dKtPyW3tg6XLcGUZNugfAx4uohUIx5YsRWp-Izd0wpc_QXz6A1sPz7rkmRqeWiWLkWr4A2wQZn_bgQ09OlVeurv9HVtoS7dBd4Ux3809kzjwQXrVoYo_HzxI6VtDbMLJx_s2qtT5oUK2Wt6eDe9sevojSSXlVmTZ_Ez2qMELOAGt-DnXZ6eubuNRFfhsCaG2D5Qs3ZmxD4DuuM4pFTnctgf5h6zFf8-uoATG8sqKR0VSRwPKeEs9BzrlMZhszmcICxhZVJddoC30WS3psh8QG5p7VLL8wonnziNAdp7SIMK5a-nDdKNJ1RhyRRF61f-W7W1uJkC8GI8qLe39LP9cvJojMKXqOF0VCl75Gs20hrTSVfkqgQgHkOaouaqkymG0kdVppWAxvJJnzoy_3PVQXZdaXtRq1opvLk8xCoIjHSuF9OY4Os__tLYxSgs4Mmk9INEV4jUDjWKLpH5fefj4OEdyvZv8fckSE1IZN_u2dYuhRLZzNVGUcVmXiUX_IC6BI79a8KnfnGxP4xwdKmrOoms1PbHckQgqVUvJ8bE182CqfxRiacFK-Afb1c7yvIxk8hrOmDD0YHkmxC3PHRs4uW4531tth5vuYnapnQzYryZpS_liU_OEOu8K4kGYduA_Apw3WY"
+  },
+  "title": "Facebook Comment Replies input",
+  "type": "object",
+  "x-anyapi-input-normalizers": {
+    "expansionToken": "facebook_expansion_token"
+  },
+  "additionalProperties": false,
+  "required": [
+    "feedbackId",
+    "expansionToken"
+  ],
+  "properties": {
+    "feedbackId": {
+      "type": "string",
+      "description": "The feedback_id of the comment (not the comment id)."
+    },
+    "expansionToken": {
+      "type": "string",
+      "description": "The expansion_token of the comment, from the post comments endpoint."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Wrapper holding the replies array plus pagination, or null when nothing was found. |
+| `data.hasNextPage` | boolean | yes | True when more replies are available beyond this page. |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of replies, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.replies` | array | yes | Replies to the comment. |
+| `data.replies[].authorId` | string | yes | Identifier of the reply author. |
+| `data.replies[].authorName` | string | yes | Display name of the reply author. |
+| `data.replies[].authorProfilePicture` | string | yes | URL of the author's profile picture. |
+| `data.replies[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.replies[].expansionToken` | string | no | Token used to expand nested replies, when present. |
+| `data.replies[].feedbackId` | string | yes | Facebook feedback identifier for the reply. |
+| `data.replies[].id` | string | yes | Reply identifier, as Facebook encodes it: base64 of comment:&lt;post id&gt;_&lt;reply id&gt;. |
+| `data.replies[].reactionCount` | integer | yes | Number of reactions on the reply. |
+| `data.replies[].replyCount` | integer | yes | Number of replies nested under this reply. |
+| `data.replies[].text` | string | yes | Reply text content. |
+| `found` | boolean | yes | True when replies were found; false when the lookup returned nothing. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Wrapper holding the replies array plus pagination, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hasNextPage": {
+              "description": "True when more replies are available beyond this page.",
+              "type": "boolean"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of replies, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "replies": {
+              "description": "Replies to the comment. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "authorId": {
+                    "description": "Identifier of the reply author. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorName": {
+                    "description": "Display name of the reply author. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorProfilePicture": {
+                    "description": "URL of the author's profile picture.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com",
+                      "fbsbx.com"
+                    ]
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "expansionToken": {
+                    "description": "Token used to expand nested replies, when present.",
+                    "type": "string"
+                  },
+                  "feedbackId": {
+                    "description": "Facebook feedback identifier for the reply. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Reply identifier, as Facebook encodes it: base64 of comment:<post id>_<reply id>. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "reactionCount": {
+                    "description": "Number of reactions on the reply.",
+                    "type": "integer"
+                  },
+                  "replyCount": {
+                    "description": "Number of replies nested under this reply.",
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Reply text content. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "text",
+                  "createdUtc",
+                  "replyCount",
+                  "reactionCount",
+                  "authorName",
+                  "authorId",
+                  "authorProfilePicture",
+                  "feedbackId"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "nextCursor",
+            "hasNextPage",
+            "replies"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when replies were found; false when the lookup returned nothing.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook Comment Replies output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `authorId`
+- `authorName`
+- `createdUtc`
+- `feedbackId`
+- `id`
+- `replies`
+- `text`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> True when replies were found; false when the lookup returned nothing.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `replies` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "feedbackId": "ZmVlZGJhY2s6cGZiaWQwVlRmdEFjc2Zkdk1KVFdRTXVwSzl2anduUDZhSnk3bUplVVZNczg0QTYzMThhY294RGFaaDZOZUpnMllyV0N1RkJGN0c2OUtqNVBHY3dVZGdYaXdWQllpYkZpY3A2WXVBNWw=",
+  "expansionToken": "MjoxNzk3OTQ2Nzg5OgGAFiziM_OE97e7ZfdTWPQNQzZ14e92PHsHPgqgDHlCDuWT9hzn-atoAi8uUkGi3Eilm2xj7RL13lgCNfPb30O6C0-umfltGCTierHH5dKtPyW3tg6XLcGUZNugfAx4uohUIx5YsRWp-Izd0wpc_QXz6A1sPz7rkmRqeWiWLkWr4A2wQZn_bgQ09OlVeurv9HVtoS7dBd4Ux3809kzjwQXrVoYo_HzxI6VtDbMLJx_s2qtT5oUK2Wt6eDe9sevojSSXlVmTZ_Ez2qMELOAGt-DnXZ6eubuNRFfhsCaG2D5Qs3ZmxD4DuuM4pFTnctgf5h6zFf8-uoATG8sqKR0VSRwPKeEs9BzrlMZhszmcICxhZVJddoC30WS3psh8QG5p7VLL8wonnziNAdp7SIMK5a-nDdKNJ1RhyRRF61f-W7W1uJkC8GI8qLe39LP9cvJojMKXqOF0VCl75Gs20hrTSVfkqgQgHkOaouaqkymG0kdVppWAxvJJnzoy_3PVQXZdaXtRq1opvLk8xCoIjHSuF9OY4Os__tLYxSgs4Mmk9INEV4jUDjWKLpH5fefj4OEdyvZv8fckSE1IZN_u2dYuhRLZzNVGUcVmXiUX_IC6BI79a8KnfnGxP4xwdKmrOoms1PbHckQgqVUvJ8bE182CqfxRiacFK-Afb1c7yvIxk8hrOmDD0YHkmxC3PHRs4uW4531tth5vuYnapnQzYryZpS_liU_OEOu8K4kGYduA_Apw3WY"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

@@ -1,0 +1,273 @@
+---
+title: "Threads Search"
+description: "Sell threads.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search public Threads posts by keyword or hashtag and get normalized post records: text, author, and engagement.
+
+This page is the seller-facing summary of one catalog API, `threads.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response's nextCursor. |
+| `endDate` | string | no | Only return posts published on or before this date, format YYYY-MM-DD (e.g. 2026-08-07). Threads pages backwards in time from here, so narrowing this is how you walk older results. |
+| `query` | string | yes | Keyword or #hashtag to search public Threads posts for (e.g. Widgetable). A #hashtag can return different posts than the plain word, so if a tag returns nothing, try the word without #. Single words and brand names return the most; quotes around the whole query are removed, since quoted searches return nothing. Search a brand or topic rather than a URL - a query that is only a domain is searched by its name (wander.com is searched as wander). |
+| `startDate` | string | no | Only return posts published on or after this date, format YYYY-MM-DD (e.g. 2026-08-01). Without dates, results lean toward popular posts of any age, so set startDate (e.g. a week ago) to get recent posts; there is no sort option. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/threads.search.input.json",
+  "example": {
+    "query": "trump"
+  },
+  "title": "Threads search input",
+  "type": "object",
+  "additionalProperties": false,
+  "x-anyapi-input-normalizers": {
+    "query": "search_term"
+  },
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Keyword or #hashtag to search public Threads posts for (e.g. Widgetable). A #hashtag can return different posts than the plain word, so if a tag returns nothing, try the word without #. Single words and brand names return the most; quotes around the whole query are removed, since quoted searches return nothing. Search a brand or topic rather than a URL - a query that is only a domain is searched by its name (wander.com is searched as wander)."
+    },
+    "startDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Only return posts published on or after this date, format YYYY-MM-DD (e.g. 2026-08-01). Without dates, results lean toward popular posts of any age, so set startDate (e.g. a week ago) to get recent posts; there is no sort option."
+    },
+    "endDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Only return posts published on or before this date, format YYYY-MM-DD (e.g. 2026-08-07). Threads pages backwards in time from here, so narrowing this is how you walk older results."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response's nextCursor."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Wrapper holding the posts array. Present whenever the search ran, with an empty array when nothing matched; null only when the search could not run. |
+| `data.nextCursor` | string or null | no | Opaque cursor for the next page of posts, or null when this source has no more. Pass it back as cursor to continue. |
+| `data.posts` | array | yes | Matching public post records: text, author, engagement counts, timestamp, and URL. Without date filters, results tend to favor popular posts of any age. Use startDate or endDate to narrow the results; neither guarantees newest-first order. |
+| `data.posts[].code` | string | yes | Threads post shortcode. |
+| `data.posts[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.posts[].fullName` | string | yes | Display name of the author. |
+| `data.posts[].id` | string | yes | Post identifier. |
+| `data.posts[].isVerified` | boolean | no | True when the author's account carries a verified badge. |
+| `data.posts[].likeCount` | integer | yes | Number of likes on the post. |
+| `data.posts[].profilePicUrl` | string | no | Profile picture URL of the author. |
+| `data.posts[].quoteCount` | integer | no | Number of quote posts. |
+| `data.posts[].replyCount` | integer | yes | Number of replies to the post. |
+| `data.posts[].repostCount` | integer | yes | Number of reposts of the post. |
+| `data.posts[].text` | string | yes | Post text content. |
+| `data.posts[].url` | string | yes | Canonical URL of the post. |
+| `data.posts[].username` | string | yes | Username of the author. |
+| `found` | boolean | yes | True when the search ran. An empty "posts" array means the search completed and nothing matched, which is an answer rather than a failure; false is reserved for a search the upstream could not run. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Wrapper holding the posts array. Present whenever the search ran, with an empty array when nothing matched; null only when the search could not run.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of posts, or null when this source has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "posts": {
+              "description": "Matching public post records: text, author, engagement counts, timestamp, and URL. Without date filters, results tend to favor popular posts of any age. Use startDate or endDate to narrow the results; neither guarantees newest-first order. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "code": {
+                    "description": "Threads post shortcode.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "fullName": {
+                    "description": "Display name of the author. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Post identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "isVerified": {
+                    "description": "True when the author's account carries a verified badge.",
+                    "type": "boolean"
+                  },
+                  "likeCount": {
+                    "description": "Number of likes on the post.",
+                    "type": "integer"
+                  },
+                  "profilePicUrl": {
+                    "description": "Profile picture URL of the author.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "quoteCount": {
+                    "description": "Number of quote posts.",
+                    "type": "integer"
+                  },
+                  "replyCount": {
+                    "description": "Number of replies to the post.",
+                    "type": "integer"
+                  },
+                  "repostCount": {
+                    "description": "Number of reposts of the post.",
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Post text content. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical URL of the post. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "threads.com",
+                      "threads.net"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "username": {
+                    "description": "Username of the author. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "code",
+                  "text",
+                  "username",
+                  "fullName",
+                  "likeCount",
+                  "replyCount",
+                  "repostCount",
+                  "createdUtc",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "posts"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when the search ran. An empty \"posts\" array means the search completed and nothing matched, which is an answer rather than a failure; false is reserved for a search the upstream could not run.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Threads search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `fullName`
+- `id`
+- `posts`
+- `text`
+- `url`
+- `username`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> True when the search ran. An empty "posts" array means the search completed and nothing matched, which is an answer rather than a failure; false is reserved for a search the upstream could not run.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "trump"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

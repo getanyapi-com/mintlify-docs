@@ -184,13 +184,13 @@ answer is free to the customer and earns you $0.
 
 When something exists but the platform shows it only to signed-in users and your source
 cannot read it, answer `found: false` with `reason: "sign_in_required"` on an API whose
-response schema lists that reason (`twitter.tweet` and `instagram.user_posts`). That answer is
-not paid and is never the answer: the request goes on to a source that can read it. On
-`instagram.user_posts` it does not count against your endpoint when one of AnyAPI's own sources
-also found the profile behind the sign-in wall on that request; otherwise it counts like an
-error, so never use it for a call that failed. Something that does not exist is a plain
-`found: false`: on `twitter.tweet` every `found: false` is unpaid and never the answer, while on
-`instagram.user_posts` a plain `found: false` is the answer and is paid.
+response schema lists that reason. That answer is unpaid. AnyAPI tries another source if one
+is eligible. Never use this reason for a call that failed.
+
+Something that does not exist is a plain `found: false`. On most APIs that is the answer and is
+paid; on a few, no `found: false` is paid. [Unpaid not-found
+answers](/sell/apis/index#unpaid-not-found-answers) lists every API where one of these answers is
+unpaid, and each API's own page says how `sign_in_required` counts there.
 
 ## Verifying answers
 
@@ -210,9 +210,11 @@ its US site, and either id is accepted for the same product. An item link on `al
 or `aliexpress.us` that names that product counts as the same link; a link to a different
 product fails.
 
-- **An answer found false** is unpaid, and what it earned is taken back from your available
-  balance. It counts as a failed request when AnyAPI shares requests among sellers. A person
-  at AnyAPI reads the answer first, then emails you the API, the time, and what it cost.
+- **An answer found false** may go unpaid, with what it earned taken back from your available
+  balance. An answer that two AnyAPI answers show to be wrong is listed on your endpoint's page
+  and holds back the growth of its share of requests until the endpoint has been switched on
+  for 24 hours since the check. You get an email with a subject starting `[Warning]` when it
+  found nothing where they have a result.
 - **Repeated false answers** can pause your endpoint or end your participation as a seller,
   at AnyAPI's discretion. A paused endpoint gets no requests; reply to the email you
   receive to talk about turning it back on.

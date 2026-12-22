@@ -69,9 +69,9 @@ This page is the seller-facing summary of one catalog API, `instagram.user_posts
 | `data.posts[].coauthors[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.posts[].coauthors[].username` | string | yes | Instagram username without the leading @. |
 | `data.posts[].coauthors[].verified` | boolean | no | Whether the account carries Instagram's verified badge. |
-| `data.posts[].comments` | integer | yes |  |
+| `data.posts[].comments` | integer | yes | Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook. |
 | `data.posts[].countsHidden` | boolean or null | no | Whether the author has hidden the like and view counts. Null when the serving source does not report it. |
-| `data.posts[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.posts[].createdUtc` | number | yes | When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either. |
 | `data.posts[].displayName` | string | no | Display name of the posting account. |
 | `data.posts[].durationSeconds` | number | no | Video duration in seconds. Absent on photo posts. |
 | `data.posts[].facebookLikes` | integer or null | no | Likes of the post on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
@@ -86,6 +86,7 @@ This page is the seller-facing summary of one catalog API, `instagram.user_posts
 | `data.posts[].locationLng` | number or null | no | Longitude of the tagged location, in decimal degrees. Null when the serving source does not report it. |
 | `data.posts[].locationName` | string or null | no | Name of the location the post is tagged at. Null when the serving source does not report it. |
 | `data.posts[].media` | array | no | Photo, video, and GIF attachments on the post. Empty when the post has none. |
+| `data.posts[].media[].durationSeconds` | number or null | no | Video duration of this item in seconds. Absent or null on photos, or when the serving source does not report it. |
 | `data.posts[].media[].height` | integer | no | Pixel height of the media item, when the lane reports it. |
 | `data.posts[].media[].type` | string | yes | One of photo, video, or gif. |
 | `data.posts[].media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. |
@@ -95,6 +96,7 @@ This page is the seller-facing summary of one catalog API, `instagram.user_posts
 | `data.posts[].paidPartnership` | boolean or null | no | Whether the post is tagged as a paid partnership. Null when the serving source does not report it. |
 | `data.posts[].productType` | string or null | no | Instagram's own surface label for the post, such as feed, clips or carousel_container. Null when the serving source does not report it. |
 | `data.posts[].reshares` | integer or null | no | Number of times the post has been reshared, when Instagram reports it. Null when the serving source does not report it. |
+| `data.posts[].shortcode` | string or null | no | Instagram's short code of the post, the last part of its url. Absent or null when the serving source does not report it. |
 | `data.posts[].soundAuthor` | string or null | no | Credited artist of a licensed track, or the username of the account whose original audio it is. Absent when the post has no sound. Null when the serving source does not report it. |
 | `data.posts[].soundTitle` | string or null | no | Name of the sound on a reel or a post with music. "Original audio" means the creator's own audio rather than a licensed track. Absent when the post has no sound. Null when the serving source does not report it. |
 | `data.posts[].taggedUsers` | array or null | no | Accounts tagged in the media. Null when the serving source does not report it. |
@@ -211,6 +213,7 @@ Send only these fields: an extra field in a result is removed before the custome
                     ]
                   },
                   "comments": {
+                    "description": "Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook.",
                     "type": "integer"
                   },
                   "countsHidden": {
@@ -221,7 +224,7 @@ Send only these fields: an extra field in a result is removed before the custome
                     ]
                   },
                   "createdUtc": {
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "description": "When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either.",
                     "type": "number"
                   },
                   "displayName": {
@@ -309,6 +312,13 @@ Send only these fields: an extra field in a result is removed before the custome
                     "description": "Photo, video, and GIF attachments on the post. Empty when the post has none.",
                     "items": {
                       "properties": {
+                        "durationSeconds": {
+                          "description": "Video duration of this item in seconds. Absent or null on photos, or when the serving source does not report it.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
                         "height": {
                           "description": "Pixel height of the media item, when the lane reports it.",
                           "type": "integer"
@@ -375,6 +385,13 @@ Send only these fields: an extra field in a result is removed before the custome
                     "description": "Number of times the post has been reshared, when Instagram reports it. Null when the serving source does not report it.",
                     "type": [
                       "integer",
+                      "null"
+                    ]
+                  },
+                  "shortcode": {
+                    "description": "Instagram's short code of the post, the last part of its url. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "string",
                       "null"
                     ]
                   },
@@ -526,7 +543,7 @@ An empty list is not a not-found: when the entity exists and has nothing to retu
 
 The schema allows these `reason` values: `not_found`, `sign_in_required`.
 
-When a profile exists but the platform shows it only to signed-in users and your source cannot read it, answer `found: false` with `reason: "sign_in_required"`. That answer is not paid and is never the answer: the request goes on to a source that can read it. It does not count against your endpoint when one of AnyAPI's own sources also found the profile behind the sign-in wall on that request; otherwise it counts like an error, so never use it for a call that failed. A plain `found: false` on this API is still the answer and is paid.
+When the target exists but the platform shows it only to signed-in users and your source cannot read it, answer `found: false` with `reason: "sign_in_required"`. That answer is not paid and is never the answer. AnyAPI tries another eligible source if one is available. It does not count against your endpoint when one of AnyAPI's own sources also met the sign-in wall on that request. Otherwise it counts like an error, so never use it for a call that failed. A plain `found: false` on this API is still the answer and is paid.
 
 ## Example request
 

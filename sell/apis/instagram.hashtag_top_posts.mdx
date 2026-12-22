@@ -66,8 +66,10 @@ This page is the seller-facing summary of one catalog API, `instagram.hashtag_to
 | `data.posts[].coauthors[].avatarUrl` | string | no | Coauthor's profile picture URL, as Instagram's CDN serves it. |
 | `data.posts[].coauthors[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.posts[].coauthors[].username` | string | yes | Instagram username without the leading @. |
-| `data.posts[].comments` | integer | no | Comment count. |
-| `data.posts[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.posts[].comments` | integer | no | Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook, except from a source whose capabilities.fieldMeanings declares comments as includes_facebook: that source's count also includes them, because its data does not separate them. |
+| `data.posts[].countsHidden` | boolean or null | no | Whether the author has hidden the like and view counts. Absent or null when the serving source does not report it. |
+| `data.posts[].createdUtc` | number | no | When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either. |
+| `data.posts[].displayName` | string or null | no | Display name of the posting account. Absent or null when the serving source does not report it. |
 | `data.posts[].durationSeconds` | number | no | Video duration in seconds. Absent on photo posts. |
 | `data.posts[].facebookLikes` | integer or null | no | Likes of the post on Facebook when it is cross-posted there, as the serving source reports them; a large count may be capped rather than exact. Null when it is not cross-posted to Facebook or the serving source does not report it. |
 | `data.posts[].facebookViews` | integer or null | no | Plays of the post on Facebook when it is cross-posted there. Null when it is not cross-posted to Facebook or the serving source does not report it. |
@@ -97,6 +99,7 @@ This page is the seller-facing summary of one catalog API, `instagram.hashtag_to
 | `data.posts[].taggedUsers[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.posts[].taggedUsers[].username` | string | yes | Instagram username without the leading @. |
 | `data.posts[].url` | string | yes | Canonical permalink to the post. |
+| `data.posts[].userId` | string or null | no | Instagram user id of the posting account. Absent or null when the serving source does not report it. |
 | `data.posts[].username` | string | yes | Username of the account that posted. |
 | `data.posts[].verified` | boolean | no | True when the posting account is verified. |
 | `data.posts[].views` | integer | no | Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts. |
@@ -184,12 +187,26 @@ Send only these fields: an extra field in a result is removed before the custome
                     ]
                   },
                   "comments": {
-                    "description": "Comment count.",
+                    "description": "Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook, except from a source whose capabilities.fieldMeanings declares comments as includes_facebook: that source's count also includes them, because its data does not separate them.",
                     "type": "integer"
                   },
+                  "countsHidden": {
+                    "description": "Whether the author has hidden the like and view counts. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
                   "createdUtc": {
-                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "description": "When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either.",
                     "type": "number"
+                  },
+                  "displayName": {
+                    "description": "Display name of the posting account. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "durationSeconds": {
                     "description": "Video duration in seconds. Absent on photo posts.",
@@ -390,6 +407,13 @@ Send only these fields: an extra field in a result is removed before the custome
                     "type": "string",
                     "x-anyapi-domain": "instagram.com",
                     "x-anyapi-must-populate": true
+                  },
+                  "userId": {
+                    "description": "Instagram user id of the posting account. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "username": {
                     "description": "Username of the account that posted. Populated whenever the provider has data for the entity.",
