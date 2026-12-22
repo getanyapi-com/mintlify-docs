@@ -20,8 +20,9 @@ For an existing account, run `npx -y anyapi-cli@latest login`. To start a trial,
 npx -y anyapi-cli@latest init
 ```
 
-`anyapi init` installs the agent skills into detected agents, offers MCP
-registration, and mints a free trial key if no credential is available.
+`anyapi init` mints a free trial key if no credential is available and shows the MCP setup
+for the agents it finds. It asks before it installs the agent skills. With no terminal to
+ask in, it leaves them out, and `anyapi setup skills` adds them.
 It does not put `anyapi` on your PATH. If `command -v anyapi` finds nothing, replace
 `anyapi` with `npx -y anyapi-cli@latest` in every command below, even after `init`.
 To install the binary globally, run
@@ -42,7 +43,7 @@ Repo: [github.com/getanyapi-com/cli](https://github.com/getanyapi-com/cli)
 | `anyapi login --api-key aa_live_...` | Stores an existing dashboard key locally without starting OAuth. |
 | `anyapi search [query] [--category <category>] [--platform <platform>]` | Searches the public catalog and prints matching SKUs, names, and USD price terms. The query is optional when you pass `--category` or `--platform` (anyapi-cli >= 0.9.0). |
 | `anyapi list [--category <category>]` | Lists catalog APIs, optionally filtered by category. |
-| `anyapi describe <sku>` | Prints the API definition, including schemas and USD pricing. Needs no key from anyapi-cli 0.10.0. |
+| `anyapi describe <sku> [--full]` | Prints the input schema, the output fields and the USD price. `--full` adds the output schema and each source's price and fill counts (anyapi-cli >= 0.11.0; earlier versions always print everything). Needs no key from anyapi-cli 0.10.0. |
 | `anyapi run <sku> --input '<json>' [-i file] [--no-wait] [--max-pages N] [--max-cost <usd>] [--fields a,b] [--max-items N] [--summary] [-o path] [--json]` | Runs an API with JSON input and waits for durable completion by default. |
 | `anyapi requests list [--limit N] [--before <cursor>]` | Lists the last 24 hours of requests with outcome and USD cost, newest first (anyapi-cli >= 0.10.0). It shows request inputs, so it needs an account API key (`anyapi login --api-key <key>` or `ANYAPI_API_KEY`), not an OAuth sign-in. |
 | `anyapi requests get <request-id>` | Gets the current state of a durable Request. |
@@ -52,7 +53,7 @@ Repo: [github.com/getanyapi-com/cli](https://github.com/getanyapi-com/cli)
 | `anyapi transactions [--limit N] [--before <cursor>]` | Lists wallet top-ups and charges in USD, newest first (anyapi-cli >= 0.10.0). |
 | `anyapi report-bug <summary> [--details <text>] [--sku <sku>] [--request-id <id>] [--contact <email>]` | Reports something broken: a wrong or empty result, a misleading error, a price that looks off. Free, never charged (anyapi-cli >= 0.8.0). |
 | `anyapi feedback <summary> [--details <text>] [--sku <sku>] [--request-id <id>] [--contact <email>]` | Sends feedback that is not a defect: a missing API, a missing field, confusing docs. Free, never charged (anyapi-cli >= 0.8.0). |
-| `anyapi init [--all] [--yes]` | Installs bundled agent skills, shows or applies MCP setup snippets, and mints a free trial key if none is stored. |
+| `anyapi init [--all] [--yes]` | Mints a free trial key if none is stored, asks before installing the bundled agent skills, and shows the MCP setup. `--yes` installs the skills and applies the MCP setup without asking, except in Windsurf, where you add the printed entry yourself. |
 | `anyapi setup skills` | Installs only the bundled skills. |
 
 `anyapi search` takes any non-empty combination of a query, `--category`, and
@@ -64,7 +65,7 @@ with an optional category. Both print the USD offer from discovery.
 `maxPer1kUsd`). `pricing.failoverMaxUsd` and `pricing.failoverMaxPer1kUsd` are the
 greatest fallback ceiling, and `failover` reports whether AnyAPI currently has an
 alternate route. The CLI shows these as the gateway publishes them and never derives
-one from another. Run `anyapi describe <sku>` to see the complete offer, and see
+one from another. Run `anyapi describe <sku> --full` to see the complete offer, and see
 [Pricing](/#pricing) for what each field means.
 
 ## Authentication
