@@ -1,0 +1,182 @@
+---
+title: "Google AI Mode"
+description: "Sell google.ai_mode on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Ask Google AI Mode a prompt and receive the cited answer it generates. AI Mode composes the answer at search time, so repeat calls on one prompt can differ in wording and in which sources are cited.
+
+This page is the seller-facing summary of one catalog API, `google.ai_mode`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | The question or prompt to answer with Google AI Mode. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/google.ai_mode.input.json",
+  "example": {
+    "prompt": "What is AnyAPI at getanyapi.com, and what does it offer?"
+  },
+  "title": "Google AI Mode input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prompt"
+  ],
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The question or prompt to answer with Google AI Mode."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The normalized answer, or null when no answer was found. Google composes the answer at search time rather than serving a stored one, so the same prompt can return different wording and a different set of citations on each call. Treat a response as one observation of the answer, not as a stable document. |
+| `data.answer` | string | yes | The answer as plain text, as Google generated it for this search. Length and coverage vary between searches on the same prompt. |
+| `data.answerMarkdown` | string | yes | The answer in Markdown when Google returns a Markdown rendering, otherwise the same text as answer. |
+| `data.citations` | array | yes | The sources Google cited for this search, in the order it returned them. Google recomputes the set per search, so counts and membership vary between calls on the same prompt. |
+| `data.citations[].title` | string | yes | The cited source title. |
+| `data.citations[].url` | string | yes | The cited source URL. |
+| `data.prompt` | string | yes | The prompt answered by the upstream search experience. |
+| `found` | boolean | yes | Whether Google AI Mode returned an answer. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The normalized answer, or null when no answer was found. Google composes the answer at search time rather than serving a stored one, so the same prompt can return different wording and a different set of citations on each call. Treat a response as one observation of the answer, not as a stable document.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "answer": {
+              "description": "The answer as plain text, as Google generated it for this search. Length and coverage vary between searches on the same prompt. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "answerMarkdown": {
+              "description": "The answer in Markdown when Google returns a Markdown rendering, otherwise the same text as answer. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "citations": {
+              "description": "The sources Google cited for this search, in the order it returned them. Google recomputes the set per search, so counts and membership vary between calls on the same prompt.",
+              "items": {
+                "properties": {
+                  "title": {
+                    "description": "The cited source title.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "The cited source URL.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "prompt": {
+              "description": "The prompt answered by the upstream search experience. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "prompt",
+            "answer",
+            "answerMarkdown",
+            "citations"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "Whether Google AI Mode returned an answer.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Google AI Mode output",
+  "type": "object",
+  "x-anyapi-result-list": false
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `answer`
+- `answerMarkdown`
+- `prompt`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "prompt": "What is AnyAPI at getanyapi.com, and what does it offer?"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

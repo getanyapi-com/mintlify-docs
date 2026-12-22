@@ -9,14 +9,14 @@ This page is the seller-facing summary of one catalog API, `instagram.hashtag_to
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
 | Field | Type | Required | What it means |
 | --- | --- | --- | --- |
 | `cursor` | string | no | Pagination cursor from a previous response's nextCursor. |
-| `hashtag` | string | yes | Hashtag to fetch, without the leading #. |
+| `hashtag` | string | yes | Hashtag to fetch, without the leading #. Spaces are removed, since a hashtag cannot contain one. |
 
 <Accordion title="Full input JSON Schema">
 
@@ -30,6 +30,9 @@ AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a
   "title": "Instagram hashtag top posts input",
   "type": "object",
   "additionalProperties": false,
+  "x-anyapi-input-normalizers": {
+    "hashtag": "hashtag"
+  },
   "required": [
     "hashtag"
   ],
@@ -37,7 +40,7 @@ AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a
     "hashtag": {
       "type": "string",
       "minLength": 1,
-      "description": "Hashtag to fetch, without the leading #."
+      "description": "Hashtag to fetch, without the leading #. Spaces are removed, since a hashtag cannot contain one."
     },
     "cursor": {
       "type": "string",
@@ -76,9 +79,12 @@ AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a
 | `data.posts[].locationLng` | number or null | no | Longitude of the tagged location, in decimal degrees. Null when the post is not tagged at a location or this source does not report it. |
 | `data.posts[].locationName` | string or null | no | Name of the location the post is tagged at. Null when the post is not tagged at a location or this source does not report it. |
 | `data.posts[].media` | array | no | Photo and video attachments on the post. |
+| `data.posts[].media[].durationSeconds` | number or null | no | Video duration of this item in seconds. Absent or null on photos, or when the serving source does not report it. |
+| `data.posts[].media[].height` | integer or null | no | Pixel height of the media item. Absent or null when the serving source does not report it. |
 | `data.posts[].media[].type` | string | yes | One of photo or video. |
 | `data.posts[].media[].url` | string | yes | Image URL. For a video this is the cover frame. |
 | `data.posts[].media[].videoUrl` | string | no | Playable video file URL. Present only for video items. |
+| `data.posts[].media[].width` | integer or null | no | Pixel width of the media item. Absent or null when the serving source does not report it. |
 | `data.posts[].mentions` | array | no | Accounts @mentioned in the caption, each including its leading @. |
 | `data.posts[].paidPartnership` | boolean or null | no | Whether the post is tagged as a paid partnership. Null when this source does not report it. |
 | `data.posts[].productType` | string or null | no | Instagram's own surface label for the post, such as feed, clips or carousel_container. Null when this source does not report it. |
@@ -96,7 +102,7 @@ AnyAPI publishes this API from **$1.87 per 1,000 requests**. That is the price a
 | `data.posts[].views` | integer | no | Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts. |
 | `found` | boolean | yes |  |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 
@@ -252,6 +258,20 @@ Extra fields are kept, missing declared fields fail.
                     "description": "Photo and video attachments on the post.",
                     "items": {
                       "properties": {
+                        "durationSeconds": {
+                          "description": "Video duration of this item in seconds. Absent or null on photos, or when the serving source does not report it.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixel height of the media item. Absent or null when the serving source does not report it.",
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
                         "type": {
                           "description": "One of photo or video.",
                           "type": "string"
@@ -272,6 +292,13 @@ Extra fields are kept, missing declared fields fail.
                           "x-anyapi-domain": [
                             "fbcdn.net",
                             "cdninstagram.com"
+                          ]
+                        },
+                        "width": {
+                          "description": "Pixel width of the media item. Absent or null when the serving source does not report it.",
+                          "type": [
+                            "integer",
+                            "null"
                           ]
                         }
                       },

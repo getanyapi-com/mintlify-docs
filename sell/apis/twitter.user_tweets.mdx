@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `twitter.user_tweets`
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
@@ -81,7 +81,7 @@ AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a
 | `data.tweets[].isReply` | boolean | no |  |
 | `data.tweets[].lang` | string | no |  |
 | `data.tweets[].likes` | integer | yes |  |
-| `data.tweets[].media` | array | no | Photo, video, and GIF attachments on the post. Empty when the post has none. An attachment the serving source returns with no image or video address is left out. |
+| `data.tweets[].media` | array | no | Photo, video, and GIF attachments on the post. Empty when the post has none, and left out of the post when it has some but the serving source does not report them. An attachment the serving source returns with no image or video address is left out. |
 | `data.tweets[].media[].height` | integer | no |  |
 | `data.tweets[].media[].type` | string | yes | One of photo, video, or gif. |
 | `data.tweets[].media[].url` | string | yes | Image URL. For a video or GIF this is the poster/thumbnail frame. X media URLs on pbs.twimg.com are publicly fetchable without authentication; append ?name=orig for the full-resolution original. |
@@ -131,10 +131,10 @@ AnyAPI publishes this API from **$0.30 per 1,000 requests**. That is the price a
 | `data.tweets[].source` | string | no | Client the post was sent from, e.g. "Twitter Web App". |
 | `data.tweets[].text` | string | yes |  |
 | `data.tweets[].url` | string | yes |  |
-| `data.tweets[].views` | integer | yes |  |
+| `data.tweets[].views` | integer or null | yes | Number of views. Null when the serving source does not report it. |
 | `found` | boolean | yes |  |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 
@@ -239,7 +239,7 @@ Extra fields are kept, missing declared fields fail.
                     "type": "integer"
                   },
                   "media": {
-                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none. An attachment the serving source returns with no image or video address is left out.",
+                    "description": "Photo, video, and GIF attachments on the post. Empty when the post has none, and left out of the post when it has some but the serving source does not report them. An attachment the serving source returns with no image or video address is left out.",
                     "items": {
                       "properties": {
                         "height": {
@@ -497,7 +497,11 @@ Extra fields are kept, missing declared fields fail.
                     "x-anyapi-must-populate": true
                   },
                   "views": {
-                    "type": "integer"
+                    "description": "Number of views. Null when the serving source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   }
                 },
                 "required": [

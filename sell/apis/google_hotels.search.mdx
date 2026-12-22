@@ -1,0 +1,539 @@
+---
+title: "Google Hotels Search"
+description: "Sell google_hotels.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Google Hotels by destination and dates and get hotels with their Google property ID, nightly price, rating, review count, coordinates, star class and photos as normalized JSON.
+
+This page is the seller-facing summary of one catalog API, `google_hotels.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `adults` | integer | no | Number of adult guests (default 2). Default `2`. |
+| `checkIn` | string | yes | Check-in date in YYYY-MM-DD format (e.g. 2027-04-13). Today or later. |
+| `checkOut` | string | yes | Check-out date in YYYY-MM-DD format (e.g. 2027-04-15). After the check-in date. |
+| `childrenAges` | array | no | Age of each child guest, one entry per child (e.g. [5, 8] for two children aged 5 and 8). Omit it when no children are staying. |
+| `country` | string | yes | Two-letter lowercase ISO 3166-1 country code of the destination (e.g. us, pt, jp). It must be the country the hotels are in: results are searched from that country. One of: `ad`, `ae`, `af`, `ag`, `al`, `am`, `ao`, `aq`, `ar`, `as`, `at`, `au`, `az`, `ba`, `bb`, `bd`, `be`, `bf`, `bg`, `bh`, `bi`, `bj`, `bn`, `bo`, `bq`, `br`, `bs`, `bt`, `bw`, `bz`, `ca`, `cc`, `cd`, `cf`, `cg`, `ch`, `ci`, `ck`, `cl`, `cm`, `cn`, `co`, `cr`, `cv`, `cw`, `cx`, `cy`, `cz`, `de`, `dj`, `dk`, `dm`, `do`, `dz`, `ec`, `ee`, `eg`, `er`, `es`, `et`, `fi`, `fj`, `fm`, `fr`, `ga`, `gb`, `gd`, `ge`, `gg`, `gh`, `gm`, `gn`, `gq`, `gr`, `gs`, `gt`, `gu`, `gw`, `gy`, `hm`, `hn`, `hr`, `ht`, `hu`, `id`, `ie`, `il`, `im`, `in`, `iq`, `is`, `it`, `je`, `jm`, `jo`, `jp`, `ke`, `kg`, `kh`, `ki`, `km`, `kn`, `kr`, `kw`, `kz`, `la`, `lb`, `lc`, `li`, `lk`, `lr`, `ls`, `lt`, `lu`, `lv`, `ly`, `ma`, `mc`, `md`, `me`, `mf`, `mg`, `mh`, `mk`, `ml`, `mm`, `mn`, `mp`, `mr`, `mt`, `mu`, `mv`, `mw`, `mx`, `my`, `mz`, `na`, `nc`, `ne`, `nf`, `ng`, `ni`, `nl`, `no`, `np`, `nr`, `nu`, `nz`, `om`, `pa`, `pe`, `pf`, `pg`, `ph`, `pk`, `pl`, `pm`, `pn`, `pt`, `pw`, `py`, `qa`, `ro`, `rs`, `rw`, `sa`, `sb`, `sc`, `se`, `sg`, `sh`, `si`, `sk`, `sl`, `sm`, `sn`, `so`, `sr`, `st`, `sv`, `sx`, `sz`, `td`, `tf`, `tg`, `th`, `tj`, `tk`, `tl`, `tm`, `tn`, `to`, `tr`, `tt`, `tv`, `tz`, `ua`, `ug`, `um`, `us`, `uy`, `uz`, `va`, `vc`, `ve`, `vn`, `vu`, `wf`, `ws`, `ye`, `za`, `zm`, `zw`. |
+| `currency` | string | no | ISO 4217 currency code for prices (e.g. USD, EUR, JPY; default USD). Default `"USD"`. |
+| `query` | string | yes | What to search for, usually a destination or landmark (e.g. hotels near times square new york). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/google_hotels.search.input.json",
+  "example": {
+    "query": "hotels near times square new york",
+    "country": "us",
+    "checkIn": "2027-04-13",
+    "checkOut": "2027-04-15"
+  },
+  "x-anyapi-example-days-ahead": {
+    "checkIn": 30,
+    "checkOut": 32
+  },
+  "title": "Google Hotels search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query",
+    "country",
+    "checkIn",
+    "checkOut"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What to search for, usually a destination or landmark (e.g. hotels near times square new york)."
+    },
+    "country": {
+      "type": "string",
+      "enum": [
+        "ad",
+        "ae",
+        "af",
+        "ag",
+        "al",
+        "am",
+        "ao",
+        "aq",
+        "ar",
+        "as",
+        "at",
+        "au",
+        "az",
+        "ba",
+        "bb",
+        "bd",
+        "be",
+        "bf",
+        "bg",
+        "bh",
+        "bi",
+        "bj",
+        "bn",
+        "bo",
+        "bq",
+        "br",
+        "bs",
+        "bt",
+        "bw",
+        "bz",
+        "ca",
+        "cc",
+        "cd",
+        "cf",
+        "cg",
+        "ch",
+        "ci",
+        "ck",
+        "cl",
+        "cm",
+        "cn",
+        "co",
+        "cr",
+        "cv",
+        "cw",
+        "cx",
+        "cy",
+        "cz",
+        "de",
+        "dj",
+        "dk",
+        "dm",
+        "do",
+        "dz",
+        "ec",
+        "ee",
+        "eg",
+        "er",
+        "es",
+        "et",
+        "fi",
+        "fj",
+        "fm",
+        "fr",
+        "ga",
+        "gb",
+        "gd",
+        "ge",
+        "gg",
+        "gh",
+        "gm",
+        "gn",
+        "gq",
+        "gr",
+        "gs",
+        "gt",
+        "gu",
+        "gw",
+        "gy",
+        "hm",
+        "hn",
+        "hr",
+        "ht",
+        "hu",
+        "id",
+        "ie",
+        "il",
+        "im",
+        "in",
+        "iq",
+        "is",
+        "it",
+        "je",
+        "jm",
+        "jo",
+        "jp",
+        "ke",
+        "kg",
+        "kh",
+        "ki",
+        "km",
+        "kn",
+        "kr",
+        "kw",
+        "kz",
+        "la",
+        "lb",
+        "lc",
+        "li",
+        "lk",
+        "lr",
+        "ls",
+        "lt",
+        "lu",
+        "lv",
+        "ly",
+        "ma",
+        "mc",
+        "md",
+        "me",
+        "mf",
+        "mg",
+        "mh",
+        "mk",
+        "ml",
+        "mm",
+        "mn",
+        "mp",
+        "mr",
+        "mt",
+        "mu",
+        "mv",
+        "mw",
+        "mx",
+        "my",
+        "mz",
+        "na",
+        "nc",
+        "ne",
+        "nf",
+        "ng",
+        "ni",
+        "nl",
+        "no",
+        "np",
+        "nr",
+        "nu",
+        "nz",
+        "om",
+        "pa",
+        "pe",
+        "pf",
+        "pg",
+        "ph",
+        "pk",
+        "pl",
+        "pm",
+        "pn",
+        "pt",
+        "pw",
+        "py",
+        "qa",
+        "ro",
+        "rs",
+        "rw",
+        "sa",
+        "sb",
+        "sc",
+        "se",
+        "sg",
+        "sh",
+        "si",
+        "sk",
+        "sl",
+        "sm",
+        "sn",
+        "so",
+        "sr",
+        "st",
+        "sv",
+        "sx",
+        "sz",
+        "td",
+        "tf",
+        "tg",
+        "th",
+        "tj",
+        "tk",
+        "tl",
+        "tm",
+        "tn",
+        "to",
+        "tr",
+        "tt",
+        "tv",
+        "tz",
+        "ua",
+        "ug",
+        "um",
+        "us",
+        "uy",
+        "uz",
+        "va",
+        "vc",
+        "ve",
+        "vn",
+        "vu",
+        "wf",
+        "ws",
+        "ye",
+        "za",
+        "zm",
+        "zw"
+      ],
+      "description": "Two-letter lowercase ISO 3166-1 country code of the destination (e.g. us, pt, jp). It must be the country the hotels are in: results are searched from that country."
+    },
+    "checkIn": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Check-in date in YYYY-MM-DD format (e.g. 2027-04-13). Today or later."
+    },
+    "checkOut": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Check-out date in YYYY-MM-DD format (e.g. 2027-04-15). After the check-in date."
+    },
+    "adults": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 2,
+      "description": "Number of adult guests (default 2)."
+    },
+    "childrenAges": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 17
+      },
+      "description": "Age of each child guest, one entry per child (e.g. [5, 8] for two children aged 5 and 8). Omit it when no children are staying."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "default": "USD",
+      "description": "ISO 4217 currency code for prices (e.g. USD, EUR, JPY; default USD)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Result payload, or null when nothing was found. |
+| `data.currency` | string | no | ISO 4217 currency code every price in this response is in. |
+| `data.hotels` | array | yes | Hotels matching the search, in Google's order. |
+| `data.hotels[].amenities` | array or null | no | Highlighted amenities (e.g. Free Wi-Fi, Parking), or null when unknown. |
+| `data.hotels[].description` | string or null | no | Short description of the hotel, or null when unknown. |
+| `data.hotels[].images` | array or null | no | Preview photo URLs of the hotel. |
+| `data.hotels[].latitude` | number or null | no | Latitude of the hotel. |
+| `data.hotels[].longitude` | number or null | no | Longitude of the hotel. |
+| `data.hotels[].name` | string | yes | Hotel name. |
+| `data.hotels[].pricePerNight` | number or null | no | Lowest nightly price for the requested dates and guests, in the response currency, or null when no price is offered. |
+| `data.hotels[].propertyToken` | string | yes | Google Hotels property ID. Pass it to google_hotels.details for this hotel's full record. |
+| `data.hotels[].rating` | number or null | no | Average guest rating out of 5, or null when the hotel has no ratings. |
+| `data.hotels[].reviewsCount` | integer or null | no | Number of guest reviews. |
+| `data.hotels[].stars` | integer or null | no | Hotel star class (1-5), or null when the property has none. |
+| `data.hotels[].totalPrice` | number or null | no | Lowest total price for the whole stay, in the response currency, or null when unknown. |
+| `found` | boolean | yes | Whether any hotels were found. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Result payload, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "currency": {
+              "description": "ISO 4217 currency code every price in this response is in. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "hotels": {
+              "description": "Hotels matching the search, in Google's order. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "amenities": {
+                    "description": "Highlighted amenities (e.g. Free Wi-Fi, Parking), or null when unknown.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "description": "Short description of the hotel, or null when unknown.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "images": {
+                    "description": "Preview photo URLs of the hotel.",
+                    "items": {
+                      "type": "string",
+                      "x-anyapi-domain": [
+                        "googleusercontent.com",
+                        "streetviewpixels-pa.googleapis.com"
+                      ]
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "latitude": {
+                    "description": "Latitude of the hotel. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "longitude": {
+                    "description": "Longitude of the hotel. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "name": {
+                    "description": "Hotel name.",
+                    "type": "string"
+                  },
+                  "pricePerNight": {
+                    "description": "Lowest nightly price for the requested dates and guests, in the response currency, or null when no price is offered. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "propertyToken": {
+                    "description": "Google Hotels property ID. Pass it to google_hotels.details for this hotel's full record.",
+                    "type": "string"
+                  },
+                  "rating": {
+                    "description": "Average guest rating out of 5, or null when the hotel has no ratings. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "reviewsCount": {
+                    "description": "Number of guest reviews. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "stars": {
+                    "description": "Hotel star class (1-5), or null when the property has none.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "totalPrice": {
+                    "description": "Lowest total price for the whole stay, in the response currency, or null when unknown.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "propertyToken",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "hotels"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "Whether any hotels were found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Google Hotels search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `currency`
+- `hotels`
+- `latitude`
+- `longitude`
+- `pricePerNight`
+- `rating`
+- `reviewsCount`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `hotels` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "hotels near times square new york",
+  "country": "us",
+  "checkIn": "2027-04-13",
+  "checkOut": "2027-04-15"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

@@ -9,14 +9,14 @@ This page is the seller-facing summary of one catalog API, `tiktok.hashtag_video
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$1.11 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
 | Field | Type | Required | What it means |
 | --- | --- | --- | --- |
 | `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of videos. |
-| `hashtag` | string | yes | TikTok hashtag to fetch videos for, without the # prefix (e.g. booktok). |
+| `hashtag` | string | yes | TikTok hashtag to fetch videos for, without the # prefix (e.g. booktok). Spaces are removed, since a hashtag cannot contain one. |
 | `limit` | integer | no | Requested page size (1-20, default 20). Some sources always return a whole page, which can contain more than 20 videos. When present, nextCursor continues after the whole page. |
 
 <Accordion title="Full input JSON Schema">
@@ -32,6 +32,9 @@ AnyAPI publishes this API from **$1.11 per 1,000 requests**. That is the price a
   "title": "TikTok hashtag videos input",
   "type": "object",
   "additionalProperties": false,
+  "x-anyapi-input-normalizers": {
+    "hashtag": "hashtag"
+  },
   "required": [
     "hashtag"
   ],
@@ -44,7 +47,7 @@ AnyAPI publishes this API from **$1.11 per 1,000 requests**. That is the price a
     },
     "hashtag": {
       "type": "string",
-      "description": "TikTok hashtag to fetch videos for, without the # prefix (e.g. booktok)."
+      "description": "TikTok hashtag to fetch videos for, without the # prefix (e.g. booktok). Spaces are removed, since a hashtag cannot contain one."
     },
     "cursor": {
       "type": "string",
@@ -87,7 +90,7 @@ AnyAPI publishes this API from **$1.11 per 1,000 requests**. That is the price a
 | `data.nextCursor` | string or null | no | Opaque cursor for the next page of videos, or null when there are no more. Pass it back as cursor to continue. |
 | `found` | boolean | yes | Whether any videos were returned for the hashtag. |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 

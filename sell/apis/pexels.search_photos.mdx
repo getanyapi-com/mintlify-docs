@@ -1,0 +1,360 @@
+---
+title: "Pexels Photo Search"
+description: "Sell pexels.search_photos on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Pexels for free stock photos by keyword. Returns image URLs in several sizes, dimensions, alt text, the photographer's name and profile, and the photo's Pexels page.
+
+This page is the seller-facing summary of one catalog API, `pexels.search_photos`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `limit` | integer | no | Maximum number of photos to return (1-20, default 20). You are billed per photo returned, so a lower limit costs less. |
+| `minHeight` | integer | no | Only return photos at least this many pixels tall. |
+| `minWidth` | integer | no | Only return photos at least this many pixels wide. |
+| `orientation` | string | no | Only return photos with this orientation. Omit for any orientation. One of: `landscape`, `portrait`, `square`. |
+| `peopleCount` | string | no | Only return photos showing this many people: "0" for none, "1" or "2". Omit for any number. One of: `0`, `1`, `2`. |
+| `query` | string | yes | Keyword or phrase to search Pexels photos for, e.g. "coffee" or "city skyline". |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/pexels.search_photos.input.json",
+  "example": {
+    "query": "coffee",
+    "limit": 2
+  },
+  "title": "Pexels Photo Search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Keyword or phrase to search Pexels photos for, e.g. \"coffee\" or \"city skyline\"."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Maximum number of photos to return (1-20, default 20). You are billed per photo returned, so a lower limit costs less."
+    },
+    "orientation": {
+      "type": "string",
+      "enum": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "description": "Only return photos with this orientation. Omit for any orientation."
+    },
+    "peopleCount": {
+      "type": "string",
+      "enum": [
+        "0",
+        "1",
+        "2"
+      ],
+      "description": "Only return photos showing this many people: \"0\" for none, \"1\" or \"2\". Omit for any number."
+    },
+    "minWidth": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Only return photos at least this many pixels wide."
+    },
+    "minHeight": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Only return photos at least this many pixels tall."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.photos` | array | yes | Free Pexels photos matching the keyword, in Pexels' relevance order. |
+| `data.photos[].alt` | string | no | Alt text describing the photo. |
+| `data.photos[].color` | string | no | Dominant color as a hex code, e.g. "#918c79". |
+| `data.photos[].colors` | array | no | Palette of the photo's main colors as hex codes. |
+| `data.photos[].createdUtc` | number or null | no | When the photo was uploaded. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.photos[].downloadUrl` | string | no | Direct download URL for the full-quality file. |
+| `data.photos[].height` | integer | no | Original height in pixels. |
+| `data.photos[].id` | string | yes | Photo id on the source site. |
+| `data.photos[].image` | string | yes | Display-size image URL, 1440 px wide. The query parameters set the size, so keep the URL intact. |
+| `data.photos[].imageMedium` | string | no | Medium image URL, 750 px wide. |
+| `data.photos[].imageOriginal` | string | no | Full-resolution original image URL. |
+| `data.photos[].license` | string | no | License the photo is published under. "Pexels" means the Pexels License: free to use, attribution appreciated but not required. |
+| `data.photos[].orientation` | string | no | landscape, portrait, or square. |
+| `data.photos[].photographer` | string | no | Photographer's display name, for attribution. |
+| `data.photos[].photographerAvatarUrl` | string | no | Photographer's profile picture URL. |
+| `data.photos[].photographerInstagramUsername` | string | no | Photographer's Instagram username, when they list one on Pexels. |
+| `data.photos[].photographerLocation` | string | no | Photographer's location as they state it on Pexels, when they list one. |
+| `data.photos[].photographerUrl` | string | no | Photographer's Pexels profile page, for attribution. |
+| `data.photos[].photographerUsername` | string | no | Photographer's Pexels handle, without the leading @. |
+| `data.photos[].publishedUtc` | number or null | no | When Pexels published the photo. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.photos[].tags` | array | no | Pexels' tags for the photo. |
+| `data.photos[].thumbnail` | string | no | Thumbnail image URL, 130 px tall. |
+| `data.photos[].title` | string | no | Photo title set by the photographer. |
+| `data.photos[].url` | string | yes | The photo's page on pexels.com. |
+| `data.photos[].width` | integer | no | Original width in pixels. |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "photos": {
+              "description": "Free Pexels photos matching the keyword, in Pexels' relevance order.",
+              "items": {
+                "properties": {
+                  "alt": {
+                    "description": "Alt text describing the photo. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "color": {
+                    "description": "Dominant color as a hex code, e.g. \"#918c79\".",
+                    "type": "string"
+                  },
+                  "colors": {
+                    "description": "Palette of the photo's main colors as hex codes.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "createdUtc": {
+                    "description": "When the photo was uploaded. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "downloadUrl": {
+                    "description": "Direct download URL for the full-quality file.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.pexels.com"
+                  },
+                  "height": {
+                    "description": "Original height in pixels. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Photo id on the source site. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Display-size image URL, 1440 px wide. The query parameters set the size, so keep the URL intact. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.pexels.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "imageMedium": {
+                    "description": "Medium image URL, 750 px wide.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.pexels.com"
+                  },
+                  "imageOriginal": {
+                    "description": "Full-resolution original image URL. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.pexels.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "license": {
+                    "description": "License the photo is published under. \"Pexels\" means the Pexels License: free to use, attribution appreciated but not required. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "orientation": {
+                    "description": "landscape, portrait, or square.",
+                    "type": "string"
+                  },
+                  "photographer": {
+                    "description": "Photographer's display name, for attribution. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "photographerAvatarUrl": {
+                    "description": "Photographer's profile picture URL.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "images.pexels.com",
+                      "gravatar.com"
+                    ]
+                  },
+                  "photographerInstagramUsername": {
+                    "description": "Photographer's Instagram username, when they list one on Pexels.",
+                    "type": "string"
+                  },
+                  "photographerLocation": {
+                    "description": "Photographer's location as they state it on Pexels, when they list one.",
+                    "type": "string"
+                  },
+                  "photographerUrl": {
+                    "description": "Photographer's Pexels profile page, for attribution. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "pexels.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "photographerUsername": {
+                    "description": "Photographer's Pexels handle, without the leading @.",
+                    "type": "string"
+                  },
+                  "publishedUtc": {
+                    "description": "When Pexels published the photo. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "tags": {
+                    "description": "Pexels' tags for the photo.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "thumbnail": {
+                    "description": "Thumbnail image URL, 130 px tall.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.pexels.com"
+                  },
+                  "title": {
+                    "description": "Photo title set by the photographer.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "The photo's page on pexels.com. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "pexels.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "width": {
+                    "description": "Original width in pixels. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "image"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "photos"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Pexels Photo Search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `alt`
+- `height`
+- `id`
+- `image`
+- `imageOriginal`
+- `license`
+- `photographer`
+- `photographerUrl`
+- `url`
+- `width`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `photos` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "coffee",
+  "limit": 2
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
