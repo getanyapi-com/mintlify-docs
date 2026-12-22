@@ -15,6 +15,10 @@ up to its price cap. Customers pay that rate unless a [page price](#page-prices)
 [free answer](#the-commission-split) applies. A price
 between two steps, such as $1.005, is refused with a 400 that names the two nearest prices
 ($1.00 and $1.01); it is never rounded.
+
+Some APIs, such as Pexels and Unsplash photo search, also let you [price per
+result](#price-per-result).
+
 Each request goes to the cheapest source on the API first, whoever runs it, up to each
 endpoint's capacity. Price below another source and you are ahead of it on price at current
 prices, though only a qualified endpoint may list below the API's lowest price (below).
@@ -64,6 +68,27 @@ endpoint's page says when the record completes. While AnyAPI's uptime records fo
 days have gaps, it does not judge an endpoint on them: an endpoint is neither raised nor let
 below the lowest price for that time.
 
+### Price per result
+
+`GET /v1/operator/sellable-apis` lists the units each API takes a price in as `priceUnits`.
+Where that includes `record`, you can set your price per 1,000 results you return instead of
+per 1,000 requests:
+
+```json
+{"unit": "record", "usdPer1kUnits": 2.5}
+```
+
+- **You're paid for each result you return**, up to the number the request asked for. There is
+  no extra fee per request.
+- **Customers' requests are ordered by what each one costs.** A price per result can put you
+  first on small requests even where another source is cheaper on a full page.
+- **The price cap and the [lowest price](#the-lowest-price) hold for the largest request.** Your
+  price times the most results one request can return must fall between them. The seller earnings
+  calculator shows the range per 1,000 results.
+- **An endpoint you already have can switch** with a [price change](#changing-your-price). It
+  keeps its status and its progress. The switch takes effect at once, or after 50 hours if any
+  request size would cost customers more than today.
+
 ### Page prices
 
 On a [cursor API](/pagination), an endpoint with `paging: "pages"` can offer two discounts.
@@ -86,8 +111,8 @@ Change it from the endpoint's page in the
 [dashboard](https://getanyapi.com/dashboard/sell/endpoints), or with
 `POST /v1/operator/endpoints/{id}/price` and the new price per 1,000 requests:
 `{"unit": "request", "usdPer1kUnits": 4.5}`. Each endpoint reports its price as
-`priceUnit` and `priceUsdPer1kUnits`, and a scheduled increase as
-`pendingPriceUsdPer1kUnits`.
+`priceUnit` and `priceUsdPer1kUnits`, a scheduled increase as `pendingPriceUnit` and
+`pendingPriceUsdPer1kUnits`, and the units you can choose from as `priceUnits`.
 
 To change a page price, send just that field to the same endpoint, for example
 `{"singlePagePrice":{"unit":"request","usdPer1kUnits":0.14}}`. To clear a discount,
