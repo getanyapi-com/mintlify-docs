@@ -34,8 +34,8 @@ AnyAPI rejects these combinations with HTTP 400 before charging you.
 ## Follow a cursor
 
 Omit `pages` and pass `output.data.nextCursor` back as `cursor` until there is no next cursor.
-These `instagram.followers` examples use `fullCoverage: true` on every call because the
-default returns only one page. This option costs more per page.
+These examples walk the followers of an account with `instagram.followers`. Verified accounts
+usually return only one page of followers, so `nextCursor` is empty after it.
 
 <CodeGroup>
 ```python python
@@ -47,7 +47,7 @@ HEADERS = {"X-API-Key": "YOUR_ANYAPI_KEY"}
 def all_followers(username):
     results, cursor = [], None
     while True:
-        body = {"username": username, "fullCoverage": True}
+        body = {"username": username}
         if cursor:
             body["cursor"] = cursor
         data = requests.post(URL, headers=HEADERS, json=body).json()["output"]["data"]
@@ -65,7 +65,7 @@ async function allFollowers(username) {
   const results = [];
   let cursor = null;
   do {
-    const body = { username, fullCoverage: true, ...(cursor && { cursor }) };
+    const body = { username, ...(cursor && { cursor }) };
     const res = await fetch(URL, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
     const { data } = (await res.json()).output;
     results.push(...data.items);
@@ -79,12 +79,12 @@ async function allFollowers(username) {
 # First page
 curl -s https://api.getanyapi.com/v1/run/instagram.followers \
   -H "X-API-Key: YOUR_ANYAPI_KEY" -H "Content-Type: application/json" \
-  -d '{"username":"natgeo","fullCoverage":true}'
+  -d '{"username":"ACCOUNT_USERNAME"}'
 
 # Next page: pass the nextCursor from the previous response back as cursor
 curl -s https://api.getanyapi.com/v1/run/instagram.followers \
   -H "X-API-Key: YOUR_ANYAPI_KEY" -H "Content-Type: application/json" \
-  -d '{"username":"natgeo","fullCoverage":true,"cursor":"PASTE_nextCursor_HERE"}'
+  -d '{"username":"ACCOUNT_USERNAME","cursor":"PASTE_nextCursor_HERE"}'
 ```
 </CodeGroup>
 
