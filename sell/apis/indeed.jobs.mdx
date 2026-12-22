@@ -1,0 +1,341 @@
+---
+title: "Indeed Jobs"
+description: "Sell indeed.jobs on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search job listings on Indeed by keyword, location, and country: title, company, salary, and description, up to 100 jobs per call.
+
+This page is the seller-facing summary of one catalog API, `indeed.jobs`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `country` | string | no | Two-letter country site code (e.g. us, uk, de). Outside the US, salary may be null even when the Indeed listing shows pay. Default `"us"`. |
+| `limit` | integer | no | Maximum number of results to return (1-100, default 20). |
+| `location` | string | no | City, state, zip, or 'remote'. |
+| `postedLimit` | string | no | Only return jobs posted within this window: 24h (past day) or week (past 7 days). Omit for all dates. One of: `24h`, `week`. |
+| `query` | string | yes | Job search keywords (e.g. software engineer). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/indeed.jobs.input.json",
+  "example": {
+    "query": "data analyst",
+    "location": "Austin, TX",
+    "limit": 3
+  },
+  "title": "Indeed Jobs input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Maximum number of results to return (1-100, default 20)."
+    },
+    "query": {
+      "type": "string",
+      "description": "Job search keywords (e.g. software engineer)."
+    },
+    "location": {
+      "type": "string",
+      "description": "City, state, zip, or 'remote'."
+    },
+    "country": {
+      "type": "string",
+      "description": "Two-letter country site code (e.g. us, uk, de). Outside the US, salary may be null even when the Indeed listing shows pay.",
+      "default": "us"
+    },
+    "postedLimit": {
+      "type": "string",
+      "enum": [
+        "24h",
+        "week"
+      ],
+      "description": "Only return jobs posted within this window: 24h (past day) or week (past 7 days). Omit for all dates."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.items` | array | yes | Job listing records: title, employer, location, salary when available, job type, posting date, and description. |
+| `data.items[].admin2Code` | string | no | Second-level administrative division code (county) for the job location. |
+| `data.items[].applyUrl` | string | no | External URL that starts the application, usually the employer's own tracking system. |
+| `data.items[].city` | string | no |  |
+| `data.items[].company` | string | no |  |
+| `data.items[].companyDescription` | string | no | Short employer description as Indeed publishes it. |
+| `data.items[].companyRevenue` | string | no | Employer revenue band as Indeed words it. |
+| `data.items[].companySize` | string | no | Employer headcount band as Indeed words it (e.g. "501 to 1,000"). |
+| `data.items[].companyUrl` | string | no | Indeed company page URL for the employer. |
+| `data.items[].companyWebsite` | string | no | Employer's own website. |
+| `data.items[].country` | string | no |  |
+| `data.items[].datePublished` | string | no | ISO 8601 publish date. |
+| `data.items[].description` | string | no | Plain-text job description. |
+| `data.items[].discoveredUtc` | number | no | UTC epoch timestamp in seconds (Unix time) when the listing appeared on Indeed. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].expired` | boolean | no |  |
+| `data.items[].jobId` | string | yes | Indeed job key. |
+| `data.items[].language` | string | no | Language code of the posting, e.g. en. |
+| `data.items[].latitude` | number | no | Latitude of the job location. |
+| `data.items[].logoUrl` | string | no | Employer logo image URL. |
+| `data.items[].longitude` | number | no | Longitude of the job location. |
+| `data.items[].postalCode` | string | no |  |
+| `data.items[].rating` | number | no | Employer star rating on Indeed. |
+| `data.items[].reviewCount` | integer | no | Number of employer reviews on Indeed. |
+| `data.items[].salaryCurrency` | string | no |  |
+| `data.items[].salaryMax` | number or null | no | Outside the US, salary may be null even when the Indeed listing shows pay. |
+| `data.items[].salaryMin` | number or null | no | Outside the US, salary may be null even when the Indeed listing shows pay. |
+| `data.items[].salaryUnit` | string | no | Salary period, e.g. YEAR or HOUR. |
+| `data.items[].state` | string | no |  |
+| `data.items[].streetAddress` | string | no | Street address of the job location. |
+| `data.items[].title` | string | yes |  |
+| `data.items[].url` | string | yes | Indeed job posting URL. |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Job listing records: title, employer, location, salary when available, job type, posting date, and description. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "admin2Code": {
+                    "description": "Second-level administrative division code (county) for the job location.",
+                    "type": "string"
+                  },
+                  "applyUrl": {
+                    "description": "External URL that starts the application, usually the employer's own tracking system.",
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "companyDescription": {
+                    "description": "Short employer description as Indeed publishes it.",
+                    "type": "string"
+                  },
+                  "companyRevenue": {
+                    "description": "Employer revenue band as Indeed words it.",
+                    "type": "string"
+                  },
+                  "companySize": {
+                    "description": "Employer headcount band as Indeed words it (e.g. \"501 to 1,000\").",
+                    "type": "string"
+                  },
+                  "companyUrl": {
+                    "description": "Indeed company page URL for the employer.",
+                    "type": "string",
+                    "x-anyapi-domain": "indeed.com"
+                  },
+                  "companyWebsite": {
+                    "description": "Employer's own website.",
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "datePublished": {
+                    "description": "ISO 8601 publish date.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "Plain-text job description.",
+                    "type": "string"
+                  },
+                  "discoveredUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) when the listing appeared on Indeed. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "expired": {
+                    "type": "boolean"
+                  },
+                  "jobId": {
+                    "description": "Indeed job key. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "language": {
+                    "description": "Language code of the posting, e.g. en.",
+                    "type": "string"
+                  },
+                  "latitude": {
+                    "description": "Latitude of the job location.",
+                    "type": "number"
+                  },
+                  "logoUrl": {
+                    "description": "Employer logo image URL.",
+                    "type": "string",
+                    "x-anyapi-domain": "d2q79iu7y748jz.cloudfront.net"
+                  },
+                  "longitude": {
+                    "description": "Longitude of the job location.",
+                    "type": "number"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "description": "Employer star rating on Indeed.",
+                    "type": "number"
+                  },
+                  "reviewCount": {
+                    "description": "Number of employer reviews on Indeed.",
+                    "type": "integer"
+                  },
+                  "salaryCurrency": {
+                    "type": "string"
+                  },
+                  "salaryMax": {
+                    "description": "Outside the US, salary may be null even when the Indeed listing shows pay.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "salaryMin": {
+                    "description": "Outside the US, salary may be null even when the Indeed listing shows pay.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "salaryUnit": {
+                    "description": "Salary period, e.g. YEAR or HOUR.",
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "streetAddress": {
+                    "description": "Street address of the job location.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Indeed job posting URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "indeed.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "jobId",
+                  "title",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Indeed Jobs output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `company`
+- `items`
+- `jobId`
+- `title`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "data analyst",
+  "location": "Austin, TX",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

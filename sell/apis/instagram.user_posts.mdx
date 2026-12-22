@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.user_posts
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.28 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
@@ -58,6 +58,7 @@ AnyAPI publishes this API from **$0.28 per 1,000 requests**. That is the price a
 | `data` | null or object | yes |  |
 | `data.nextCursor` | string or null | yes | Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue. |
 | `data.posts` | array | yes |  |
+| `data.posts[].altText` | string or null | no | Instagram's generated accessibility description of the media. Absent or null when the serving source does not report it. |
 | `data.posts[].audioId` | string or null | no | Instagram audio id of the post's sound, licensed track or original audio, the audioId instagram.audio_reels takes to list other reels using it. Absent when the post has no sound. Null when the serving source does not report it. |
 | `data.posts[].avatarUrl` | string | no | Profile picture URL of the posting account. |
 | `data.posts[].caption` | string | yes |  |
@@ -100,6 +101,7 @@ AnyAPI publishes this API from **$0.28 per 1,000 requests**. That is the price a
 | `data.posts[].taggedUsers[].displayName` | string | no | Account display name. |
 | `data.posts[].taggedUsers[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.posts[].taggedUsers[].username` | string | yes | Instagram username without the leading @. |
+| `data.posts[].taggedUsers[].verified` | boolean or null | no | Whether the account carries Instagram's verified badge. Absent or null when the serving source does not report it. |
 | `data.posts[].url` | string | yes |  |
 | `data.posts[].userId` | string or null | no | Instagram user id of the posting account. Null when the serving source does not report it. |
 | `data.posts[].username` | string | yes | Username of the account that posted. A profile feed includes collaborator posts, so this is not always the requested handle. |
@@ -107,7 +109,7 @@ AnyAPI publishes this API from **$0.28 per 1,000 requests**. That is the price a
 | `data.posts[].views` | integer | no | Instagram's own play count for the post, without the Facebook plays of a cross-posted reel. This is not the view count Instagram's app shows, which can be much smaller; instagram.post returns that figure as displayedViews. Present on video posts and reels only. |
 | `found` | boolean | yes |  |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 
@@ -134,6 +136,13 @@ Extra fields are kept, missing declared fields fail.
               "description": "Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "altText": {
+                    "description": "Instagram's generated accessibility description of the media. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "audioId": {
                     "description": "Instagram audio id of the post's sound, licensed track or original audio, the audioId instagram.audio_reels takes to list other reels using it. Absent when the post has no sound. Null when the serving source does not report it.",
                     "type": [
@@ -398,6 +407,13 @@ Extra fields are kept, missing declared fields fail.
                         "username": {
                           "description": "Instagram username without the leading @.",
                           "type": "string"
+                        },
+                        "verified": {
+                          "description": "Whether the account carries Instagram's verified badge. Absent or null when the serving source does not report it.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         }
                       },
                       "required": [

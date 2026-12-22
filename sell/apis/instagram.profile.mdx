@@ -9,7 +9,7 @@ This page is the seller-facing summary of one catalog API, `instagram.profile`. 
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
@@ -66,6 +66,7 @@ AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a
 | `data.highlightsCount` | integer or null | no | Number of story highlights pinned on the profile. Null when this source does not report it. |
 | `data.isBusiness` | boolean or null | no | Whether Instagram flags the account as a business account. Null when the serving source does not report it; name isBusiness in requireFields to get it. |
 | `data.latestPosts` | array | no | The account's most recent posts, up to about 12. Best-effort: returned when you name latestPosts in requireFields, or whenever the serving source has them, and absent otherwise. Each post has the same fields as instagram.user_posts returns, except that verified, likes, comments and createdUtc are absent when the source does not report them. Empty when the account is private or has not posted. |
+| `data.latestPosts[].altText` | string or null | no | Instagram's generated accessibility description of the media. Absent or null when the serving source does not report it. |
 | `data.latestPosts[].audioId` | string or null | no | Instagram audio id of the post's sound, licensed track or original audio, the audioId instagram.audio_reels takes to list other reels using it. Absent when the post has no sound. Null when the serving source does not report it. |
 | `data.latestPosts[].avatarUrl` | string | no | Profile picture URL of the posting account. |
 | `data.latestPosts[].caption` | string | yes |  |
@@ -108,6 +109,7 @@ AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a
 | `data.latestPosts[].taggedUsers[].displayName` | string | no | Account display name. |
 | `data.latestPosts[].taggedUsers[].userId` | string | no | Instagram's numeric account id, as a string. |
 | `data.latestPosts[].taggedUsers[].username` | string | yes | Instagram username without the leading @. |
+| `data.latestPosts[].taggedUsers[].verified` | boolean or null | no | Whether the account carries Instagram's verified badge. Absent or null when the serving source does not report it. |
 | `data.latestPosts[].url` | string | yes |  |
 | `data.latestPosts[].userId` | string or null | no | Instagram user id of the posting account. Null when the serving source does not report it. |
 | `data.latestPosts[].username` | string | yes | Username of the account that posted. A profile feed includes collaborator posts, so this is not always the requested handle. |
@@ -119,7 +121,7 @@ AnyAPI publishes this API from **$0.34 per 1,000 requests**. That is the price a
 | `data.verified` | boolean | yes | Whether the account carries Instagram's verified badge. |
 | `found` | boolean | yes |  |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 
@@ -221,6 +223,13 @@ Extra fields are kept, missing declared fields fail.
               "description": "The account's most recent posts, up to about 12. Best-effort: returned when you name latestPosts in requireFields, or whenever the serving source has them, and absent otherwise. Each post has the same fields as instagram.user_posts returns, except that verified, likes, comments and createdUtc are absent when the source does not report them. Empty when the account is private or has not posted.",
               "items": {
                 "properties": {
+                  "altText": {
+                    "description": "Instagram's generated accessibility description of the media. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "audioId": {
                     "description": "Instagram audio id of the post's sound, licensed track or original audio, the audioId instagram.audio_reels takes to list other reels using it. Absent when the post has no sound. Null when the serving source does not report it.",
                     "type": [
@@ -477,6 +486,13 @@ Extra fields are kept, missing declared fields fail.
                         "username": {
                           "description": "Instagram username without the leading @.",
                           "type": "string"
+                        },
+                        "verified": {
+                          "description": "Whether the account carries Instagram's verified badge. Absent or null when the serving source does not report it.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         }
                       },
                       "required": [

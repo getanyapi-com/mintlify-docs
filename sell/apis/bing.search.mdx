@@ -1,0 +1,314 @@
+---
+title: "Bing Search"
+description: "Sell bing.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Run a Bing web search and get the ranked organic results (title, URL, snippet, position, display URL, domain) plus Bing's related searches as clean JSON. Returns up to 10 results per call; pick the country Bing searches from.
+
+This page is the seller-facing summary of one catalog API, `bing.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `country` | string | no | ISO-3166 alpha-2 country Bing searches from, e.g. US, GB, DE. Bing ranks and localizes results for that country and its main language. Common countries are served by every source; a country only some sources cover is served by those, and one no source covers is refused with no charge. Default `"US"`. |
+| `limit` | integer | no | Maximum number of organic results to return (1-10, default 10). Bing serves about 10 organic results per page, and some queries carry fewer. Default `10`. |
+| `query` | string | yes | The Bing search query. |
+| `safeSearch` | string | no | How strictly adult content is filtered out of the results: off applies no filter, moderate (the default) applies the search engine's standard filter, and strict filters the most. A stricter level can return fewer results. A source that cannot apply the level you ask for is skipped. One of: `off`, `moderate`, `strict`. Default `"moderate"`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/bing.search.input.json",
+  "example": {
+    "query": "best espresso machines",
+    "country": "US",
+    "limit": 10
+  },
+  "title": "Bing Search input",
+  "type": "object",
+  "additionalProperties": false,
+  "x-aliases": {
+    "q": "query"
+  },
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The Bing search query."
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "default": "US",
+      "description": "ISO-3166 alpha-2 country Bing searches from, e.g. US, GB, DE. Bing ranks and localizes results for that country and its main language. Common countries are served by every source; a country only some sources cover is served by those, and one no source covers is refused with no charge."
+    },
+    "safeSearch": {
+      "type": "string",
+      "enum": [
+        "off",
+        "moderate",
+        "strict"
+      ],
+      "default": "moderate",
+      "description": "How strictly adult content is filtered out of the results: off applies no filter, moderate (the default) applies the search engine's standard filter, and strict filters the most. A stricter level can return fewer results. A source that cannot apply the level you ask for is skipped."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 10,
+      "description": "Maximum number of organic results to return (1-10, default 10). Bing serves about 10 organic results per page, and some queries carry fewer."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The organic results and related searches, or null when Bing returned none. |
+| `data.items` | array | yes | Organic results in Bing's ranked order. Ads are not included. |
+| `data.items[].displayUrl` | string or null | yes | The URL as Bing displays it under the title, e.g. a host or a breadcrumb path. Its format differs by source. null when the source did not send one. |
+| `data.items[].domain` | string or null | yes | Host of the result URL without a leading www., e.g. seriouseats.com. |
+| `data.items[].position` | integer | yes | 1-based rank of the result on the page. |
+| `data.items[].publishedUtc` | integer or null | yes | Page date Bing shows for the result. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. null when Bing shows no date or the source that answered cannot report it. |
+| `data.items[].siteName` | string or null | yes | Site name Bing shows beside the result, e.g. Serious Eats. null means the source that answered cannot report it. |
+| `data.items[].snippet` | string | no | Text excerpt Bing shows under the result, often led by the page date. |
+| `data.items[].title` | string | yes | Result title as Bing shows it. |
+| `data.items[].url` | string | yes | Destination URL of the result. |
+| `data.peopleAlsoAsk` | array or null | yes | Bing's People also ask questions with the answer it shows. An empty array means Bing showed none; null means the source that answered cannot report them. |
+| `data.peopleAlsoAsk[].answer` | string or null | no | The answer Bing shows under the question, null when it shows none. |
+| `data.peopleAlsoAsk[].question` | string | yes | The question. |
+| `data.peopleAlsoAsk[].title` | string or null | no | Title of the page the answer is taken from, null when Bing names none. |
+| `data.peopleAlsoAsk[].url` | string or null | no | URL of the page the answer is taken from, null when Bing links none. |
+| `data.query` | string | yes | The query Bing searched. |
+| `data.relatedSearches` | array or null | yes | Bing's related searches for the query. An empty array means Bing showed none; null means the source that answered cannot report them. |
+| `found` | boolean | yes | Whether Bing returned organic results for the query. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The organic results and related searches, or null when Bing returned none.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Organic results in Bing's ranked order. Ads are not included. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "displayUrl": {
+                    "description": "The URL as Bing displays it under the title, e.g. a host or a breadcrumb path. Its format differs by source. null when the source did not send one.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "domain": {
+                    "description": "Host of the result URL without a leading www., e.g. seriouseats.com.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "position": {
+                    "description": "1-based rank of the result on the page. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "publishedUtc": {
+                    "description": "Page date Bing shows for the result. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. null when Bing shows no date or the source that answered cannot report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "siteName": {
+                    "description": "Site name Bing shows beside the result, e.g. Serious Eats. null means the source that answered cannot report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "snippet": {
+                    "description": "Text excerpt Bing shows under the result, often led by the page date. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Result title as Bing shows it. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Destination URL of the result. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "position",
+                  "title",
+                  "url",
+                  "displayUrl",
+                  "domain",
+                  "siteName",
+                  "publishedUtc"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "peopleAlsoAsk": {
+              "description": "Bing's People also ask questions with the answer it shows. An empty array means Bing showed none; null means the source that answered cannot report them.",
+              "items": {
+                "properties": {
+                  "answer": {
+                    "description": "The answer Bing shows under the question, null when it shows none.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "question": {
+                    "description": "The question.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Title of the page the answer is taken from, null when Bing names none.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "URL of the page the answer is taken from, null when Bing links none.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "query": {
+              "description": "The query Bing searched.",
+              "type": "string"
+            },
+            "relatedSearches": {
+              "description": "Bing's related searches for the query. An empty array means Bing showed none; null means the source that answered cannot report them.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "query",
+            "items",
+            "relatedSearches",
+            "peopleAlsoAsk"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "Whether Bing returned organic results for the query.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Bing Search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `items`
+- `position`
+- `snippet`
+- `title`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "best espresso machines",
+  "country": "US",
+  "limit": 10
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

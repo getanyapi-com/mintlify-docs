@@ -1,0 +1,372 @@
+---
+title: "Facebook Marketplace"
+description: "Sell facebook.marketplace on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Facebook Marketplace listings by keyword near a location, filter by price, condition, delivery, recency, and availability, and get title, price, location, and image as normalized JSON.
+
+This page is the seller-facing summary of one catalog API, `facebook.marketplace`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `availability` | string | no | Filter by availability: available (default), sold, or all (e.g. sold). One of: `available`, `sold`, `all`. |
+| `condition` | string | no | Only return listings in this condition (e.g. used_good). One of: `new`, `used_like_new`, `used_good`, `used_fair`. |
+| `cursor` | string | no | Pagination cursor from a previous response to fetch the next page. |
+| `dateListed` | string | no | Only return listings posted within this window (e.g. last_7_days). One of: `all`, `last_24_hours`, `last_7_days`, `last_30_days`. |
+| `deliveryMethod` | string | no | Only return listings offering this delivery method (e.g. shipping). One of: `all`, `local_pickup`, `shipping`. |
+| `lat` | string | yes | Latitude of the search location (e.g. '30.2677'). |
+| `lng` | string | yes | Longitude of the search location (e.g. '-97.7475'). |
+| `priceMax` | integer | no | Maximum listing price in whole currency units, e.g. 500 for $500. Facebook may mix in a few suggested listings outside the range. |
+| `priceMin` | integer | no | Minimum listing price in whole currency units, e.g. 100 for $100. Facebook may mix in a few suggested listings outside the range. |
+| `query` | string | yes | Search keyword for Marketplace listings (e.g. 'bike'). |
+| `sort` | string | no | Sort order for the returned listings (e.g. price_ascend). One of: `suggested`, `distance_ascend`, `creation_time_descend`, `price_ascend`, `price_descend`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.marketplace.input.json",
+  "example": {
+    "query": "bike",
+    "lat": "30.2677",
+    "lng": "-97.7475",
+    "priceMin": 100,
+    "priceMax": 500
+  },
+  "title": "Facebook Marketplace input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query",
+    "lat",
+    "lng"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Search keyword for Marketplace listings (e.g. 'bike')."
+    },
+    "lat": {
+      "type": "string",
+      "description": "Latitude of the search location (e.g. '30.2677')."
+    },
+    "lng": {
+      "type": "string",
+      "description": "Longitude of the search location (e.g. '-97.7475')."
+    },
+    "sort": {
+      "type": "string",
+      "enum": [
+        "suggested",
+        "distance_ascend",
+        "creation_time_descend",
+        "price_ascend",
+        "price_descend"
+      ],
+      "description": "Sort order for the returned listings (e.g. price_ascend)."
+    },
+    "priceMin": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum listing price in whole currency units, e.g. 100 for $100. Facebook may mix in a few suggested listings outside the range."
+    },
+    "priceMax": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Maximum listing price in whole currency units, e.g. 500 for $500. Facebook may mix in a few suggested listings outside the range."
+    },
+    "deliveryMethod": {
+      "type": "string",
+      "enum": [
+        "all",
+        "local_pickup",
+        "shipping"
+      ],
+      "description": "Only return listings offering this delivery method (e.g. shipping)."
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "new",
+        "used_like_new",
+        "used_good",
+        "used_fair"
+      ],
+      "description": "Only return listings in this condition (e.g. used_good)."
+    },
+    "dateListed": {
+      "type": "string",
+      "enum": [
+        "all",
+        "last_24_hours",
+        "last_7_days",
+        "last_30_days"
+      ],
+      "description": "Only return listings posted within this window (e.g. last_7_days)."
+    },
+    "availability": {
+      "type": "string",
+      "enum": [
+        "available",
+        "sold",
+        "all"
+      ],
+      "description": "Filter by availability: available (default), sold, or all (e.g. sold)."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response to fetch the next page."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.hasNextPage` | boolean | yes |  |
+| `data.listings` | array | yes |  |
+| `data.listings[].categoryId` | string | no | Numeric Facebook Marketplace category id, as a string. |
+| `data.listings[].city` | string | no | City the listing is located in. |
+| `data.listings[].cityPageId` | string | no | Numeric Facebook id of the city page, as a string. |
+| `data.listings[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) the listing was created. Multiply by 1000 for a JS Date in milliseconds. Null when the source does not report it. |
+| `data.listings[].deliveryTypes` | array | no | Delivery options the seller offers, e.g. "IN_PERSON" or "SHIPPING". |
+| `data.listings[].id` | string | yes |  |
+| `data.listings[].isHidden` | boolean | no | Whether the listing is hidden. |
+| `data.listings[].isLive` | boolean | no | Whether the listing is currently live. |
+| `data.listings[].isPending` | boolean | no | Whether the listing is marked pending. |
+| `data.listings[].isSold` | boolean | yes |  |
+| `data.listings[].listingDateText` | string | no | Human-readable listing age Facebook shows, e.g. "Listed 2 weeks ago". |
+| `data.listings[].locationName` | string | yes |  |
+| `data.listings[].photoId` | string | no | Numeric Facebook id of the listing's primary photo, as a string. |
+| `data.listings[].photoUrl` | string | yes |  |
+| `data.listings[].priceAmount` | number | yes |  |
+| `data.listings[].priceFormatted` | string | yes |  |
+| `data.listings[].state` | string | no | State or region the listing is located in. |
+| `data.listings[].title` | string | yes |  |
+| `data.listings[].url` | string | yes |  |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of listings, or null when this lane has no more. Pass it back as cursor to continue. |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "listings": {
+              "items": {
+                "properties": {
+                  "categoryId": {
+                    "description": "Numeric Facebook Marketplace category id, as a string.",
+                    "type": "string"
+                  },
+                  "city": {
+                    "description": "City the listing is located in.",
+                    "type": "string"
+                  },
+                  "cityPageId": {
+                    "description": "Numeric Facebook id of the city page, as a string.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) the listing was created. Multiply by 1000 for a JS Date in milliseconds. Null when the source does not report it.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "deliveryTypes": {
+                    "description": "Delivery options the seller offers, e.g. \"IN_PERSON\" or \"SHIPPING\".",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "isHidden": {
+                    "description": "Whether the listing is hidden.",
+                    "type": "boolean"
+                  },
+                  "isLive": {
+                    "description": "Whether the listing is currently live.",
+                    "type": "boolean"
+                  },
+                  "isPending": {
+                    "description": "Whether the listing is marked pending.",
+                    "type": "boolean"
+                  },
+                  "isSold": {
+                    "type": "boolean"
+                  },
+                  "listingDateText": {
+                    "description": "Human-readable listing age Facebook shows, e.g. \"Listed 2 weeks ago\".",
+                    "type": "string"
+                  },
+                  "locationName": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "photoId": {
+                    "description": "Numeric Facebook id of the listing's primary photo, as a string.",
+                    "type": "string"
+                  },
+                  "photoUrl": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "fbcdn.net",
+                    "x-anyapi-must-populate": true
+                  },
+                  "priceAmount": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "priceFormatted": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "state": {
+                    "description": "State or region the listing is located in.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "title",
+                  "priceFormatted",
+                  "priceAmount",
+                  "locationName",
+                  "photoUrl",
+                  "isSold"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of listings, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "nextCursor",
+            "hasNextPage",
+            "listings"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook Marketplace output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `id`
+- `locationName`
+- `photoUrl`
+- `priceAmount`
+- `priceFormatted`
+- `title`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `listings` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "bike",
+  "lat": "30.2677",
+  "lng": "-97.7475",
+  "priceMin": 100,
+  "priceMax": 500
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

@@ -1,0 +1,403 @@
+---
+title: "Unsplash Photo Search"
+description: "Sell unsplash.search_photos on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Unsplash for free stock photos by keyword. Returns image URLs in several sizes, dimensions, alt text, the photographer's name and profile, and the photo's Unsplash page.
+
+This page is the seller-facing summary of one catalog API, `unsplash.search_photos`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `color` | string | no | Only return photos with this dominant color tone. Omit for any color. One of: `black_and_white`, `black`, `white`, `yellow`, `orange`, `red`, `purple`, `magenta`, `green`, `teal`, `blue`. |
+| `limit` | integer | no | Maximum number of photos to return (1-20, default 20). You are billed per photo returned, so a lower limit costs less. |
+| `orientation` | string | no | Only return photos with this orientation. Omit for any orientation. One of: `landscape`, `portrait`, `square`. |
+| `query` | string | yes | Keyword or phrase to search Unsplash photos for, e.g. "coffee" or "minimal workspace". |
+| `sortBy` | string | no | Order results by best match (relevant, the default) or newest first (recent). One of: `relevant`, `recent`. Default `"relevant"`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/unsplash.search_photos.input.json",
+  "example": {
+    "query": "coffee",
+    "limit": 2
+  },
+  "title": "Unsplash Photo Search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Keyword or phrase to search Unsplash photos for, e.g. \"coffee\" or \"minimal workspace\"."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Maximum number of photos to return (1-20, default 20). You are billed per photo returned, so a lower limit costs less."
+    },
+    "orientation": {
+      "type": "string",
+      "enum": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "description": "Only return photos with this orientation. Omit for any orientation."
+    },
+    "color": {
+      "type": "string",
+      "enum": [
+        "black_and_white",
+        "black",
+        "white",
+        "yellow",
+        "orange",
+        "red",
+        "purple",
+        "magenta",
+        "green",
+        "teal",
+        "blue"
+      ],
+      "description": "Only return photos with this dominant color tone. Omit for any color."
+    },
+    "sortBy": {
+      "type": "string",
+      "enum": [
+        "relevant",
+        "recent"
+      ],
+      "default": "relevant",
+      "description": "Order results by best match (relevant, the default) or newest first (recent)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.photos` | array | yes | Free Unsplash photos matching the keyword. Unsplash+ premium photos are excluded, so every photo is under the Unsplash License. Unsplash places sponsored photos among the results, flagged by sponsored. |
+| `data.photos[].alt` | string | no | Alt text describing the photo. |
+| `data.photos[].blurHash` | string | no | BlurHash string for rendering a blurred placeholder while the image loads. |
+| `data.photos[].color` | string | no | Dominant color as a hex code, e.g. "#918c79". |
+| `data.photos[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.photos[].description` | string | no | Photographer's own description. Absent when they wrote none. |
+| `data.photos[].downloadUrl` | string | no | Unsplash download link for the photo. |
+| `data.photos[].height` | integer | no | Original height in pixels. |
+| `data.photos[].id` | string | yes | Photo id on the source site. |
+| `data.photos[].image` | string | yes | Display-size image URL, 1080 px wide. The query parameters set the size, so keep the URL intact. |
+| `data.photos[].imageFull` | string | no | Full-resolution JPEG URL. |
+| `data.photos[].imageOriginal` | string | no | Original image URL at full resolution, unprocessed. |
+| `data.photos[].imageSmall` | string | no | Small image URL, 400 px wide. |
+| `data.photos[].likes` | integer or null | no | Number of likes on Unsplash. |
+| `data.photos[].photographer` | string | no | Photographer's display name, for attribution. |
+| `data.photos[].photographerAvatarUrl` | string | no | Photographer's profile picture URL. |
+| `data.photos[].photographerBio` | string | no | Photographer's Unsplash bio, when they wrote one. |
+| `data.photos[].photographerForHire` | boolean or null | no | True when the photographer marks themselves available for hire on Unsplash. |
+| `data.photos[].photographerInstagramUsername` | string | no | Photographer's Instagram username, when they list one on Unsplash. |
+| `data.photos[].photographerLocation` | string | no | Photographer's location as they state it on Unsplash, when they list one. |
+| `data.photos[].photographerTotalLikes` | integer or null | no | Number of photos the photographer has liked on Unsplash. |
+| `data.photos[].photographerTotalPhotos` | integer or null | no | Number of photos the photographer has published on Unsplash. |
+| `data.photos[].photographerTwitterUsername` | string | no | Photographer's X (Twitter) username, when they list one on Unsplash. |
+| `data.photos[].photographerUrl` | string | no | Photographer's Unsplash profile page, for attribution. |
+| `data.photos[].photographerUsername` | string | no | Photographer's Unsplash username, without the leading @. |
+| `data.photos[].photographerWebsite` | string | no | Photographer's portfolio or personal website, when they list one. |
+| `data.photos[].sponsored` | boolean or null | no | True when Unsplash placed this photo in the results as a sponsored listing. |
+| `data.photos[].thumbnail` | string | no | Thumbnail image URL, 200 px wide. |
+| `data.photos[].updatedUtc` | number or null | no | When the photo's record last changed on Unsplash. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.photos[].url` | string | yes | The photo's page on unsplash.com. |
+| `data.photos[].width` | integer | no | Original width in pixels. |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "photos": {
+              "description": "Free Unsplash photos matching the keyword. Unsplash+ premium photos are excluded, so every photo is under the Unsplash License. Unsplash places sponsored photos among the results, flagged by sponsored.",
+              "items": {
+                "properties": {
+                  "alt": {
+                    "description": "Alt text describing the photo. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "blurHash": {
+                    "description": "BlurHash string for rendering a blurred placeholder while the image loads.",
+                    "type": "string"
+                  },
+                  "color": {
+                    "description": "Dominant color as a hex code, e.g. \"#918c79\".",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "description": "Photographer's own description. Absent when they wrote none.",
+                    "type": "string"
+                  },
+                  "downloadUrl": {
+                    "description": "Unsplash download link for the photo.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "unsplash.com"
+                  },
+                  "height": {
+                    "description": "Original height in pixels. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Photo id on the source site. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Display-size image URL, 1080 px wide. The query parameters set the size, so keep the URL intact. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.unsplash.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "imageFull": {
+                    "description": "Full-resolution JPEG URL.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.unsplash.com"
+                  },
+                  "imageOriginal": {
+                    "description": "Original image URL at full resolution, unprocessed. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.unsplash.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "imageSmall": {
+                    "description": "Small image URL, 400 px wide.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.unsplash.com"
+                  },
+                  "likes": {
+                    "description": "Number of likes on Unsplash.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "photographer": {
+                    "description": "Photographer's display name, for attribution. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "photographerAvatarUrl": {
+                    "description": "Photographer's profile picture URL.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.unsplash.com"
+                  },
+                  "photographerBio": {
+                    "description": "Photographer's Unsplash bio, when they wrote one.",
+                    "type": "string"
+                  },
+                  "photographerForHire": {
+                    "description": "True when the photographer marks themselves available for hire on Unsplash.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "photographerInstagramUsername": {
+                    "description": "Photographer's Instagram username, when they list one on Unsplash.",
+                    "type": "string"
+                  },
+                  "photographerLocation": {
+                    "description": "Photographer's location as they state it on Unsplash, when they list one.",
+                    "type": "string"
+                  },
+                  "photographerTotalLikes": {
+                    "description": "Number of photos the photographer has liked on Unsplash.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "photographerTotalPhotos": {
+                    "description": "Number of photos the photographer has published on Unsplash.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "photographerTwitterUsername": {
+                    "description": "Photographer's X (Twitter) username, when they list one on Unsplash.",
+                    "type": "string"
+                  },
+                  "photographerUrl": {
+                    "description": "Photographer's Unsplash profile page, for attribution. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "unsplash.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "photographerUsername": {
+                    "description": "Photographer's Unsplash username, without the leading @.",
+                    "type": "string"
+                  },
+                  "photographerWebsite": {
+                    "description": "Photographer's portfolio or personal website, when they list one.",
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "sponsored": {
+                    "description": "True when Unsplash placed this photo in the results as a sponsored listing.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "thumbnail": {
+                    "description": "Thumbnail image URL, 200 px wide.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "images.unsplash.com"
+                  },
+                  "updatedUtc": {
+                    "description": "When the photo's record last changed on Unsplash. UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "The photo's page on unsplash.com. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "unsplash.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "width": {
+                    "description": "Original width in pixels. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "image"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "photos"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Unsplash Photo Search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `alt`
+- `height`
+- `id`
+- `image`
+- `imageOriginal`
+- `photographer`
+- `photographerUrl`
+- `url`
+- `width`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `photos` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "coffee",
+  "limit": 2
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

@@ -3,13 +3,13 @@ title: "LinkedIn Profile (basic)"
 description: "Sell linkedin.profile_thin on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
 ---
 
-Lightweight profile: name, avatar, location, about text, followers, public id, current company, and a basic experience/education list (company + dates; headline, job titles, the current-role flag and the connections label only where the source and the profile show them, so name headline or currentPosition in requireFields when you need them; no per-role descriptions or skills; past companies may be redacted). How much work history comes back varies by source and may be only the latest role. For the full work history, skills, certifications, and verified flags use linkedin.profile.
+Lightweight profile: name, avatar, location, about text, followers, public id, current company, and a basic experience/education list (company + dates; headline, job titles, the current-role flag and the connections label only where the source and the profile show them, so name headline or currentPosition in requireFields when you need them; no per-role descriptions or skills; past companies may be redacted). How much work history comes back varies by source and may be only the latest role. This reads LinkedIn signed out: for most members the about text is only its first 80 to 90 characters, and a profile LinkedIn shows only to signed-in members comes back found: false with reason unavailable. For those profiles, the full about text, the full work history, skills, certifications, and verified flags use linkedin.profile.
 
 This page is the seller-facing summary of one catalog API, `linkedin.profile_thin`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
@@ -49,7 +49,7 @@ AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a
 | Field | Type | Always present | What it means |
 | --- | --- | --- | --- |
 | `data` | null or object | yes | The profile result, or null when not found. |
-| `data.about` | string | no | About/summary text of the profile. |
+| `data.about` | string | no | About/summary text of the profile. For most members it is only the first 80 to 90 characters, ending in an ellipsis; linkedin.profile returns the whole text. |
 | `data.articles` | array or null | no | The profile's published articles, or null when the serving source does not publish them. |
 | `data.articles[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.articles[].headline` | string | yes | Headline of the article. |
@@ -86,7 +86,7 @@ AnyAPI publishes this API from **$0.39 per 1,000 requests**. That is the price a
 | `data.recentPosts[].url` | string | no | Canonical URL of the post. |
 | `found` | boolean | yes | Whether the profile was found. |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 
@@ -103,7 +103,7 @@ Extra fields are kept, missing declared fields fail.
         {
           "properties": {
             "about": {
-              "description": "About/summary text of the profile.",
+              "description": "About/summary text of the profile. For most members it is only the first 80 to 90 characters, ending in an ellipsis; linkedin.profile returns the whole text.",
               "type": "string"
             },
             "articles": {

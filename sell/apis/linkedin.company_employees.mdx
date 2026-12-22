@@ -1,0 +1,262 @@
+---
+title: "LinkedIn Company Employees"
+description: "Sell linkedin.company_employees on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List the employees of a LinkedIn company by name or company URL, with optional job-title filtering.
+
+This page is the seller-facing summary of one catalog API, `linkedin.company_employees`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `company` | string | yes | Company name or LinkedIn company URL (e.g. google or https://www.linkedin.com/company/google/). |
+| `jobTitle` | string | no | Optional job-title filter supporting boolean operators (e.g. CEO OR CTO). |
+| `limit` | integer | no | Maximum number of results to return (1-10, default 10). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/linkedin.company_employees.input.json",
+  "example": {
+    "company": "stripe",
+    "limit": 3
+  },
+  "title": "LinkedIn company employees input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "company"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Maximum number of results to return (1-10, default 10)."
+    },
+    "company": {
+      "type": "string",
+      "description": "Company name or LinkedIn company URL (e.g. google or https://www.linkedin.com/company/google/)."
+    },
+    "jobTitle": {
+      "type": "string",
+      "description": "Optional job-title filter supporting boolean operators (e.g. CEO OR CTO)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The results wrapper, or null when nothing was found. |
+| `data.items` | array | yes | Employee records for the company. |
+| `data.items[].city` | string | no | City of the member, as LinkedIn words it. |
+| `data.items[].companyId` | string | no | LinkedIn's numeric id of the member's current company, as a string. |
+| `data.items[].companyUrl` | string | no | Canonical LinkedIn URL of the member's current company. |
+| `data.items[].country` | string | no | Country name of the member. |
+| `data.items[].countryCode` | string | no | Two-letter country code of the member. |
+| `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) when the profile was created. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].creator` | boolean | no | Whether the member is in LinkedIn creator mode. |
+| `data.items[].firstName` | string | no | First name. |
+| `data.items[].handle` | string | no | Public profile identifier (the vanity slug in the URL). |
+| `data.items[].image` | string | no | Profile picture URL. |
+| `data.items[].influencer` | boolean | no | Whether LinkedIn marks the member as an influencer. |
+| `data.items[].jobTitle` | string | no | The employee's current role or headline. |
+| `data.items[].lastName` | string | no | Last name. |
+| `data.items[].location` | string | no | The employee's location as a single string (city, region, country). |
+| `data.items[].name` | string | no | Full name. |
+| `data.items[].openToWork` | boolean | no | Whether the member shows the Open To Work badge. |
+| `data.items[].premium` | boolean | no | Whether the member has LinkedIn Premium. |
+| `data.items[].url` | string | yes | Canonical LinkedIn profile URL. |
+| `found` | boolean | yes | True when at least one employee was returned. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The results wrapper, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Employee records for the company. Populated whenever the provider has data for the entity.",
+              "items": {
+                "description": "An employee: name, headline, location, handle, and LinkedIn profile URL.",
+                "properties": {
+                  "city": {
+                    "description": "City of the member, as LinkedIn words it.",
+                    "type": "string"
+                  },
+                  "companyId": {
+                    "description": "LinkedIn's numeric id of the member's current company, as a string.",
+                    "type": "string"
+                  },
+                  "companyUrl": {
+                    "description": "Canonical LinkedIn URL of the member's current company.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com"
+                  },
+                  "country": {
+                    "description": "Country name of the member.",
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "description": "Two-letter country code of the member.",
+                    "type": "string"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) when the profile was created. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "creator": {
+                    "description": "Whether the member is in LinkedIn creator mode.",
+                    "type": "boolean"
+                  },
+                  "firstName": {
+                    "description": "First name.",
+                    "type": "string"
+                  },
+                  "handle": {
+                    "description": "Public profile identifier (the vanity slug in the URL). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Profile picture URL.",
+                    "type": "string"
+                  },
+                  "influencer": {
+                    "description": "Whether LinkedIn marks the member as an influencer.",
+                    "type": "boolean"
+                  },
+                  "jobTitle": {
+                    "description": "The employee's current role or headline.",
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "description": "Last name.",
+                    "type": "string"
+                  },
+                  "location": {
+                    "description": "The employee's location as a single string (city, region, country).",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Full name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "openToWork": {
+                    "description": "Whether the member shows the Open To Work badge.",
+                    "type": "boolean"
+                  },
+                  "premium": {
+                    "description": "Whether the member has LinkedIn Premium.",
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "description": "Canonical LinkedIn profile URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "linkedin.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when at least one employee was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "LinkedIn company employees output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `handle`
+- `items`
+- `name`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "company": "stripe",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

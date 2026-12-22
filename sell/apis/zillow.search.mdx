@@ -1,0 +1,457 @@
+---
+title: "Zillow Search"
+description: "Sell zillow.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Zillow for-sale, rental, or sold listings by region-level location (city, ZIP, county, or neighborhood) with optional price, bedroom, living-area, home-type, recency, and sort filters and get matching properties (price, address, beds, baths, living area, status, Zestimate) as normalized JSON.
+
+This page is the seller-facing summary of one catalog API, `zillow.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `daysOnZillow` | string | no | Only include listings on Zillow at most this long (e.g. 1_week). One of: `1_day`, `1_week`, `2_weeks`, `1_month`, `3_months`, `6_months`, `12_months`, `24_months`, `36_months`. |
+| `homeTypes` | array | no | Filter by property type; omit for any. Rentals support only singleFamily, multiFamily, townhome, and condo (e.g. ["singleFamily", "condo"]). |
+| `includeAcceptingBackupOffers` | boolean | no | Include listings accepting backup offers, which Zillow excludes by default (e.g. true). |
+| `includePendingAndUnderContract` | boolean | no | Include pending and under-contract listings, which Zillow excludes by default (e.g. true). |
+| `includeRoomForRent` | boolean | no | Include room-for-rent listings in rent searches; when omitted or false only entire places are returned (e.g. true). |
+| `limit` | integer | no | Maximum number of results to return (1-25, default 25). Default `25`. |
+| `listingTypes` | array | no | Listing types to include for buy searches; omit for all standard types. fsba = agent listed, fsbo = for sale by owner. Ignored for rent and sold (e.g. ["newConstruction"]). |
+| `location` | string | yes | Region-level location to search: ZIP code, city and state, county, or neighborhood (e.g. 'Austin, TX' or '78701'). Street addresses are not supported; use the property's ZIP code instead. |
+| `maxBedrooms` | integer | no | Maximum number of bedrooms (e.g. 5). |
+| `maxLivingAreaSqft` | integer | no | Maximum living area in square feet (e.g. 3000). |
+| `maxPrice` | integer | no | Maximum price in USD: monthly rent for rentals, total price for buy/sold (e.g. 750000). |
+| `minBedrooms` | integer | no | Minimum number of bedrooms (e.g. 3). |
+| `minLivingAreaSqft` | integer | no | Minimum living area in square feet (e.g. 1500). |
+| `minPrice` | integer | no | Minimum price in USD: monthly rent for rentals, total price for buy/sold (e.g. 250000). |
+| `operation` | string | no | Listing type: buy (for sale), rent, or sold. One of: `buy`, `rent`, `sold`. Default `"buy"`. |
+| `showOnlyPriceReductions` | boolean | no | Only show listings with a price reduction. Buy searches only; ignored for rentals (e.g. true). |
+| `sortBy` | string | no | Sort order for results; omit for Zillow's default relevance. rentalPriorityScore applies to rent searches only (e.g. newest). One of: `newest`, `recentlyChanged`, `price_high`, `price_low`, `bedrooms`, `bathrooms`, `rentalPriorityScore`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/zillow.search.input.json",
+  "example": {
+    "location": "Austin, TX",
+    "operation": "buy",
+    "maxPrice": 900000,
+    "minBedrooms": 3,
+    "limit": 3
+  },
+  "title": "Zillow search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "location"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25,
+      "default": 25,
+      "description": "Maximum number of results to return (1-25, default 25)."
+    },
+    "location": {
+      "type": "string",
+      "description": "Region-level location to search: ZIP code, city and state, county, or neighborhood (e.g. 'Austin, TX' or '78701'). Street addresses are not supported; use the property's ZIP code instead."
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "buy",
+        "rent",
+        "sold"
+      ],
+      "default": "buy",
+      "description": "Listing type: buy (for sale), rent, or sold."
+    },
+    "minPrice": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum price in USD: monthly rent for rentals, total price for buy/sold (e.g. 250000)."
+    },
+    "maxPrice": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Maximum price in USD: monthly rent for rentals, total price for buy/sold (e.g. 750000)."
+    },
+    "minBedrooms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum number of bedrooms (e.g. 3)."
+    },
+    "maxBedrooms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Maximum number of bedrooms (e.g. 5)."
+    },
+    "minLivingAreaSqft": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum living area in square feet (e.g. 1500)."
+    },
+    "maxLivingAreaSqft": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Maximum living area in square feet (e.g. 3000)."
+    },
+    "homeTypes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "singleFamily",
+          "multiFamily",
+          "townhome",
+          "condo",
+          "apartment",
+          "manufactured",
+          "land"
+        ]
+      },
+      "description": "Filter by property type; omit for any. Rentals support only singleFamily, multiFamily, townhome, and condo (e.g. [\"singleFamily\", \"condo\"])."
+    },
+    "listingTypes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "fsba",
+          "fsbo",
+          "newConstruction",
+          "comingSoon",
+          "auction",
+          "foreclosure",
+          "foreclosed",
+          "preforeclosure"
+        ]
+      },
+      "description": "Listing types to include for buy searches; omit for all standard types. fsba = agent listed, fsbo = for sale by owner. Ignored for rent and sold (e.g. [\"newConstruction\"])."
+    },
+    "sortBy": {
+      "type": "string",
+      "enum": [
+        "newest",
+        "recentlyChanged",
+        "price_high",
+        "price_low",
+        "bedrooms",
+        "bathrooms",
+        "rentalPriorityScore"
+      ],
+      "description": "Sort order for results; omit for Zillow's default relevance. rentalPriorityScore applies to rent searches only (e.g. newest)."
+    },
+    "daysOnZillow": {
+      "type": "string",
+      "enum": [
+        "1_day",
+        "1_week",
+        "2_weeks",
+        "1_month",
+        "3_months",
+        "6_months",
+        "12_months",
+        "24_months",
+        "36_months"
+      ],
+      "description": "Only include listings on Zillow at most this long (e.g. 1_week)."
+    },
+    "showOnlyPriceReductions": {
+      "type": "boolean",
+      "description": "Only show listings with a price reduction. Buy searches only; ignored for rentals (e.g. true)."
+    },
+    "includePendingAndUnderContract": {
+      "type": "boolean",
+      "description": "Include pending and under-contract listings, which Zillow excludes by default (e.g. true)."
+    },
+    "includeAcceptingBackupOffers": {
+      "type": "boolean",
+      "description": "Include listings accepting backup offers, which Zillow excludes by default (e.g. true)."
+    },
+    "includeRoomForRent": {
+      "type": "boolean",
+      "description": "Include room-for-rent listings in rent searches; when omitted or false only entire places are returned (e.g. true)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.items` | array | yes | Property listing records matching the search: address, price, beds, baths, living area, property type, status, Zestimate, and coordinates. |
+| `data.items[].baths` | number | no | Number of bathrooms. |
+| `data.items[].beds` | number | no | Number of bedrooms. |
+| `data.items[].brokerName` | string | no | Listing brokerage name. |
+| `data.items[].city` | string | no |  |
+| `data.items[].currency` | string | no | ISO currency code of the price (e.g. USD). |
+| `data.items[].daysOnZillow` | integer | no | Days the listing has been on Zillow. |
+| `data.items[].image` | string | no | URL of the primary listing photo. |
+| `data.items[].images` | array | no | Listing photo URLs. |
+| `data.items[].isZillowOwned` | boolean | no | True when Zillow itself owns the property. |
+| `data.items[].latitude` | number | no |  |
+| `data.items[].livingArea` | number | no | Interior living area in square feet. |
+| `data.items[].longitude` | number | no |  |
+| `data.items[].lotSize` | number or null | no | Lot size as Zillow states it, in the unit named by lotSizeUnit (square feet or acres), or null when the listing has no lot size. |
+| `data.items[].lotSizeUnit` | string or null | no | Unit of lotSize: sqft or acres. Null when the listing has no lot size or the serving source does not name the unit. |
+| `data.items[].price` | number | no | List price in the listing currency. |
+| `data.items[].propertyType` | string | no | Property type (e.g. SINGLE_FAMILY, CONDO, TOWNHOUSE). |
+| `data.items[].rentZestimate` | number or null | no | Zillow estimated monthly rent, or null when Zillow shows no rent Zestimate for the listing. |
+| `data.items[].state` | string | no | Two-letter state code. |
+| `data.items[].status` | string | no | Listing status (e.g. FOR_SALE, FOR_RENT, RECENTLY_SOLD). |
+| `data.items[].streetAddress` | string | no | Street address of the property. |
+| `data.items[].taxAssessedValue` | number or null | no | Assessed value the county tax authority carries for the property, or null when none is published. |
+| `data.items[].url` | string | yes | Absolute Zillow listing URL. |
+| `data.items[].yearBuilt` | integer or null | no | Year the home was built, or null when the serving source does not publish it. |
+| `data.items[].zestimate` | number or null | no | Zillow estimated market value, or null when Zillow shows no Zestimate for the listing. |
+| `data.items[].zipcode` | string | no |  |
+| `data.items[].zpid` | string | yes | Zillow property id (zpid). |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Property listing records matching the search: address, price, beds, baths, living area, property type, status, Zestimate, and coordinates. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "baths": {
+                    "description": "Number of bathrooms.",
+                    "type": "number"
+                  },
+                  "beds": {
+                    "description": "Number of bedrooms.",
+                    "type": "number"
+                  },
+                  "brokerName": {
+                    "description": "Listing brokerage name.",
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "currency": {
+                    "description": "ISO currency code of the price (e.g. USD).",
+                    "type": "string"
+                  },
+                  "daysOnZillow": {
+                    "description": "Days the listing has been on Zillow.",
+                    "type": "integer"
+                  },
+                  "image": {
+                    "description": "URL of the primary listing photo. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "zillowstatic.com",
+                      "maps.googleapis.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "images": {
+                    "description": "Listing photo URLs.",
+                    "items": {
+                      "type": "string",
+                      "x-anyapi-domain": "zillowstatic.com"
+                    },
+                    "type": "array"
+                  },
+                  "isZillowOwned": {
+                    "description": "True when Zillow itself owns the property.",
+                    "type": "boolean"
+                  },
+                  "latitude": {
+                    "type": "number"
+                  },
+                  "livingArea": {
+                    "description": "Interior living area in square feet.",
+                    "type": "number"
+                  },
+                  "longitude": {
+                    "type": "number"
+                  },
+                  "lotSize": {
+                    "description": "Lot size as Zillow states it, in the unit named by lotSizeUnit (square feet or acres), or null when the listing has no lot size.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "lotSizeUnit": {
+                    "description": "Unit of lotSize: sqft or acres. Null when the listing has no lot size or the serving source does not name the unit.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "price": {
+                    "description": "List price in the listing currency.",
+                    "type": "number"
+                  },
+                  "propertyType": {
+                    "description": "Property type (e.g. SINGLE_FAMILY, CONDO, TOWNHOUSE).",
+                    "type": "string"
+                  },
+                  "rentZestimate": {
+                    "description": "Zillow estimated monthly rent, or null when Zillow shows no rent Zestimate for the listing.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "description": "Two-letter state code.",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "Listing status (e.g. FOR_SALE, FOR_RENT, RECENTLY_SOLD).",
+                    "type": "string"
+                  },
+                  "streetAddress": {
+                    "description": "Street address of the property. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "taxAssessedValue": {
+                    "description": "Assessed value the county tax authority carries for the property, or null when none is published.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "Absolute Zillow listing URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "zillow.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "yearBuilt": {
+                    "description": "Year the home was built, or null when the serving source does not publish it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "zestimate": {
+                    "description": "Zillow estimated market value, or null when Zillow shows no Zestimate for the listing.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "zipcode": {
+                    "type": "string"
+                  },
+                  "zpid": {
+                    "description": "Zillow property id (zpid). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "url",
+                  "zpid"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Zillow search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `image`
+- `items`
+- `streetAddress`
+- `url`
+- `zpid`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "location": "Austin, TX",
+  "operation": "buy",
+  "maxPrice": 900000,
+  "minBedrooms": 3,
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

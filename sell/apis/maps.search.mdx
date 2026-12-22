@@ -9,13 +9,12 @@ This page is the seller-facing summary of one catalog API, `maps.search`. The tr
 
 ## The price you compete with
 
-AnyAPI publishes this API from **$0.74 per 1,000 requests**. That is the price a buyer sees today, so it is the price your endpoint has to come in under to win traffic.
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
 
 ## The request your endpoint receives
 
 | Field | Type | Required | What it means |
 | --- | --- | --- | --- |
-| `categoryFilterWords` | array | no | Optional list of Google Maps place-category names to keep; results are limited to places whose category matches one of these. Use lowercase category names as shown on Google Maps (e.g. ["coffee shop", "restaurant"]). Omit to include all categories and stay on the cheapest price; a category filter routes to a dearer source. |
 | `language` | string | no | Two-letter language code for the results (e.g. en). Default `"en"`. |
 | `limit` | integer | no | Maximum number of results to return (1-20, default 20). Pricing depends on the selected provider and may be flat per request. |
 | `location` | string | yes | Free-text location to search in, ideally city plus country (e.g. Austin, USA). |
@@ -61,13 +60,6 @@ AnyAPI publishes this API from **$0.74 per 1,000 requests**. That is the price a
       "type": "string",
       "default": "en",
       "description": "Two-letter language code for the results (e.g. en)."
-    },
-    "categoryFilterWords": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Optional list of Google Maps place-category names to keep; results are limited to places whose category matches one of these. Use lowercase category names as shown on Google Maps (e.g. [\"coffee shop\", \"restaurant\"]). Omit to include all categories and stay on the cheapest price; a category filter routes to a dearer source."
     },
     "website": {
       "type": "string",
@@ -122,11 +114,12 @@ AnyAPI publishes this API from **$0.74 per 1,000 requests**. That is the price a
 | `data.items[].reviewCount` | number | no | Total number of reviews. |
 | `data.items[].state` | string | no | State or region the place is in. |
 | `data.items[].street` | string | no | Street line of the address. |
+| `data.items[].timezone` | string or null | no | IANA time zone of the place, e.g. America/Los_Angeles. Absent or null when the serving source does not report it. |
 | `data.items[].url` | string | yes | Canonical Google Maps URL for the place. |
 | `data.items[].website` | string | no | The place's own website URL, when listed. |
 | `found` | boolean | yes | True when the search returned at least one matching place. |
 
-Extra fields are kept, missing declared fields fail.
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
 
 <Accordion title="Full output JSON Schema">
 
@@ -241,6 +234,13 @@ Extra fields are kept, missing declared fields fail.
                   "street": {
                     "description": "Street line of the address.",
                     "type": "string"
+                  },
+                  "timezone": {
+                    "description": "IANA time zone of the place, e.g. America/Los_Angeles. Absent or null when the serving source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "url": {
                     "description": "Canonical Google Maps URL for the place. Populated whenever the provider has data for the entity.",

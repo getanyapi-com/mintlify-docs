@@ -1,0 +1,520 @@
+---
+title: "Airbnb Search"
+description: "Sell airbnb.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Airbnb listings by location and dates with optional price, beds/bedrooms/bathrooms, and guest-party filters and get results (name, total-stay price label, rating, host) as normalized JSON.
+
+This page is the seller-facing summary of one catalog API, `airbnb.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `adults` | integer | no | Number of adult guests (e.g. 2). |
+| `checkIn` | string | no | Check-in date in YYYY-MM-DD format (e.g. 2026-07-01). |
+| `checkOut` | string | no | Check-out date in YYYY-MM-DD format (e.g. 2026-07-05). |
+| `children` | integer | no | Number of child guests (e.g. 1). |
+| `currency` | string | no | Currency code for prices (e.g. EUR). One of: `USD`, `CZK`, `AUD`, `BRL`, `BGN`, `CAD`, `CLP`, `CNY`, `COP`, `CRC`, `HRK`, `DKK`, `EGP`, `AED`, `EUR`, `GHS`, `HKD`, `HUF`, `INR`, `IDR`, `ILS`, `JPY`, `KZT`, `KES`, `MYR`, `MXN`, `MAD`, `TWD`, `NZD`, `NOK`, `PEN`, `PHP`, `PLN`, `GBP`, `QAR`, `RON`, `SAR`, `SGD`, `ZAR`, `KRW`, `SEK`, `CHF`, `THB`, `TRY`, `UGX`, `UAH`, `UYU`, `VND`. Default `"USD"`. |
+| `infants` | integer | no | Number of infant guests (e.g. 1). |
+| `limit` | integer | no | Maximum number of results to return (1-20, default 20). You are billed per result returned, so a lower limit costs less. |
+| `location` | string | yes | Location to search listings in (e.g. London). |
+| `minBathrooms` | integer | no | Minimum number of bathrooms (e.g. 2). |
+| `minBedrooms` | integer | no | Minimum number of bedrooms (e.g. 2). |
+| `minBeds` | integer | no | Minimum number of beds (e.g. 2). |
+| `pets` | integer | no | Number of pets; only pet-friendly listings are returned when set (e.g. 1). |
+| `priceMax` | integer | no | Maximum search price in the selected currency (e.g. 300). |
+| `priceMin` | integer | no | Minimum search price in the selected currency (e.g. 50). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/airbnb.search.input.json",
+  "example": {
+    "location": "San Diego",
+    "minBedrooms": 3,
+    "adults": 2,
+    "limit": 3
+  },
+  "title": "Airbnb search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "location"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Maximum number of results to return (1-20, default 20). You are billed per result returned, so a lower limit costs less."
+    },
+    "location": {
+      "type": "string",
+      "description": "Location to search listings in (e.g. London)."
+    },
+    "checkIn": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Check-in date in YYYY-MM-DD format (e.g. 2026-07-01)."
+    },
+    "checkOut": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Check-out date in YYYY-MM-DD format (e.g. 2026-07-05)."
+    },
+    "adults": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of adult guests (e.g. 2)."
+    },
+    "children": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of child guests (e.g. 1)."
+    },
+    "infants": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of infant guests (e.g. 1)."
+    },
+    "pets": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of pets; only pet-friendly listings are returned when set (e.g. 1)."
+    },
+    "priceMin": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum search price in the selected currency (e.g. 50)."
+    },
+    "priceMax": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Maximum search price in the selected currency (e.g. 300)."
+    },
+    "minBeds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum number of beds (e.g. 2)."
+    },
+    "minBedrooms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum number of bedrooms (e.g. 2)."
+    },
+    "minBathrooms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimum number of bathrooms (e.g. 2)."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "CZK",
+        "AUD",
+        "BRL",
+        "BGN",
+        "CAD",
+        "CLP",
+        "CNY",
+        "COP",
+        "CRC",
+        "HRK",
+        "DKK",
+        "EGP",
+        "AED",
+        "EUR",
+        "GHS",
+        "HKD",
+        "HUF",
+        "INR",
+        "IDR",
+        "ILS",
+        "JPY",
+        "KZT",
+        "KES",
+        "MYR",
+        "MXN",
+        "MAD",
+        "TWD",
+        "NZD",
+        "NOK",
+        "PEN",
+        "PHP",
+        "PLN",
+        "GBP",
+        "QAR",
+        "RON",
+        "SAR",
+        "SGD",
+        "ZAR",
+        "KRW",
+        "SEK",
+        "CHF",
+        "THB",
+        "TRY",
+        "UGX",
+        "UAH",
+        "UYU",
+        "VND"
+      ],
+      "description": "Currency code for prices (e.g. EUR).",
+      "default": "USD"
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.items` | array | yes | Listing records: name, total-stay price label, rating, location, host info, and availability details. |
+| `data.items[].description` | string | no | Listing description written by the host. |
+| `data.items[].hostAvatarUrl` | string | no | Host profile photo URL. |
+| `data.items[].hostId` | string | no | Airbnb host identifier. |
+| `data.items[].hostName` | string | no |  |
+| `data.items[].hostRating` | number | no | Average rating across the host other listings (0-5). |
+| `data.items[].hostReviewsCount` | integer | no | Number of reviews across the host other listings. |
+| `data.items[].hostVerified` | boolean | no | Whether Airbnb has verified the host identity. |
+| `data.items[].id` | string | yes | Airbnb listing identifier. |
+| `data.items[].image` | string | no | Primary listing image URL. |
+| `data.items[].images` | array | no | Listing photos. |
+| `data.items[].images[].caption` | string | no | Photo caption. |
+| `data.items[].images[].url` | string | no | Photo URL. |
+| `data.items[].isAvailable` | boolean | no |  |
+| `data.items[].isSuperhost` | boolean | no |  |
+| `data.items[].latitude` | number | no |  |
+| `data.items[].location` | string | no | Location subtitle. |
+| `data.items[].longitude` | number | no |  |
+| `data.items[].personCapacity` | integer | no |  |
+| `data.items[].price` | string | no | Total-stay price label returned by Airbnb (e.g. $3,149 total). |
+| `data.items[].propertyType` | string | no |  |
+| `data.items[].rating` | number | no | Guest satisfaction rating (0-5). |
+| `data.items[].ratingAccuracy` | number | no | Accuracy sub-rating (0-5). |
+| `data.items[].ratingCheckin` | number | no | Check-in sub-rating (0-5). |
+| `data.items[].ratingCleanliness` | number | no | Cleanliness sub-rating (0-5). |
+| `data.items[].ratingCommunication` | number | no | Communication sub-rating (0-5). |
+| `data.items[].ratingLocation` | number | no | Location sub-rating (0-5). |
+| `data.items[].ratingValue` | number | no | Value sub-rating (0-5). |
+| `data.items[].reviewsCount` | integer | no |  |
+| `data.items[].roomType` | string | no |  |
+| `data.items[].title` | string | yes |  |
+| `data.items[].url` | string | yes |  |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Listing records: name, total-stay price label, rating, location, host info, and availability details. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "description": {
+                    "description": "Listing description written by the host.",
+                    "type": "string"
+                  },
+                  "hostAvatarUrl": {
+                    "description": "Host profile photo URL.",
+                    "type": "string",
+                    "x-anyapi-domain": "muscache.com"
+                  },
+                  "hostId": {
+                    "description": "Airbnb host identifier.",
+                    "type": "string"
+                  },
+                  "hostName": {
+                    "type": "string"
+                  },
+                  "hostRating": {
+                    "description": "Average rating across the host other listings (0-5).",
+                    "type": "number"
+                  },
+                  "hostReviewsCount": {
+                    "description": "Number of reviews across the host other listings.",
+                    "type": "integer"
+                  },
+                  "hostVerified": {
+                    "description": "Whether Airbnb has verified the host identity.",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "Airbnb listing identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Primary listing image URL. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "muscache.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "images": {
+                    "description": "Listing photos.",
+                    "items": {
+                      "properties": {
+                        "caption": {
+                          "description": "Photo caption.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Photo URL.",
+                          "type": "string",
+                          "x-anyapi-domain": "muscache.com"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "isAvailable": {
+                    "type": "boolean"
+                  },
+                  "isSuperhost": {
+                    "type": "boolean"
+                  },
+                  "latitude": {
+                    "type": "number"
+                  },
+                  "location": {
+                    "description": "Location subtitle.",
+                    "type": "string"
+                  },
+                  "longitude": {
+                    "type": "number"
+                  },
+                  "personCapacity": {
+                    "type": "integer"
+                  },
+                  "price": {
+                    "description": "Total-stay price label returned by Airbnb (e.g. $3,149 total).",
+                    "type": "string"
+                  },
+                  "propertyType": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "description": "Guest satisfaction rating (0-5).",
+                    "type": "number"
+                  },
+                  "ratingAccuracy": {
+                    "description": "Accuracy sub-rating (0-5).",
+                    "type": "number"
+                  },
+                  "ratingCheckin": {
+                    "description": "Check-in sub-rating (0-5).",
+                    "type": "number"
+                  },
+                  "ratingCleanliness": {
+                    "description": "Cleanliness sub-rating (0-5).",
+                    "type": "number"
+                  },
+                  "ratingCommunication": {
+                    "description": "Communication sub-rating (0-5).",
+                    "type": "number"
+                  },
+                  "ratingLocation": {
+                    "description": "Location sub-rating (0-5).",
+                    "type": "number"
+                  },
+                  "ratingValue": {
+                    "description": "Value sub-rating (0-5).",
+                    "type": "number"
+                  },
+                  "reviewsCount": {
+                    "type": "integer"
+                  },
+                  "roomType": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "airbnb.com",
+                      "airbnb.ae",
+                      "airbnb.am",
+                      "airbnb.at",
+                      "airbnb.az",
+                      "airbnb.ba",
+                      "airbnb.be",
+                      "airbnb.ca",
+                      "airbnb.cat",
+                      "airbnb.ch",
+                      "airbnb.cl",
+                      "airbnb.co.cr",
+                      "airbnb.co.id",
+                      "airbnb.co.in",
+                      "airbnb.co.kr",
+                      "airbnb.co.nz",
+                      "airbnb.co.uk",
+                      "airbnb.co.ve",
+                      "airbnb.co.za",
+                      "airbnb.com.ar",
+                      "airbnb.com.au",
+                      "airbnb.com.bo",
+                      "airbnb.com.br",
+                      "airbnb.com.bz",
+                      "airbnb.com.co",
+                      "airbnb.com.ec",
+                      "airbnb.com.ee",
+                      "airbnb.com.gt",
+                      "airbnb.com.hk",
+                      "airbnb.com.hn",
+                      "airbnb.com.mt",
+                      "airbnb.com.my",
+                      "airbnb.com.ni",
+                      "airbnb.com.pa",
+                      "airbnb.com.pe",
+                      "airbnb.com.ph",
+                      "airbnb.com.py",
+                      "airbnb.com.ro",
+                      "airbnb.com.sg",
+                      "airbnb.com.sv",
+                      "airbnb.com.tr",
+                      "airbnb.com.tw",
+                      "airbnb.com.ua",
+                      "airbnb.com.vn",
+                      "airbnb.cz",
+                      "airbnb.de",
+                      "airbnb.dk",
+                      "airbnb.es",
+                      "airbnb.fi",
+                      "airbnb.fr",
+                      "airbnb.gr",
+                      "airbnb.gy",
+                      "airbnb.hu",
+                      "airbnb.ie",
+                      "airbnb.is",
+                      "airbnb.it",
+                      "airbnb.jp",
+                      "airbnb.lt",
+                      "airbnb.lu",
+                      "airbnb.lv",
+                      "airbnb.me",
+                      "airbnb.mx",
+                      "airbnb.nl",
+                      "airbnb.no",
+                      "airbnb.pl",
+                      "airbnb.pt",
+                      "airbnb.rs",
+                      "airbnb.ru",
+                      "airbnb.se",
+                      "airbnb.si"
+                    ],
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "title"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Airbnb search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `id`
+- `image`
+- `items`
+- `title`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "location": "San Diego",
+  "minBedrooms": 3,
+  "adults": 2,
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
