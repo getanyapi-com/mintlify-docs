@@ -12,7 +12,7 @@ index = Path("index.mdx").read_text()
 normalized_index = " ".join(index.split())
 
 required = {
-    "SKU detail lookup": "GET https://api.getanyapi.com/v1/apis/{sku}",
+    "SKU detail lookup": "GET https://api.getanyapi.com/catalog/{sku}",
     "schema authority": "Use only the fields declared in `inputSchema`.",
     "no guessed aliases": "Do not retry with guessed field names.",
 }
