@@ -306,10 +306,9 @@ after registration, then continue with identity verification, PayPal, and submis
     [How you earn a larger share](/sell/operator-endpoint-contract#how-you-earn-a-larger-share)
     for the calculation and what happens after a stop.
 
-    If quality drops, the endpoint is paused automatically. An endpoint
-    paused while fully live is re-tested until it recovers; one paused during its monitored phase comes back when a
-    person at AnyAPI turns it on again (see
-    [Quality affects earnings](/sell/pricing-fees-payouts#quality-affects-earnings)). You can also pause it yourself, and resume it later, from its page (see
+    If quality drops, the endpoint is paused automatically. Except on `web.scrape`, it returns by itself
+    [once its answers succeed again](/sell/operator-endpoint-contract#how-a-paused-endpoint-returns).
+    You can also pause it yourself, and resume it later, from its page (see
     [Pause and resume an endpoint](#pause-and-resume-an-endpoint)). Withdraw
     your earnings to PayPal from $20 once your seller account is approved, and AnyAPI
     reviews every payout before it's sent. See
@@ -603,7 +602,7 @@ costs what any repeat check costs.
 | Checks complete | The checks AnyAPI requires are done; receives no traffic until you have verified your identity, connected PayPal and submitted it for approval. Most endpoints go live at once; the few a person at AnyAPI looks at first show **Submitted, waiting for approval**. |
 | Live (monitored) | Serving and earning, with quality watched extra closely. Where a traffic share applies, regular checks weigh successes and failures on customer requests to decide how often your endpoint goes first. |
 | Live | Serving and earning on real customer traffic. |
-| Paused (quality) | Paused by the automatic quality checks; re-tested and restored automatically when it passes. |
+| Paused (quality) | Paused by the automatic quality checks. Except on `web.scrape`, it is re-tested and restored automatically when it passes. |
 | Stopped by AnyAPI | A person at AnyAPI stopped the endpoint, or AnyAPI stopped it automatically when false "not found" or empty answers to different requests reached the limit or its answers never filled a field every seller must fill. It gets no requests. The reason is on the endpoint's page. Fix it and run the re-test (`POST /v1/operator/endpoints/{id}/retest`). You can re-test at any time to see the result, but a re-test can turn the endpoint back on only from 24 hours after the stop (the endpoint's `retestFrom`); one that passes before then does not, and AnyAPI runs it again itself after that time. AnyAPI also runs the re-test again itself when only its own side kept it from a verdict; nothing is needed from you then, and the run's `reason` says so. The re-test sends the requests that showed the problem again: none may still get a wrong answer, and at least one must now be right. A request that gets an error, or that AnyAPI cannot judge, counts neither way. Each field the stop named as never filled must now be filled or no longer required. If the stop was for wrong answers and none of its requests could be sent again or judged, a person at AnyAPI reviews the passing re-test and decides whether to turn the endpoint back on. Otherwise, a pass after the wait starts a [free real-request check](/sell/operator-endpoint-contract#after-a-stop-the-re-test-and-its-real-request-check) on requests your endpoint has never been sent. A confirmed repeat of the same problem fails the check. Other misses count as they do before approval. Only a passing check turns the endpoint back on automatically. If it fails, fix what it shows and run the re-test again. If it ends without a verdict, AnyAPI runs the re-test again itself. When a lookup cannot be completed, answer with an error, not with "not found" or an empty answer. An error is unpaid but never counts as a wrong answer; many errors can pause the endpoint, but that pause has no 24-hour wait. |
 | Retired | Removed from routing; it gets no requests. Register the same API again to bring it back as a draft that must pass the registration tests and the real-request check again. A stop by AnyAPI that was in force when you retired it still applies. |
 
