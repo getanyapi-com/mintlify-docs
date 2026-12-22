@@ -494,6 +494,42 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   so a retry of one request keeps its order. An endpoint still on a share below all of its
   traffic serves only that share of the requests where it draws first.
 
+### When an API is short of sources
+
+While customers' requests to an API are failing because its sources cannot take them all, the
+seller API carries a `shortage`. You read it in the calls you already make:
+
+- `GET /v1/operator/endpoints` and `GET /v1/operator/endpoints/{id}`: on your own endpoint for
+  that API.
+- `GET /v1/operator/events`: every short API, in `shortages`, on each read.
+- `GET /v1/operator/opportunities`: on the API's row, with short APIs first. Add
+  `?include=shortage` to list only those.
+
+```json
+{
+  "since": "2026-12-22T09:02:00Z",
+  "asOf": "2026-12-22T09:40:00Z",
+  "windowMinutes": 15,
+  "unservedRequests": 40,
+  "failedCalls": 120,
+  "servedCalls": 280,
+  "failedPct": 30,
+  "neededFields": [],
+  "whatToDo": "Customers' requests to reddit.search are failing because ..."
+}
+```
+
+The counts cover the `windowMinutes` before `asOf` and only requests any source could take.
+`unservedRequests` counts different requests that nobody served, and `failedCalls` and
+`servedCalls` count retries too. `neededFields` are the `requireFields` options many of the
+unserved requests ask for. To receive those requests, your endpoint must fill the fields and list
+them in `fillsRequireFields`.
+
+If you serve the API and have room, raise your limits to what your endpoint can really take with
+`POST /v1/operator/endpoints/{id}/capacity`. If you do not serve it, register an endpoint. AnyAPI
+measures every 2 minutes, and a shortage ends after 30 minutes back to normal. A shortage by
+itself changes no price, order, or share of requests.
+
 ## Declare what your endpoint supports
 
 Send these fields when you register or update them with
