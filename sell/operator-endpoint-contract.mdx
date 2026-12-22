@@ -271,14 +271,16 @@ product fails.
   to your endpoint and to AnyAPI's own sources. A field passes when both answers
   fill it on the same record or when AnyAPI no longer requires it. It fails once AnyAPI's
   answers filled it 20 times and yours none. If the
-  requests run out first, the field is not judged and the endpoint stays stopped. If no past
+  requests run out first, the field is not judged and the endpoint stays stopped; AnyAPI runs the re-test again
+  itself, and a person at AnyAPI checks it if that does not settle it. If your endpoint answered any
+  of them with an error, fix that and run the re-test again yourself. If no past
   request remains to check a required field, a person at AnyAPI decides whether to lift the stop. When every
   field passes, the re-test starts a
   [real-request check on requests your endpoint has never been sent](#after-a-stop-the-re-test-and-its-real-request-check).
   The endpoint turns back on only when that check passes. Its [traffic share](#how-you-earn-a-larger-share)
   restarts at 5% where it applies. Answers from before the stop cannot stop it again.
   A re-test counts only from 24 hours after the stop (the endpoint's `retestFrom`).
-  One that passes before then starts no check, so run it again after that time. During the real-request check, the same count fails
+  One that passes before then starts no check, and AnyAPI runs it again itself after that time. During the real-request check, the same count fails
   the check on data quality.
 - **Text addressed to an AI reader suspends your account.** An answer must hold only what
   the source holds. If a check finds text in your answer that the source does not have and
@@ -573,13 +575,15 @@ page 1 is compared with AnyAPI's recorded answer instead. If AnyAPI has no page 
 page 2 fetch fails, or its page 1 gave no next page), your page 2 is checked against the API's
 contract only; a failed page 2 fetch does not change how page 1 is compared. A run that
 could not start every test in time at your declared requests per second shows as "did not
-finish": nothing counts against your endpoint, and you can run it again.
+finish": nothing counts against your endpoint, and you can run it again. AnyAPI runs a re-test of a
+[stopped endpoint](#after-a-stop-the-re-test-and-its-real-request-check) again itself.
 
 An AnyAPI update or restart does not end a run: it pauses for a moment and carries on under the
 same run, without sending again what it already finished. The pause counts toward the run's time
 limit. A run that runs out of time, or whose base URL, path, signing secret, ticked fields,
 tests, rules or tested stop changed while it was paused, shows as "did not finish" instead and
-no longer blocks a new run. Start a new run, or a new re-test. If you send an `Idempotency-Key`,
+no longer blocks a new run. Start a new run. AnyAPI starts a stopped endpoint's new re-test itself, unless
+your endpoint's settings changed: then start it when you are ready. If you send an `Idempotency-Key`,
 use a new one: the old key returns the stopped run. The new run keeps what the stopped run
 finished, its tests and the past requests it replayed, and sends only the rest when all of these are unchanged since it started: your base
 URL, path and signing secret, the [fields you ticked](#fields-customers-ask-for), the API's
@@ -646,13 +650,25 @@ After you fix the problem, run the re-test (`POST /v1/operator/endpoints/{id}/re
 Once the registration tests pass, AnyAPI replays eligible requests your endpoint answered
 wrong before. None of them may still get a wrong answer, and at least one must now be right.
 For a false "not found", return actual results. For a wrong field, return the correct value
-on the same record. A request that gets an error, or that AnyAPI cannot judge, counts neither
-way.
+on the same record. A request that gets an error, also when AnyAPI sends it again, or that AnyAPI
+cannot judge counts neither way.
+
+You run the re-test again only after you fix or change something: a wrong answer, errors the run's
+`reason` asks you to fix, or an endpoint whose URL, path, signing secret or ticked fields you changed while the re-test ran.
+AnyAPI runs it again itself, and nothing is needed from you, when:
+
+- only AnyAPI's own side kept it from a verdict, for example its reviewer was unavailable;
+- AnyAPI's tests changed since it ran;
+- it passed inside the 24-hour wait, once the wait is over;
+- the real-request check it started ended without a verdict.
+
+The run's `reason` says so. If running it again does not settle it, a person at AnyAPI checks it
+(the run's `awaitsDecision` is true), and you do not need to test it again.
 
 If the stop named [fields your answers never filled](#a-field-your-answers-never-fill),
-each must now be filled or no longer required. If the stop was for wrong answers and none of
-its requests could be sent again or judged, a person at AnyAPI reviews the passing re-test and
-decides whether to turn the endpoint back on.
+each must now be filled or no longer required. If the stop was for wrong answers and
+none of its requests could be sent again or judged, a person at AnyAPI reviews the passing re-test and decides whether to
+turn the endpoint back on.
 
 Otherwise, a pass after the 24-hour wait starts a real-request check. It sends your
 endpoint real customer requests it has never been sent, starting with requests like the ones
@@ -669,8 +685,9 @@ pass. Other misses count as they do in the check before approval.
   `GET /v1/operator/endpoints/{id}/trial` lists each miss in full. Fix what they show, then run
   the re-test again. If the same problem came up on a new request, the next re-test includes
   that request while the miss still stands. Once the re-test passes, a new check starts.
-- If the check stops before a verdict, it decides nothing and nothing counts against your
-  endpoint. The endpoint stays stopped; run the re-test again to start a new check.
+- If the check stops before a verdict, or AnyAPI could judge too few answers (`failReason` is
+  `not_judged`, with no miss and no failed call), it decides nothing and nothing counts against your
+  endpoint. The endpoint stays stopped, and AnyAPI runs the re-test again itself to start a new check.
 
 This check is required even where AnyAPI would otherwise not require a real-request check for
 the endpoint. The same holds while a stop is in force on an endpoint you move to a new URL, or
