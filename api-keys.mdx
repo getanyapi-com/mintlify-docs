@@ -4,8 +4,8 @@ description: "Create keys with access levels, spend limits, reset windows, and e
 ---
 
 Every request authenticates with an API key, and every key spends one account's balance.
-Manage keys at [dashboard > API keys](https://getanyapi.com/dashboard/keys), or call the
-endpoints below with any key or session.
+You create and manage keys at [dashboard > API keys](https://getanyapi.com/dashboard/keys).
+An API key can't create, change, or delete keys, so a leaked key can't make itself another one.
 
 ## Keys belong to an account
 
@@ -20,27 +20,16 @@ and manage keys, and a Developer manages only **Run APIs** and **View account** 
 
 ## Create a key
 
-`POST /v1/api-keys` mints a key. The secret is returned exactly once.
+Open [dashboard > API keys](https://getanyapi.com/dashboard/keys) and choose **New key**. The
+secret is shown once, so copy it right away.
 
-```bash
-curl -s -X POST https://api.getanyapi.com/v1/api-keys \
-  -H "X-API-Key: YOUR_ANYAPI_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Production",
-    "limitUsd": 25,
-    "limitInterval": "monthly",
-    "expiresIn": "90d"
-  }'
-```
-
-All fields except `name` are optional:
+Everything except the name is optional:
 
 | Field | Meaning |
 | --- | --- |
-| `limitUsd` | Spend ceiling in USD. Omit (or `null`) for unlimited. |
-| `limitInterval` | How often the limit resets: `daily`, `weekly`, or `monthly` (UTC calendar windows; weeks start Monday). Omit for a lifetime limit. Requires `limitUsd`. |
-| `expiresIn` | `1h`, `1d`, `7d`, `30d`, `90d`, `180d`, `1y`, or `never` (default). Fixed at creation. |
+| **Spend limit (USD)** | The most the key can spend. Leave it blank for unlimited. |
+| **Reset limit every...** | How often the limit starts again: daily, weekly, or monthly (UTC calendar windows; weeks start Monday). Without a reset, it is a lifetime limit. |
+| **Expiration** | From 1 hour to 1 year, or never (default). Fixed at creation. |
 
 A request that would take the key past its limit is rejected with **402**
 `key_cap_exceeded`. The message starts `this API key has reached its spend limit`, says
@@ -78,8 +67,7 @@ earnings. Selling and referrals are [personal-only](/teams#personal-only-feature
 ## Rotate a key
 
 If a secret may have leaked, rotate the key. Open the key's page in
-[dashboard > API keys](https://getanyapi.com/dashboard/keys) and choose **Rotate key**
-under **Danger zone**.
+[dashboard > API keys](https://getanyapi.com/dashboard/keys) and choose **Rotate key**.
 
 - The new secret is issued immediately and shown once.
 - The old secret stops working on its next request. There is no grace period, so update
@@ -91,28 +79,14 @@ limits and empty history.
 
 ## Update, disable, delete
 
-`POST /v1/api-keys/{id}` patches a key. Send only what you want to change:
+Open the key's page in [dashboard > API keys](https://getanyapi.com/dashboard/keys). You can
+change its name, its spend limit, and how often the limit resets.
 
-```bash
-# Lower the limit to $5/day
-curl -s -X POST https://api.getanyapi.com/v1/api-keys/42 \
-  -H "X-API-Key: YOUR_ANYAPI_KEY" -H "Content-Type: application/json" \
-  -d '{ "limitUsd": 5, "limitInterval": "daily" }'
-
-# Remove the limit
-curl -s -X POST ... -d '{ "limitUsd": null }'
-
-# Temporarily disable (reversible)
-curl -s -X POST ... -d '{ "disabled": true }'
-```
-
-- The limit pair travels together: changing `limitInterval` requires `limitUsd` in the
-  same request, and `"limitUsd": null` clears both.
-- A **disabled** key fails every request with **401** (`this API key is disabled`) until
-  you re-enable it with `{ "disabled": false }`.
-- An **expired** key fails with **401** (`this API key has expired`). Expiry cannot be
-  changed after creation; mint a new key instead.
-- `DELETE /v1/api-keys/{id}` revokes a key permanently.
+- **Disable key** is reversible. A disabled key fails every request with **401**
+  (`this API key is disabled`) until you choose **Enable key**.
+- **Delete key** ends the key for good.
+- An **expired** key fails with **401** (`this API key has expired`). Expiration can't be
+  changed after creation; create a new key instead.
 
 ## When your balance runs out
 
@@ -153,25 +127,12 @@ resumes on its own. You don't need to change anything.
 
 ## Per-key usage
 
-`GET /v1/api-keys/{id}/usage?days=7|30|90` returns one key's spend: totals, a per-API
-breakdown, a daily series, and calendar totals for today, this week, and this month, all
-in USD.
+A key's page in the dashboard shows its spend for today, this week, and this month, a daily
+chart, and a breakdown by API. The key list shows each key's last 30 days and how much of its
+limit is used.
 
-```json
-{
-  "todayUsd": 0.42,
-  "thisWeekUsd": 1.1,
-  "thisMonthUsd": 3.21,
-  "periodLabel": "Last 30 days",
-  "totalRequests": 90,
-  "totalCostUsd": 3.21,
-  "byApi": [{ "api": "Tiktok Profile", "requests": 50, "costUsd": 2.0 }],
-  "daily": [{ "label": "Jun 3", "requests": 4, "costUsd": 0.1 }]
-}
-```
-
-The key list (`GET /v1/api-keys`) also carries each key's 30-day `usage30d`
-(`{ requests, costUsd }`) plus its current-window `spentUsd` against `limitUsd`.
+`GET /v1/usage` returns the whole account's usage. It works with a **Full access** or
+**View account** key.
 
 ## Manual top-ups
 
@@ -191,21 +152,17 @@ the disputed amount; losing it does not apply another debit.
 
 When your balance falls below a threshold, AnyAPI charges your saved card a fixed amount.
 
+Turn it on in the dashboard under **Credits > Auto top-up**: for example, when the balance
+drops below \$5, top up \$20. An API key can read the settings, but not change them:
+
 ```bash
-# Read the current settings
 curl -s https://api.getanyapi.com/v1/billing/auto-topup \
   -H "X-API-Key: YOUR_ANYAPI_KEY"
-
-# Enable: when the balance drops below $5, top up $20
-curl -s -X POST https://api.getanyapi.com/v1/billing/auto-topup \
-  -H "X-API-Key: YOUR_ANYAPI_KEY" -H "Content-Type: application/json" \
-  -d '{ "enabled": true, "thresholdUsd": 5, "amountUsd": 20 }'
 ```
 
-- Enabling requires a saved reusable payment method. Make a manual top-up first and select
-  Stripe's save option (`hasPaymentMethod` on the GET tells you where you stand).
-- Amounts are whole dollars; `amountUsd` respects the same minimum as a manual top-up.
+- It needs a saved reusable payment method. Make a manual top-up first and select Stripe's
+  save option (`hasPaymentMethod` in the answer tells you where you stand).
+- Amounts are whole dollars, with the same minimum as a manual top-up.
 - Auto top-ups appear in your [transactions](https://getanyapi.com/dashboard/billing)
   like any other top-up. Burst protection prevents duplicate charges, and repeated card
   failures pause the feature rather than retrying forever.
-- Configure it in the dashboard under **Credits → Auto top-up**.
