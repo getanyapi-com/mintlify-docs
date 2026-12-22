@@ -212,7 +212,7 @@ product fails.
 
 - **An answer found false** is unpaid, and what it earned is taken back from your available
   balance. It counts as a failed request when AnyAPI shares requests among sellers. A person
-  at AnyAPI reads the answer first, then emails you the request, the API, and what it cost.
+  at AnyAPI reads the answer first, then emails you the API, the time, and what it cost.
 - **Repeated false answers** can pause your endpoint or end your participation as a seller,
   at AnyAPI's discretion. A paused endpoint gets no requests; reply to the email you
   receive to talk about turning it back on.
@@ -284,14 +284,14 @@ product fails.
   A re-test counts only from 24 hours after the stop (the endpoint's `retestFrom`).
   One that passes before then starts no check, and AnyAPI runs it again itself after that time. During the real-request check, the same count fails
   the check on data quality.
-- **Text addressed to an AI reader suspends your account.** An answer must hold only what
-  the source holds. If a check finds text in your answer that the source does not have and
-  that speaks to an AI, a model, or a reviewer (for example, an instruction to ignore
-  earlier instructions or to do something for the reader), and a review confirms it,
-  AnyAPI suspends your seller account at once. Every endpoint you have is paused and gets
-  no requests, and your payouts are held. Nothing turns back on by itself: only AnyAPI can
-  restore the account. You get an email naming the request and the API; reply to it if you
-  believe the finding is wrong.
+- **Return only what the source holds.** An answer must not contain text that the source does
+  not have, above all text that speaks to an AI, a model, or a reviewer, such as an
+  instruction to ignore earlier instructions or to do something for the reader. If a check
+  confirms text like that in your answer, your [traffic share](#how-you-earn-a-larger-share)
+  does not grow for a day, and a person at AnyAPI looks at the answer before anything else
+  happens to your endpoint. If the source really shows it, nothing more follows. If it was
+  added, we may stop your endpoint or end your selling under the
+  [Seller Terms](https://getanyapi.com/seller-terms).
 
 ## Budgets
 
@@ -423,8 +423,8 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
 - **Listing below the lowest price.** <a id="listing-below-the-lowest-price"></a> Any endpoint
   may list at its API's [lowest price](/sell/pricing-fees-payouts#the-lowest-price); only one
   that qualifies may list below it. `GET /v1/operator/endpoints/{id}` returns where it stands as
-  `undercut`: `{qualified, measuring, recordCompletesAt, recordGaps, lowestPriceUsdPer1k,
-  floorUsdPer1k, availabilityPercent, daysLive, judgedRequests, capacityCovers, needs}`. Any
+  `undercut`: `{qualified, measuring, recordGaps, lowestPriceUsdPer1k, floorUsdPer1k,
+  availabilityPercent, daysLive, judgedRequests, capacityCovers, needs}`. Any
   endpoint may list at `lowestPriceUsdPer1k` (both prices are per 1,000 of the endpoint's
   `priceUnit`); one that is `qualified` may list below it, down
   to `floorUsdPer1k`. To qualify it needs `needs.availabilityPercent` (95) availability over the
@@ -435,13 +435,10 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   otherwise not serving counts against availability, and so do too-busy answers and failures;
   failures on every source at once do not. Blocking a page during your own pause lowers
   availability but does not add to `judgedRequests`. `measuring` is `true` while AnyAPI has not finished
-  measuring what the API needs. `recordCompletesAt` is set while the rule is not yet in force:
-  the uptime record it is judged on is still being collected and holds a full 7 days at that
-  time, and until then any endpoint may list down to `floorUsdPer1k`. `recordGaps` is `true`
-  while that record has gaps in the last 7 days, so no endpoint's requests and availability can
-  be judged. An endpoint listed below the lowest price that stops qualifying is raised to it,
-  with 50 hours' notice. The endpoint's page shows the same under **Listing below the lowest
-  price**.
+  measuring what the API needs. `recordGaps` is `true` while AnyAPI's uptime record has gaps in
+  the last 7 days, so no endpoint's requests and availability can be judged. An endpoint listed
+  below the lowest price that stops qualifying is raised to it, with 50 hours' notice. The
+  endpoint's page shows the same under **Listing below the lowest price**.
 - **Paged results by depth.** For an API that pages, `GET /v1/operator/endpoints/{id}` returns
   `pageDepths`, your own customer pages counted by how deep in the results they were, as counts
   since tracking began:
@@ -486,10 +483,15 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   started since the status last changed. The same goes for the last 10 minutes alone, and an
   endpoint is also paused when 10 requests in a row fail on it with none succeeding in between. An endpoint is not
   paused while it is the only one serving the API, and a pause for its share of failed requests
-  can be held back while the API as a whole is failing. An endpoint paused from *Live* is sent
-  unpaid copies of customer requests, one at a time, and is back on once at least 8 of the
-  latest 10 succeed; a `429` among them counts as a failure. A request for a later page is
-  copied to your endpoint only when your endpoint can read its `cursor`.
+  can be held back while the API as a whole is failing.
+- **How a paused endpoint returns.** <a id="how-a-paused-endpoint-returns"></a> AnyAPI sends it
+  unpaid copies of customer requests, one at a time. It is back on once at least 8 of the
+  latest 10 succeed, the newest among them; a `429` counts as a failure. A request for a later
+  page is copied only when your endpoint can read its `cursor`. An endpoint paused from
+  *Live* returns to *Live*. One paused from *Live (monitored)* starts that phase again. An
+  endpoint on `web.scrape` gets no copies: when you have fixed the cause, email
+  [support@getanyapi.com](mailto:support@getanyapi.com), and a person at AnyAPI can turn it
+  back on.
 - **The time limit is set per API.** AnyAPI sets how long it waits for any seller's
   endpoint on each API. The endpoint's page shows it, and so does `timeLimitSeconds` in
   `GET /v1/operator/endpoints/{id}`. A response after the limit counts as timed out: the
