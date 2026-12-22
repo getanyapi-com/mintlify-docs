@@ -82,15 +82,32 @@ This page is the seller-facing summary of one catalog API, `facebook.search_post
 | `data.authorImage` | string | no | Profile picture URL of the page or profile that posted. |
 | `data.imagesCount` | integer or null | no | Number of images attached to the post. Null when the source does not report it. |
 | `data.items` | array | yes | Matching public Facebook post records for the query. |
+| `data.items[].albumPreview` | array | no | Preview of the photos attached to the post. |
+| `data.items[].albumPreview[].id` | string | no | Numeric Facebook id of the photo, as a string. |
+| `data.items[].albumPreview[].image` | string | no | Image URL of the photo. |
+| `data.items[].albumPreview[].type` | string | no | Kind of attachment, e.g. "photo". |
+| `data.items[].albumPreview[].url` | string | no | Canonical Facebook URL of the photo. |
+| `data.items[].authorId` | string | no | Numeric Facebook id of the page or profile that posted, as a string. |
+| `data.items[].authorImage` | string | no | Profile picture URL of the page or profile that posted. |
 | `data.items[].authorName` | string | no | Display name of the post's author. Empty when the upstream omits it. |
 | `data.items[].authorUrl` | string | no | Canonical profile URL of the post's author, with tracking query params stripped. Empty when the upstream omits it. |
 | `data.items[].commentCount` | integer | no | Total number of comments on the post. |
 | `data.items[].createdUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
 | `data.items[].id` | string | yes | The post's numeric Facebook ID, as a string. |
 | `data.items[].image` | string | no | URL of the post's primary image, a signed CDN URL whose query must be kept. Empty for text-only or video posts. |
+| `data.items[].imagesCount` | integer or null | no | Number of images attached to the post. Null when the source does not report it. |
 | `data.items[].reactionCount` | integer | no | Total number of reactions on the post. |
+| `data.items[].reactions` | object | no | Reaction counts on the post, broken down by reaction type. |
+| `data.items[].reactions.angry` | integer | no | Angry reactions. |
+| `data.items[].reactions.care` | integer | no | Care reactions. |
+| `data.items[].reactions.haha` | integer | no | Haha reactions. |
+| `data.items[].reactions.like` | integer | no | Like reactions. |
+| `data.items[].reactions.love` | integer | no | Love reactions. |
+| `data.items[].reactions.sad` | integer | no | Sad reactions. |
+| `data.items[].reactions.wow` | integer | no | Wow reactions. |
 | `data.items[].shareCount` | integer | no | Total number of shares/reshares of the post. |
 | `data.items[].text` | string | yes | The post's text/message. Empty for media-only posts with no caption. |
+| `data.items[].type` | string | no | Kind of record Facebook returned, e.g. "post". |
 | `data.items[].url` | string | yes | Canonical URL of the post. A post with no page path keeps the query that identifies it (permalink.php?story_fbid=...&id=...). |
 | `data.reactions` | object | no | Reaction counts on the post, broken down by reaction type. |
 | `data.reactions.angry` | integer | no | Angry reactions. |
@@ -174,6 +191,50 @@ Send only these fields: an extra field in a result is removed before the custome
               "description": "Matching public Facebook post records for the query. Populated whenever the provider has data for the entity.",
               "items": {
                 "properties": {
+                  "albumPreview": {
+                    "description": "Preview of the photos attached to the post.",
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "description": "Numeric Facebook id of the photo, as a string.",
+                          "type": "string"
+                        },
+                        "image": {
+                          "description": "Image URL of the photo.",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com",
+                            "fbsbx.com"
+                          ]
+                        },
+                        "type": {
+                          "description": "Kind of attachment, e.g. \"photo\".",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "Canonical Facebook URL of the photo.",
+                          "type": "string",
+                          "x-anyapi-domain": "facebook.com"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "authorId": {
+                    "description": "Numeric Facebook id of the page or profile that posted, as a string.",
+                    "type": "string"
+                  },
+                  "authorImage": {
+                    "description": "Profile picture URL of the page or profile that posted.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com",
+                      "fbsbx.com"
+                    ]
+                  },
                   "authorName": {
                     "description": "Display name of the post's author. Empty when the upstream omits it.",
                     "type": "string"
@@ -205,9 +266,50 @@ Send only these fields: an extra field in a result is removed before the custome
                       "fbsbx.com"
                     ]
                   },
+                  "imagesCount": {
+                    "description": "Number of images attached to the post. Null when the source does not report it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "reactionCount": {
                     "description": "Total number of reactions on the post.",
                     "type": "integer"
+                  },
+                  "reactions": {
+                    "description": "Reaction counts on the post, broken down by reaction type.",
+                    "properties": {
+                      "angry": {
+                        "description": "Angry reactions.",
+                        "type": "integer"
+                      },
+                      "care": {
+                        "description": "Care reactions.",
+                        "type": "integer"
+                      },
+                      "haha": {
+                        "description": "Haha reactions.",
+                        "type": "integer"
+                      },
+                      "like": {
+                        "description": "Like reactions.",
+                        "type": "integer"
+                      },
+                      "love": {
+                        "description": "Love reactions.",
+                        "type": "integer"
+                      },
+                      "sad": {
+                        "description": "Sad reactions.",
+                        "type": "integer"
+                      },
+                      "wow": {
+                        "description": "Wow reactions.",
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
                   },
                   "shareCount": {
                     "description": "Total number of shares/reshares of the post.",
@@ -215,6 +317,10 @@ Send only these fields: an extra field in a result is removed before the custome
                   },
                   "text": {
                     "description": "The post's text/message. Empty for media-only posts with no caption.",
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "Kind of record Facebook returned, e.g. \"post\".",
                     "type": "string"
                   },
                   "url": {

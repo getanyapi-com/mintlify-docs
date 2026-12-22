@@ -1,0 +1,344 @@
+---
+title: "TikTok Trending Hashtags"
+description: "Sell tiktok.trending_hashtags on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Rank TikTok's trending hashtags for one country and industry, with each hashtag's daily popularity curve, post count, video views, and leading creators. Ranks 15 industry categories, or omit industry for the all-industries board. Returns up to the top 100 hashtags of a board in one call. Covers 27 markets: AE, AR, AU, BR, CA, CO, DE, EG, ES, FR, GB, ID, IL, IT, JP, KR, MX, MY, PH, SA, SG, TH, TR, TW, US, VN, ZA.
+
+This page is the seller-facing summary of one catalog API, `tiktok.trending_hashtags`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `industry` | string | no | Restrict the ranking to one industry. Omit for the all-industries board. One of: `apparel_accessories`, `baby_kids_maternity`, `beauty_personal_care`, `education`, `food_beverage`, `games`, `health`, `home_improvement`, `household_products`, `news_entertainment`, `pets`, `sports_outdoor`, `tech_electronics`, `travel`, `vehicle_transportation`. |
+| `limit` | integer | no | Maximum number of ranked hashtags to return, from 1 through 100 (default 3), counted from the top of the board. Default `3`. |
+| `period` | integer | no | Lookback window in days that the ranking and the popularity curve cover (default 7). One of: `7`, `30`, `90`. Default `7`. |
+| `region` | string | no | Two-letter country code of the market whose hashtag ranking to read (default US). Each market is ranked independently, so US and DE return different boards. One of: `US`, `FR`, `DE`, `IT`, `ES`, `GB`, `AR`, `AU`, `BR`, `CA`, `CO`, `EG`, `ID`, `IL`, `JP`, `KR`, `MY`, `MX`, `PH`, `SA`, `SG`, `ZA`, `TW`, `TH`, `TR`, `AE`, `VN`. Default `"US"`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/tiktok.trending_hashtags.input.json",
+  "example": {
+    "region": "US",
+    "period": 7,
+    "limit": 3
+  },
+  "title": "TikTok Trending Hashtags input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "region": {
+      "type": "string",
+      "enum": [
+        "US",
+        "FR",
+        "DE",
+        "IT",
+        "ES",
+        "GB",
+        "AR",
+        "AU",
+        "BR",
+        "CA",
+        "CO",
+        "EG",
+        "ID",
+        "IL",
+        "JP",
+        "KR",
+        "MY",
+        "MX",
+        "PH",
+        "SA",
+        "SG",
+        "ZA",
+        "TW",
+        "TH",
+        "TR",
+        "AE",
+        "VN"
+      ],
+      "default": "US",
+      "description": "Two-letter country code of the market whose hashtag ranking to read (default US). Each market is ranked independently, so US and DE return different boards."
+    },
+    "period": {
+      "type": "integer",
+      "enum": [
+        7,
+        30,
+        90
+      ],
+      "default": 7,
+      "description": "Lookback window in days that the ranking and the popularity curve cover (default 7)."
+    },
+    "industry": {
+      "type": "string",
+      "enum": [
+        "apparel_accessories",
+        "baby_kids_maternity",
+        "beauty_personal_care",
+        "education",
+        "food_beverage",
+        "games",
+        "health",
+        "home_improvement",
+        "household_products",
+        "news_entertainment",
+        "pets",
+        "sports_outdoor",
+        "tech_electronics",
+        "travel",
+        "vehicle_transportation"
+      ],
+      "description": "Restrict the ranking to one industry. Omit for the all-industries board."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 3,
+      "description": "Maximum number of ranked hashtags to return, from 1 through 100 (default 3), counted from the top of the board."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The ranked hashtags for the requested market, or null when unavailable. |
+| `data.items` | array | yes | Hashtags in the market's own ranking order, best first. |
+| `data.items[].hashtag` | string | yes | Hashtag name without the leading #. |
+| `data.items[].hashtagId` | string | yes | Stable TikTok hashtag identifier. |
+| `data.items[].industryIds` | array | no | TikTok industry identifiers the hashtag is classified under, matching the ids behind the `industry` input. Empty when TikTok classifies the hashtag under none. |
+| `data.items[].popularity` | array | no | Daily popularity curve across the requested period, oldest first. Values are normalized 0-100 within this hashtag's own window, where 100 is its peak day, so they compare days of one hashtag rather than two hashtags. |
+| `data.items[].popularity[].atUtc` | number | yes | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].popularity[].value` | number | yes | Normalized popularity for that day, 0 through 100. |
+| `data.items[].posts` | integer | no | Number of videos published with the hashtag during the period. |
+| `data.items[].rank` | integer | yes | One-based position in this market's ranking for the requested period. |
+| `data.items[].topCreators` | array | no | Creators TikTok surfaces as leading the hashtag, in its own order. Empty when TikTok shows none; absent when the source that served this request does not report them. |
+| `data.items[].topCreators[].countryCode` | string | no | Two-letter country code TikTok reports for the creator. |
+| `data.items[].topCreators[].followers` | integer | no | Creator's follower count. |
+| `data.items[].topCreators[].handle` | string | no | Creator's TikTok username without the leading @. |
+| `data.items[].topCreators[].image` | string | no | Creator's avatar image URL. |
+| `data.items[].topCreators[].nickname` | string | no | Creator's display name. |
+| `data.items[].topCreators[].rank` | integer | no | One-based position among the hashtag's top creators. |
+| `data.items[].topCreators[].userId` | string | no | Creator's stable TikTok user id. |
+| `data.items[].views` | integer | no | Total video views the hashtag drew during the period. |
+| `found` | boolean | yes | Whether a hashtag ranking was resolved for the requested market. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The ranked hashtags for the requested market, or null when unavailable.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Hashtags in the market's own ranking order, best first. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "hashtag": {
+                    "description": "Hashtag name without the leading #. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "hashtagId": {
+                    "description": "Stable TikTok hashtag identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "industryIds": {
+                    "description": "TikTok industry identifiers the hashtag is classified under, matching the ids behind the `industry` input. Empty when TikTok classifies the hashtag under none.",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "popularity": {
+                    "description": "Daily popularity curve across the requested period, oldest first. Values are normalized 0-100 within this hashtag's own window, where 100 is its peak day, so they compare days of one hashtag rather than two hashtags. Populated whenever the provider has data for the entity.",
+                    "items": {
+                      "properties": {
+                        "atUtc": {
+                          "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds.",
+                          "type": "number"
+                        },
+                        "value": {
+                          "description": "Normalized popularity for that day, 0 through 100.",
+                          "maximum": 100,
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "atUtc",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "x-anyapi-must-populate": true
+                  },
+                  "posts": {
+                    "description": "Number of videos published with the hashtag during the period. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "rank": {
+                    "description": "One-based position in this market's ranking for the requested period. Populated whenever the provider has data for the entity.",
+                    "minimum": 1,
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  },
+                  "topCreators": {
+                    "description": "Creators TikTok surfaces as leading the hashtag, in its own order. Empty when TikTok shows none; absent when the source that served this request does not report them.",
+                    "items": {
+                      "properties": {
+                        "countryCode": {
+                          "description": "Two-letter country code TikTok reports for the creator.",
+                          "type": "string"
+                        },
+                        "followers": {
+                          "description": "Creator's follower count.",
+                          "type": "integer"
+                        },
+                        "handle": {
+                          "description": "Creator's TikTok username without the leading @.",
+                          "type": "string"
+                        },
+                        "image": {
+                          "description": "Creator's avatar image URL.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": "tiktokcdn.com"
+                        },
+                        "nickname": {
+                          "description": "Creator's display name.",
+                          "type": "string"
+                        },
+                        "rank": {
+                          "description": "One-based position among the hashtag's top creators.",
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "userId": {
+                          "description": "Creator's stable TikTok user id.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "x-anyapi-source-dependent": true
+                  },
+                  "views": {
+                    "description": "Total video views the hashtag drew during the period. Populated whenever the provider has data for the entity.",
+                    "type": "integer",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "rank",
+                  "hashtag",
+                  "hashtagId"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "Whether a hashtag ranking was resolved for the requested market.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "TikTok Trending Hashtags output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `hashtag`
+- `hashtagId`
+- `items`
+- `popularity`
+- `posts`
+- `rank`
+- `views`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "region": "US",
+  "period": 7,
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
