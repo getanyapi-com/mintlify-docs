@@ -278,8 +278,7 @@ for page in client.reddit.iter_search(query="coffee").pages():
 
 ## Trim the response
 
-`fields`, `maxItems` / `max_items`, and `summary` trim what comes back. They do not
-change the price.
+`fields` and `maxItems` / `max_items` trim what comes back. They do not change the price.
 
 <CodeGroup>
 ```ts TypeScript
@@ -288,7 +287,6 @@ await client.google.search(
   {
     fields: ["title", "link"], // keep only these keys on each item
     maxItems: 5,               // cap result rows returned
-    summary: true,             // structural outline instead of full data
   },
 );
 ```
@@ -296,10 +294,44 @@ await client.google.search(
 ```python Python
 res = client.google.search(
     query="coffee",
-    options={"fields": ["title", "link"], "max_items": 5, "summary": True},
+    options={"fields": ["title", "link"], "max_items": 5},
 )
 ```
 </CodeGroup>
+
+`summary` returns an outline at the same price. It takes precedence over `fields` and
+`maxItems` / `max_items`. In Python, use `getanyapi` 0.273.1 or later.
+
+<CodeGroup>
+```ts TypeScript
+import { unwrap } from "@getanyapi/sdk";
+
+const outline = await client.google.search({ query: "coffee" }, { summary: true });
+console.log(unwrap(outline));
+```
+
+```python Python
+from getanyapi import unwrap
+
+outline = client.google.search(query="coffee", options={"summary": True})
+print(unwrap(outline))
+```
+</CodeGroup>
+
+The outline names the list, gives the result count, and lists the fields and their sizes in bytes
+for one result.
+
+```json
+{
+  "_summary": {
+    "fields": ["data", "found"],
+    "itemsField": "results",
+    "items": 9,
+    "itemFields": ["link", "position", "snippet", "title"],
+    "fieldBytes": { "link": 38, "position": 1, "snippet": 164, "title": 8 }
+  }
+}
+```
 
 Per-call transport overrides go in the same options: `timeoutMs` and `maxRetries` (plus an
 `AbortSignal` via `signal`) in TypeScript, and `timeout` / `max_retries` inside `options`
