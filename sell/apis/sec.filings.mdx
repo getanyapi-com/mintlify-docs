@@ -1,0 +1,265 @@
+---
+title: "SEC EDGAR Filings"
+description: "Sell sec.filings on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List a public company's SEC EDGAR filings - form type, filing date, accession number, and document links - by ticker, company name, or CIK, with optional form-type and date filters.
+
+This page is the seller-facing summary of one catalog API, `sec.filings`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `companyName` | string | no | Company name to search for (partial match supported, e.g. 'Tesla' or 'Berkshire'). Use this when you do not have the ticker symbol. If both ticker and companyName are given, ticker takes precedence. |
+| `dateFrom` | string | no | Only return filings filed on or after this date, in YYYY-MM-DD format (e.g. 2025-01-01). |
+| `dateTo` | string | no | Only return filings filed on or before this date, in YYYY-MM-DD format (e.g. 2026-06-01). |
+| `form` | string | no | Filter filings by SEC form type (e.g. 10-K, 10-Q, 8-K, 4, DEF 14A, S-1, 13F-HR); omit for all forms. |
+| `limit` | integer | no | Maximum number of filings to return (1-25, default 25). You are billed per result returned, so a lower limit costs less. |
+| `ticker` | string | no | Company stock ticker symbol, e.g. AAPL, MSFT, or TSLA. Provide either ticker or companyName; ticker is the more precise lookup. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/sec.filings.input.json",
+  "example": {
+    "ticker": "AAPL",
+    "limit": 3
+  },
+  "title": "SEC EDGAR filings input",
+  "type": "object",
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "ticker"
+      ]
+    },
+    {
+      "required": [
+        "companyName"
+      ]
+    }
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25,
+      "description": "Maximum number of filings to return (1-25, default 25). You are billed per result returned, so a lower limit costs less."
+    },
+    "ticker": {
+      "type": "string",
+      "description": "Company stock ticker symbol, e.g. AAPL, MSFT, or TSLA. Provide either ticker or companyName; ticker is the more precise lookup."
+    },
+    "companyName": {
+      "type": "string",
+      "description": "Company name to search for (partial match supported, e.g. 'Tesla' or 'Berkshire'). Use this when you do not have the ticker symbol. If both ticker and companyName are given, ticker takes precedence."
+    },
+    "form": {
+      "type": "string",
+      "description": "Filter filings by SEC form type (e.g. 10-K, 10-Q, 8-K, 4, DEF 14A, S-1, 13F-HR); omit for all forms."
+    },
+    "dateFrom": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Only return filings filed on or after this date, in YYYY-MM-DD format (e.g. 2025-01-01)."
+    },
+    "dateTo": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Only return filings filed on or before this date, in YYYY-MM-DD format (e.g. 2026-06-01)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The result wrapper, or null when nothing was found. |
+| `data.items` | array | yes | Filing records: company and CIK, form type, filing date, accession number, and document links. |
+| `data.items[].accessionNumber` | string | yes | SEC accession number uniquely identifying the filing. |
+| `data.items[].cik` | string | no | SEC Central Index Key for the filer. |
+| `data.items[].companyName` | string | no | Filer company name. |
+| `data.items[].description` | string | no | Primary document description, e.g. the form label. |
+| `data.items[].filedUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Date the filing was filed. |
+| `data.items[].filingUrl` | string | no | Link to the filing index/folder on sec.gov. |
+| `data.items[].fiscalYearEnd` | string | no | Fiscal year end as MMDD, e.g. 0926. |
+| `data.items[].form` | string | no | SEC form type, e.g. 10-K, 10-Q, 8-K. |
+| `data.items[].reportedUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Period-of-report date for the filing. |
+| `data.items[].sic` | string | no | SIC industry code SEC files the company under. |
+| `data.items[].ticker` | string | no | Stock ticker symbol of the filer, when known. |
+| `data.items[].url` | string | yes | Direct link to the primary filing document on sec.gov. |
+| `found` | boolean | yes | True when at least one filing record was returned. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The result wrapper, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Filing records: company and CIK, form type, filing date, accession number, and document links. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "accessionNumber": {
+                    "description": "SEC accession number uniquely identifying the filing. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "cik": {
+                    "description": "SEC Central Index Key for the filer. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "companyName": {
+                    "description": "Filer company name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "description": {
+                    "description": "Primary document description, e.g. the form label.",
+                    "type": "string"
+                  },
+                  "filedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Date the filing was filed. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "filingUrl": {
+                    "description": "Link to the filing index/folder on sec.gov.",
+                    "type": "string",
+                    "x-anyapi-domain": "sec.gov"
+                  },
+                  "fiscalYearEnd": {
+                    "description": "Fiscal year end as MMDD, e.g. 0926.",
+                    "type": "string"
+                  },
+                  "form": {
+                    "description": "SEC form type, e.g. 10-K, 10-Q, 8-K. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "reportedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Period-of-report date for the filing.",
+                    "type": "number"
+                  },
+                  "sic": {
+                    "description": "SIC industry code SEC files the company under.",
+                    "type": "string"
+                  },
+                  "ticker": {
+                    "description": "Stock ticker symbol of the filer, when known.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Direct link to the primary filing document on sec.gov. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "sec.gov",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "url",
+                  "accessionNumber"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when at least one filing record was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "SEC EDGAR filings output",
+  "type": "object",
+  "x-anyapi-heavy": true
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `accessionNumber`
+- `cik`
+- `companyName`
+- `filedUtc`
+- `form`
+- `items`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "ticker": "AAPL",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
