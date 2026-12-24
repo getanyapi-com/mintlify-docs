@@ -51,6 +51,8 @@ def all_followers(username):
         if cursor:
             body["cursor"] = cursor
         data = requests.post(URL, headers=HEADERS, json=body).json()["output"]["data"]
+        if not data:              # found: false -> no more results
+            return results
         results += data["items"]
         cursor = data.get("nextCursor")
         if not cursor:            # null -> done
@@ -68,6 +70,7 @@ async function allFollowers(username) {
     const body = { username, ...(cursor && { cursor }) };
     const res = await fetch(URL, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
     const { data } = (await res.json()).output;
+    if (!data) break;             // found: false -> no more results
     results.push(...data.items);
     cursor = data.nextCursor;     // null -> done
   } while (cursor);
@@ -96,7 +99,8 @@ curl -s https://api.getanyapi.com/v1/run/instagram.followers \
   and tied to one walk.
 - **`nextCursor`** appears at `output.data.nextCursor` when you omit `pages`. A non-null value means
   you can request another page. You get `null` at the end or when the source cannot continue
-  the search.
+  the search. Some lists end with one more page that has no results, `found: false` and
+  `data: null`, so check `data` before you read it.
 - **`page`**, on APIs whose schema declares it (such as `google.search`), picks a page directly:
   send `page: 2`, `page: 3` and so on, each billed as one request. Past page 1, a
   `google.search` query restricted with `site:` is served only by sources that keep the
