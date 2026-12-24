@@ -84,11 +84,11 @@ This page is the seller-facing summary of one catalog API, `youtube.channel_vide
 | `data` | null or object | yes |  |
 | `data.nextCursor` | string or null | yes | Opaque cursor for the next page of videos, or null when this lane has no more. Pass it back as cursor to continue. |
 | `data.videos` | array | yes | The channel's regular videos, as its Videos tab lists them. Shorts are not included; they are returned by youtube.channel_shorts. |
-| `data.videos[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Some sources only show a relative age such as "4 days ago", so the value is estimated from it and can be off by up to the label's unit (a day, a week, a month); name `createdUtc` in requireFields to be served only by a source that returns the exact time. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.videos[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). It may be worked out from the text in `publishedTime`, such as "4 days ago", and can then be off by up to that text's unit (a day, a week, a month); name `createdUtc` in requireFields to be served only by a source that returns the exact time. Multiply by 1000 for a JS Date in milliseconds. |
 | `data.videos[].id` | string | yes |  |
 | `data.videos[].image` | string | no | URL of the video thumbnail image, tracking query parameters stripped. |
 | `data.videos[].lengthText` | string or null | yes | Video length as YouTube shows it, such as 11:56, or null when the serving source does not report it. |
-| `data.videos[].publishedTime` | string | yes |  |
+| `data.videos[].publishedTime` | string | yes | How long ago the video was published, as YouTube shows it, such as "4 days ago". Some sources give the date and time instead; name `publishedTime` in requireFields to be served by a source that returns the age. |
 | `data.videos[].title` | string | yes |  |
 | `data.videos[].url` | string | yes |  |
 | `data.videos[].views` | integer | yes | Number of views. Some sources round large counts (6.4M instead of 6,474,059); name `views` in requireFields to be served only by a source that returns the exact count. |
@@ -122,7 +122,7 @@ Send only these fields: an extra field in a result is removed before the custome
               "items": {
                 "properties": {
                   "createdUtc": {
-                    "description": "UTC epoch timestamp in seconds (Unix time). Some sources only show a relative age such as \"4 days ago\", so the value is estimated from it and can be off by up to the label's unit (a day, a week, a month); name `createdUtc` in requireFields to be served only by a source that returns the exact time. Multiply by 1000 for a JS Date in milliseconds.",
+                    "description": "UTC epoch timestamp in seconds (Unix time). It may be worked out from the text in `publishedTime`, such as \"4 days ago\", and can then be off by up to that text's unit (a day, a week, a month); name `createdUtc` in requireFields to be served only by a source that returns the exact time. Multiply by 1000 for a JS Date in milliseconds.",
                     "type": "number"
                   },
                   "id": {
@@ -147,9 +147,10 @@ Send only these fields: an extra field in a result is removed before the custome
                     ]
                   },
                   "publishedTime": {
-                    "description": "Populated whenever the provider has data for the entity.",
+                    "description": "How long ago the video was published, as YouTube shows it, such as \"4 days ago\". Some sources give the date and time instead; name `publishedTime` in requireFields to be served by a source that returns the age. Populated whenever the provider has data for the entity.",
                     "type": "string",
-                    "x-anyapi-must-populate": true
+                    "x-anyapi-must-populate": true,
+                    "x-anyapi-source-dependent": true
                   },
                   "title": {
                     "description": "Populated whenever the provider has data for the entity.",
