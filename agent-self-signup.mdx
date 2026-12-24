@@ -30,6 +30,27 @@ real API call. Report what you did.
   [API key](https://getanyapi.com/dashboard/keys) and skip the trial.
 </Note>
 
+## Try one call with no key
+
+An agent can check whether AnyAPI has what it needs before it gets a key. It sends the header
+`X-Anyapi-Keyless: 1` instead of a credential:
+
+```bash
+curl -X POST https://api.getanyapi.com/v1/run/google.search \
+  -H "Content-Type: application/json" -H "X-Anyapi-Keyless: 1" \
+  -d '{ "query": "best vector databases" }'
+```
+
+The run is free, from a small daily allowance per network. The response header
+`X-Anyapi-Keyless-Remaining-Usd` says what is left today. APIs that run as a job, and calls that
+could cost more than the whole allowance, need a key.
+
+When the allowance does not cover a call, the answer is HTTP `429` with error code
+`keyless_limit_reached`. A call that needs a key gets `401` with `keyless_requires_key`. Both carry
+a `signupUrl` for you.
+
+[x402 payments](/agent-payments) are never free. Do not ship code that relies on calls without a key.
+
 ## What the agent does on its own
 
 <Steps>
