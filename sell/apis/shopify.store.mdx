@@ -1,0 +1,264 @@
+---
+title: "Shopify Store Profile"
+description: "Sell shopify.store on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Look up any public Shopify store by its domain and get its name, description, currency, country and city, the countries it ships to, its published product and collection counts and its social links in one normalized response. A domain that is not a public Shopify store comes back not found.
+
+This page is the seller-facing summary of one catalog API, `shopify.store`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `store` | string | yes | Domain or URL of a public Shopify store, e.g. allbirds.com or https://kith.com. A store on its own domain is addressed by that domain. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/shopify.store.input.json",
+  "example": {
+    "store": "allbirds.com"
+  },
+  "title": "Shopify store profile input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "store"
+  ],
+  "properties": {
+    "store": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "Domain or URL of a public Shopify store, e.g. allbirds.com or https://kith.com. A store on its own domain is addressed by that domain."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Store wrapper, or null when the domain is not a public Shopify store. |
+| `data.items` | array | yes | The requested store (one record). |
+| `data.items[].city` | string or null | no | City of the store's business address, or null when not reported. |
+| `data.items[].collectionsCount` | integer or null | no | Number of collections the store publishes, as the store reports it, or null when not reported. |
+| `data.items[].country` | string or null | no | Two-letter country code of the store's business address, or null when not reported. |
+| `data.items[].currency` | string | yes | The store's currency code, e.g. "USD". |
+| `data.items[].description` | string or null | no | Store description as the store publishes it, or null when it has none. |
+| `data.items[].domain` | string | yes | The store's primary domain, e.g. www.allbirds.com. |
+| `data.items[].name` | string | yes | Store name. |
+| `data.items[].productsCount` | integer or null | no | Number of products the store publishes, as the store reports it, or null when not reported. |
+| `data.items[].region` | string or null | no | State or province of the store's business address, or null when not reported. |
+| `data.items[].shipsToCountries` | array | no | Two-letter codes of the countries the store ships to; empty when not reported. |
+| `data.items[].shopifyDomain` | string or null | no | The store's myshopify.com domain, or null when not reported. |
+| `data.items[].socialLinks` | array | no | Social profile URLs the store links to; empty when it lists none. |
+| `data.items[].url` | string or null | no | Store home page URL, or null when not reported. |
+| `found` | boolean | yes | True when the store was found. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Store wrapper, or null when the domain is not a public Shopify store.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "The requested store (one record). Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "city": {
+                    "description": "City of the store's business address, or null when not reported.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "collectionsCount": {
+                    "description": "Number of collections the store publishes, as the store reports it, or null when not reported. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "country": {
+                    "description": "Two-letter country code of the store's business address, or null when not reported. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "currency": {
+                    "description": "The store's currency code, e.g. \"USD\". Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "description": {
+                    "description": "Store description as the store publishes it, or null when it has none.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "domain": {
+                    "description": "The store's primary domain, e.g. www.allbirds.com. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "name": {
+                    "description": "Store name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "productsCount": {
+                    "description": "Number of products the store publishes, as the store reports it, or null when not reported. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "region": {
+                    "description": "State or province of the store's business address, or null when not reported.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "shipsToCountries": {
+                    "description": "Two-letter codes of the countries the store ships to; empty when not reported.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "shopifyDomain": {
+                    "description": "The store's myshopify.com domain, or null when not reported.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "socialLinks": {
+                    "description": "Social profile URLs the store links to; empty when it lists none.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "url": {
+                    "description": "Store home page URL, or null when not reported.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "domain",
+                  "currency"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when the store was found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Shopify store profile output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `collectionsCount`
+- `country`
+- `currency`
+- `domain`
+- `items`
+- `name`
+- `productsCount`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> A domain that is not a public Shopify store comes back not found.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "store": "allbirds.com"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
