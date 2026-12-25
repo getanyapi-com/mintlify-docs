@@ -18,14 +18,12 @@ This page is the seller-facing summary of one catalog API, `ebay.sold_listings`.
 | `categoryId` | string | no | Optional numeric eBay category id to search within (e.g. 9355 for Cell Phones & Smartphones, 9394 for Cell Phone Accessories). |
 | `condition` | string | no | Item condition filter (e.g. used). One of: `any`, `new`, `used`. Default `"any"`. |
 | `endDate` | string | no | Only return listings sold on or before this date, inclusive, in YYYY-MM-DD format (e.g. 2026-09-15). This bound is applied to each page after it is fetched, so a page can hold fewer than limit listings, or none, while hasMore is still true: keep requesting the next page until hasMore is false. |
-| `freeShipping` | boolean | no | Not supported by the current sources: only false (no filter) is accepted; true is refused without charge. |
 | `limit` | integer | no | Maximum number of results to return (1-60, default 60). Default `60`. |
 | `listingType` | string | no | Restrict to a listing format; omit or use all for both (e.g. auction for auction sales only). One of: `all`, `auction`, `buy_it_now`. |
 | `maxPrice` | number | no | Optional maximum sold price in the site currency (e.g. 500). |
 | `minPrice` | number | no | Optional minimum sold price in the site currency (e.g. 200). |
 | `page` | integer | no | 1-based results page. Use with hasMore in the output to paginate, and keep query, filters, and limit the same while walking pages, because limit sets the page size. Default `1`. |
 | `query` | string | yes | Search keyword for sold items (e.g. iphone 13 pro). |
-| `returnsAccepted` | boolean | no | Not supported by the current sources: only false (no filter) is accepted; true is refused without charge. |
 | `seller` | string | no | Only this eBay seller's sold listings (eBay username). |
 | `site` | string | no | eBay country site to search. Sold-listing coverage is currently US only. One of: `ebay.com`. Default `"ebay.com"`. |
 | `sort` | string | no | Result sort order; omitted means ended_recently (e.g. price_high sorts by highest sold price plus shipping first). One of: `ended_recently`, `price_low`, `price_high`. |
@@ -44,6 +42,16 @@ This page is the seller-facing summary of one catalog API, `ebay.sold_listings`.
   "title": "eBay sold listings input",
   "type": "object",
   "additionalProperties": false,
+  "x-anyapi-compat-inputs": {
+    "freeShipping": {
+      "ignore": true,
+      "note": "freeShipping had no effect on this answer: no source filters sold listings by shipping, so this API no longer offers it."
+    },
+    "returnsAccepted": {
+      "ignore": true,
+      "note": "returnsAccepted had no effect on this answer: no source filters sold listings by returns, so this API no longer offers it."
+    }
+  },
   "required": [
     "query"
   ],
@@ -89,14 +97,6 @@ This page is the seller-facing summary of one catalog API, `ebay.sold_listings`.
     "seller": {
       "type": "string",
       "description": "Only this eBay seller's sold listings (eBay username)."
-    },
-    "freeShipping": {
-      "type": "boolean",
-      "description": "Not supported by the current sources: only false (no filter) is accepted; true is refused without charge."
-    },
-    "returnsAccepted": {
-      "type": "boolean",
-      "description": "Not supported by the current sources: only false (no filter) is accepted; true is refused without charge."
     },
     "minPrice": {
       "type": "number",
