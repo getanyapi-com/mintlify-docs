@@ -1,0 +1,257 @@
+---
+title: "Amazon Bestsellers"
+description: "Sell amazon.bestsellers on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List the top-ranked products of any Amazon Best Sellers category (rank, title, price, and rating) in one normalized request.
+
+This page is the seller-facing summary of one catalog API, `amazon.bestsellers`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `limit` | integer | no | Maximum number of results to return (1-20, default 20). Default `20`. |
+| `url` | string | yes | Amazon Best Sellers category URL (e.g. https://www.amazon.com/Best-Sellers-Electronics/zgbs/electronics). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/amazon.bestsellers.input.json",
+  "example": {
+    "url": "https://www.amazon.com/gp/bestsellers/electronics",
+    "limit": 3
+  },
+  "title": "Amazon bestsellers input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 20,
+      "description": "Maximum number of results to return (1-20, default 20)."
+    },
+    "url": {
+      "type": "string",
+      "description": "Amazon Best Sellers category URL (e.g. https://www.amazon.com/Best-Sellers-Electronics/zgbs/electronics)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Best-sellers wrapper, or null when the category returned nothing. |
+| `data.items` | array | yes | Best-seller product records ordered by category rank. |
+| `data.items[].asin` | string | yes | Amazon Standard Identification Number. |
+| `data.items[].categoryName` | string or null | no | Best Sellers category name the product ranks in, or null when the serving source does not publish it. |
+| `data.items[].currency` | string | no | Price currency symbol or code, e.g. "$". |
+| `data.items[].image` | string | no | Primary product thumbnail image URL. |
+| `data.items[].offersCount` | integer or null | no | Number of available offers, or null when the serving source does not publish it. |
+| `data.items[].price` | number | no | Listed price; 0 when no offer is available. |
+| `data.items[].rank` | integer | no | Best-seller rank within the category (1 = top). |
+| `data.items[].rating` | number | no | Average star rating, 0-5; 0 when unrated. |
+| `data.items[].reviewsCount` | integer | no | Number of customer ratings Amazon shows beside the stars. Left out when the serving source could not read it, as on books and Kindle lists. |
+| `data.items[].title` | string | yes | Product title. |
+| `data.items[].url` | string | yes | Canonical product detail page URL (tracking query params stripped). |
+| `found` | boolean | yes | True when the category returned at least one best-seller. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Best-sellers wrapper, or null when the category returned nothing.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Best-seller product records ordered by category rank. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "asin": {
+                    "description": "Amazon Standard Identification Number. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "categoryName": {
+                    "description": "Best Sellers category name the product ranks in, or null when the serving source does not publish it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "description": "Price currency symbol or code, e.g. \"$\".",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "Primary product thumbnail image URL.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "media-amazon.com",
+                      "ssl-images-amazon.com"
+                    ]
+                  },
+                  "offersCount": {
+                    "description": "Number of available offers, or null when the serving source does not publish it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "price": {
+                    "description": "Listed price; 0 when no offer is available.",
+                    "type": "number"
+                  },
+                  "rank": {
+                    "description": "Best-seller rank within the category (1 = top).",
+                    "type": "integer"
+                  },
+                  "rating": {
+                    "description": "Average star rating, 0-5; 0 when unrated.",
+                    "type": "number"
+                  },
+                  "reviewsCount": {
+                    "description": "Number of customer ratings Amazon shows beside the stars. Left out when the serving source could not read it, as on books and Kindle lists.",
+                    "type": "integer"
+                  },
+                  "title": {
+                    "description": "Product title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Canonical product detail page URL (tracking query params stripped). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "amazon.com",
+                      "amazon.ca",
+                      "amazon.com.mx",
+                      "amazon.com.br",
+                      "amazon.co.uk",
+                      "amazon.ie",
+                      "amazon.de",
+                      "amazon.fr",
+                      "amazon.it",
+                      "amazon.es",
+                      "amazon.nl",
+                      "amazon.se",
+                      "amazon.pl",
+                      "amazon.com.be",
+                      "amazon.com.tr",
+                      "amazon.ae",
+                      "amazon.sa",
+                      "amazon.eg",
+                      "amazon.in",
+                      "amazon.co.jp",
+                      "amazon.sg",
+                      "amazon.com.au",
+                      "amazon.co.za"
+                    ],
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "title",
+                  "url",
+                  "asin"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when the category returned at least one best-seller.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Amazon bestsellers output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `asin`
+- `items`
+- `title`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "url": "https://www.amazon.com/gp/bestsellers/electronics",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
