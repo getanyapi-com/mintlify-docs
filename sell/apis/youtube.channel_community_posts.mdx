@@ -1,0 +1,264 @@
+---
+title: "YouTube Channel Community Posts"
+description: "Sell youtube.channel_community_posts on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List a YouTube channel's community posts by handle or channel ID with cursor pagination (text, likes, image, publish time).
+
+This page is the seller-facing summary of one catalog API, `youtube.channel_community_posts`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `channelId` | string | no | YouTube channel ID. A channel link (https://www.youtube.com/channel/UC...) is accepted too and reduced to the ID. |
+| `cursor` | string | no | Continuation token from a previous response for pagination. |
+| `handle` | string | no | YouTube channel handle. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/youtube.channel_community_posts.input.json",
+  "example": {
+    "handle": "@MrBeast"
+  },
+  "title": "YouTube Channel Community Posts input",
+  "type": "object",
+  "x-anyapi-input-normalizers": {
+    "channelId": "youtube_channel_url"
+  },
+  "additionalProperties": false,
+  "x-aliases": {
+    "username": "handle"
+  },
+  "properties": {
+    "handle": {
+      "type": "string",
+      "description": "YouTube channel handle."
+    },
+    "channelId": {
+      "type": "string",
+      "description": "YouTube channel ID. A channel link (https://www.youtube.com/channel/UC...) is accepted too and reduced to the ID."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Continuation token from a previous response for pagination."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "handle"
+      ]
+    },
+    {
+      "required": [
+        "channelId"
+      ]
+    }
+  ]
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.posts` | array | yes |  |
+| `data.posts[].channelHandle` | string | no | The publishing channel's @handle, without the leading @. |
+| `data.posts[].channelId` | string | no | YouTube channel ID of the channel that published the post. |
+| `data.posts[].channelTitle` | string | no | Display name of the channel that published the post. |
+| `data.posts[].content` | string | yes |  |
+| `data.posts[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time), estimated from the relative age YouTube shows such as "4 days ago", so it can be off by up to that label's unit (a day, a week, a month). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.posts[].id` | string | yes |  |
+| `data.posts[].image` | string | yes |  |
+| `data.posts[].images` | array | no | URLs of every image attached to the post. |
+| `data.posts[].likeCount` | integer | yes |  |
+| `data.posts[].publishedTime` | string | yes |  |
+| `data.posts[].url` | string | yes |  |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of posts, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "posts": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "channelHandle": {
+                    "description": "The publishing channel's @handle, without the leading @.",
+                    "type": "string"
+                  },
+                  "channelId": {
+                    "description": "YouTube channel ID of the channel that published the post.",
+                    "type": "string"
+                  },
+                  "channelTitle": {
+                    "description": "Display name of the channel that published the post.",
+                    "type": "string"
+                  },
+                  "content": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time), estimated from the relative age YouTube shows such as \"4 days ago\", so it can be off by up to that label's unit (a day, a week, a month). Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": "number"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "ggpht.com",
+                      "yt3.googleusercontent.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "images": {
+                    "description": "URLs of every image attached to the post.",
+                    "items": {
+                      "type": "string",
+                      "x-anyapi-domain": [
+                        "ggpht.com",
+                        "yt3.googleusercontent.com",
+                        "lh3.googleusercontent.com"
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "likeCount": {
+                    "type": "integer"
+                  },
+                  "publishedTime": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "youtube.com",
+                      "youtu.be"
+                    ],
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "content",
+                  "image",
+                  "likeCount",
+                  "publishedTime"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "posts",
+            "nextCursor"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube Channel Community Posts output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `content`
+- `id`
+- `posts`
+- `publishedTime`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "handle": "@MrBeast"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
