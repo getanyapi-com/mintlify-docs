@@ -1,0 +1,616 @@
+---
+title: "App Store App Details"
+description: "Sell appstore.app on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Get an iOS app's App Store listing by app ID, in any storefront country: title, developer, rating, price, version, description, screenshots, and more.
+
+This page is the seller-facing summary of one catalog API, `appstore.app`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `appId` | string | yes | Numeric App Store app ID, the digits at the end of the app's store URL without the 'id' prefix (e.g. 310633997). |
+| `country` | string | no | Two-letter App Store storefront country code to read the listing from (e.g. gb); price and currency follow that storefront. Default `"us"`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/appstore.app.input.json",
+  "example": {
+    "appId": "479516143",
+    "country": "us"
+  },
+  "title": "App Store app details input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "appId"
+  ],
+  "properties": {
+    "appId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "Numeric App Store app ID, the digits at the end of the app's store URL without the 'id' prefix (e.g. 310633997)."
+    },
+    "country": {
+      "type": "string",
+      "description": "Two-letter App Store storefront country code to read the listing from (e.g. gb); price and currency follow that storefront.",
+      "default": "us"
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The app listing, or null when the app ID does not exist in that storefront. |
+| `data.appId` | string | yes | Numeric App Store app ID. |
+| `data.bundleId` | string or null | no | The app's bundle identifier (e.g. com.burbn.instagram). |
+| `data.category` | string or null | no | Primary App Store category (e.g. Photo & Video). |
+| `data.contentRating` | string | no | Age rating as shown on the listing (e.g. 13+). |
+| `data.currency` | string or null | no | ISO 4217 currency code of the price (e.g. USD). |
+| `data.currentVersionRating` | number or null | no | Average star rating of the current version. |
+| `data.currentVersionRatingCount` | integer or null | no | Number of star ratings of the current version. |
+| `data.description` | string | no | Full app description, in the store's own language or in English. |
+| `data.developer` | string | no | Developer name as listed. |
+| `data.developerId` | string | no | Numeric App Store developer ID. |
+| `data.developerUrl` | string | no | The developer's App Store page URL. |
+| `data.genres` | array or null | no | All App Store categories the app is listed in. |
+| `data.hasInAppPurchases` | boolean or null | no | True when the listing offers in-app purchases; null when the source does not say. |
+| `data.image` | string | no | App icon image URL. |
+| `data.languages` | array or null | no | Two-letter codes of the languages the app supports (e.g. EN). |
+| `data.minimumOsVersion` | string or null | no | Minimum iOS version required (e.g. 16.3). |
+| `data.moreByDeveloper` | array or null | no | Other apps by the same developer. |
+| `data.moreByDeveloper[].appId` | string | yes | Numeric App Store app ID. |
+| `data.moreByDeveloper[].image` | string or null | no | App icon image URL. |
+| `data.moreByDeveloper[].title` | string or null | no | App name. |
+| `data.moreByDeveloper[].url` | string or null | no | App Store page URL. |
+| `data.price` | number | no | Price to download in the storefront's currency; 0 for a free app. |
+| `data.privacyTypes` | array or null | no | The App Privacy label: each kind of data use the developer declared, with the data categories it covers. |
+| `data.privacyTypes[].categories` | array or null | no | Data categories it covers (e.g. Contact Info). |
+| `data.privacyTypes[].title` | string | yes | Kind of data use (e.g. Data Linked to You). |
+| `data.rating` | number | no | Average star rating, 0 to 5. |
+| `data.ratingCount` | integer or null | no | Number of star ratings the app has in this storefront (ratings, not written reviews). |
+| `data.ratingHistogram` | object or null | no | Number of ratings at each star level. A star level is null when the serving source leaves it out, even if the app has ratings at it. |
+| `data.ratingHistogram.fiveStar` | integer or null | no | Number of 5-star ratings. |
+| `data.ratingHistogram.fourStar` | integer or null | no | Number of 4-star ratings. |
+| `data.ratingHistogram.oneStar` | integer or null | no | Number of 1-star ratings. |
+| `data.ratingHistogram.threeStar` | integer or null | no | Number of 3-star ratings. |
+| `data.ratingHistogram.twoStar` | integer or null | no | Number of 2-star ratings. |
+| `data.releaseNotes` | string | no | What's new in the current version, in the store's own language or in English. |
+| `data.releasedUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the app was first released. |
+| `data.reviewSamples` | array or null | no | A few reviews shown on the listing page; use appstore.reviews for the full list. |
+| `data.reviewSamples[].author` | string or null | no | Reviewer nickname. |
+| `data.reviewSamples[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the review was posted. |
+| `data.reviewSamples[].rating` | number | yes | Star rating, 1 to 5. |
+| `data.reviewSamples[].text` | string or null | no | Review text. |
+| `data.reviewSamples[].title` | string or null | no | Review title. |
+| `data.screenshots` | array or null | no | iPhone screenshot image URLs. |
+| `data.similarApps` | array or null | no | Apps shown under You Might Also Like. |
+| `data.similarApps[].appId` | string | yes | Numeric App Store app ID. |
+| `data.similarApps[].image` | string or null | no | App icon image URL. |
+| `data.similarApps[].title` | string or null | no | App name. |
+| `data.similarApps[].url` | string or null | no | App Store page URL. |
+| `data.sizeBytes` | integer or null | no | Download size in bytes. |
+| `data.subtitle` | string or null | no | Short subtitle shown under the app name. |
+| `data.supportedDevices` | array or null | no | Apple device model codes the app runs on. |
+| `data.title` | string | yes | App name as listed in that storefront, in the store's own language or in English. |
+| `data.updatedUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the current version was released. |
+| `data.url` | string | no | App Store page URL for the app in the requested storefront. |
+| `data.version` | string | no | Current version number (e.g. 451.0.0). |
+| `data.website` | string or null | no | The seller's own website, when listed. |
+| `found` | boolean | yes | True when the app was found in the requested storefront. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The app listing, or null when the app ID does not exist in that storefront.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "properties": {
+            "appId": {
+              "description": "Numeric App Store app ID. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "bundleId": {
+              "description": "The app's bundle identifier (e.g. com.burbn.instagram).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "category": {
+              "description": "Primary App Store category (e.g. Photo & Video).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contentRating": {
+              "description": "Age rating as shown on the listing (e.g. 13+). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "currency": {
+              "description": "ISO 4217 currency code of the price (e.g. USD).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "currentVersionRating": {
+              "description": "Average star rating of the current version.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "currentVersionRatingCount": {
+              "description": "Number of star ratings of the current version.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "description": {
+              "description": "Full app description, in the store's own language or in English. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "developer": {
+              "description": "Developer name as listed. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "developerId": {
+              "description": "Numeric App Store developer ID. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "developerUrl": {
+              "description": "The developer's App Store page URL. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": "apps.apple.com",
+              "x-anyapi-must-populate": true
+            },
+            "genres": {
+              "description": "All App Store categories the app is listed in.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "hasInAppPurchases": {
+              "description": "True when the listing offers in-app purchases; null when the source does not say.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "image": {
+              "description": "App icon image URL. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": "mzstatic.com",
+              "x-anyapi-must-populate": true
+            },
+            "languages": {
+              "description": "Two-letter codes of the languages the app supports (e.g. EN).",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "minimumOsVersion": {
+              "description": "Minimum iOS version required (e.g. 16.3).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "moreByDeveloper": {
+              "description": "Other apps by the same developer.",
+              "items": {
+                "properties": {
+                  "appId": {
+                    "description": "Numeric App Store app ID.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "App icon image URL.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": "mzstatic.com"
+                  },
+                  "title": {
+                    "description": "App name.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "App Store page URL.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": "apps.apple.com"
+                  }
+                },
+                "required": [
+                  "appId"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "price": {
+              "description": "Price to download in the storefront's currency; 0 for a free app. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "privacyTypes": {
+              "description": "The App Privacy label: each kind of data use the developer declared, with the data categories it covers.",
+              "items": {
+                "properties": {
+                  "categories": {
+                    "description": "Data categories it covers (e.g. Contact Info).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "description": "Kind of data use (e.g. Data Linked to You).",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "rating": {
+              "description": "Average star rating, 0 to 5. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "ratingCount": {
+              "description": "Number of star ratings the app has in this storefront (ratings, not written reviews).",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "ratingHistogram": {
+              "description": "Number of ratings at each star level. A star level is null when the serving source leaves it out, even if the app has ratings at it.",
+              "properties": {
+                "fiveStar": {
+                  "description": "Number of 5-star ratings.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "fourStar": {
+                  "description": "Number of 4-star ratings.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "oneStar": {
+                  "description": "Number of 1-star ratings.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "threeStar": {
+                  "description": "Number of 3-star ratings.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "twoStar": {
+                  "description": "Number of 2-star ratings.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "releaseNotes": {
+              "description": "What's new in the current version, in the store's own language or in English. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "releasedUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the app was first released.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "reviewSamples": {
+              "description": "A few reviews shown on the listing page; use appstore.reviews for the full list.",
+              "items": {
+                "properties": {
+                  "author": {
+                    "description": "Reviewer nickname.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the review was posted.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rating": {
+                    "description": "Star rating, 1 to 5.",
+                    "type": "number"
+                  },
+                  "text": {
+                    "description": "Review text.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "description": "Review title.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "rating"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "screenshots": {
+              "description": "iPhone screenshot image URLs.",
+              "items": {
+                "type": "string",
+                "x-anyapi-domain": "mzstatic.com"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "similarApps": {
+              "description": "Apps shown under You Might Also Like.",
+              "items": {
+                "properties": {
+                  "appId": {
+                    "description": "Numeric App Store app ID.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "App icon image URL.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": "mzstatic.com"
+                  },
+                  "title": {
+                    "description": "App name.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "App Store page URL.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": "apps.apple.com"
+                  }
+                },
+                "required": [
+                  "appId"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "sizeBytes": {
+              "description": "Download size in bytes.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "subtitle": {
+              "description": "Short subtitle shown under the app name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "supportedDevices": {
+              "description": "Apple device model codes the app runs on.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "title": {
+              "description": "App name as listed in that storefront, in the store's own language or in English. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "updatedUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the current version was released. Populated whenever the provider has data for the entity.",
+              "type": "number",
+              "x-anyapi-must-populate": true
+            },
+            "url": {
+              "description": "App Store page URL for the app in the requested storefront. Populated whenever the provider has data for the entity.",
+              "format": "uri",
+              "type": "string",
+              "x-anyapi-domain": "apps.apple.com",
+              "x-anyapi-must-populate": true
+            },
+            "version": {
+              "description": "Current version number (e.g. 451.0.0). Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "website": {
+              "description": "The seller's own website, when listed.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "appId",
+            "title"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when the app was found in the requested storefront.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "App Store app details output",
+  "type": "object",
+  "x-anyapi-result-list": false
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `appId`
+- `contentRating`
+- `description`
+- `developer`
+- `developerId`
+- `developerUrl`
+- `image`
+- `price`
+- `rating`
+- `releaseNotes`
+- `title`
+- `updatedUtc`
+- `url`
+- `version`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "appId": "479516143",
+  "country": "us"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
