@@ -1,0 +1,446 @@
+---
+title: "Instagram Location Posts"
+description: "Sell instagram.location_posts on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List public Instagram posts tagged at a location, ranked or most recent, with cursor pagination.
+
+This page is the seller-facing summary of one catalog API, `instagram.location_posts`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response's nextCursor. |
+| `locationId` | string | yes | Instagram location id, as returned by instagram.search_locations. |
+| `sort` | string | no | Order the posts by Instagram's top ranking or by newest first. Defaults to ranked. One of: `ranked`, `recent`. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/instagram.location_posts.input.json",
+  "example": {
+    "locationId": "103912118089363",
+    "sort": "recent"
+  },
+  "title": "Instagram Location Posts input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locationId"
+  ],
+  "properties": {
+    "locationId": {
+      "type": "string",
+      "description": "Instagram location id, as returned by instagram.search_locations."
+    },
+    "sort": {
+      "type": "string",
+      "enum": [
+        "ranked",
+        "recent"
+      ],
+      "description": "Order the posts by Instagram's top ranking or by newest first. Defaults to ranked."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response's nextCursor."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of posts, or null when there are no more. Pass it back as cursor to continue. |
+| `data.posts` | array | yes | Public posts tagged at the location. |
+| `data.posts[].altText` | string | no | Instagram's generated accessibility description of the media. |
+| `data.posts[].audioId` | string | no | Instagram audio id of the sound; pass it to instagram.audio_reels as audioId to list reels that use it. Absent when the post has no sound. |
+| `data.posts[].author` | string | yes | Username of the account that posted it, without the leading @. |
+| `data.posts[].authorId` | string | no | The author's numeric Instagram account id, as a string. |
+| `data.posts[].authorPrivate` | boolean | no | Whether the author's account is private. |
+| `data.posts[].authorVerified` | boolean | no | Whether the author carries Instagram's verified badge. |
+| `data.posts[].avatarUrl` | string | no | Author's profile picture URL, as Instagram's CDN serves it. |
+| `data.posts[].caption` | string | yes | Post caption text. |
+| `data.posts[].captionEdited` | boolean or null | no | Whether the caption has been edited since posting. |
+| `data.posts[].carouselCount` | integer or null | no | Number of slides, present on carousel posts only. |
+| `data.posts[].coauthors` | array | no | Accounts listed as coauthors of the post. |
+| `data.posts[].coauthors[].avatarUrl` | string | no | Coauthor's profile picture URL, as Instagram's CDN serves it. |
+| `data.posts[].coauthors[].userId` | string | no | Instagram's numeric account id, as a string. |
+| `data.posts[].coauthors[].username` | string | yes | Instagram username without the leading @. |
+| `data.posts[].comments` | integer | yes | Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook, except from a source whose capabilities.fieldMeanings declares comments as includes_facebook: that source's count also includes them, because its data does not separate them. |
+| `data.posts[].countsHidden` | boolean | no | Whether the author has hidden the like and view counts. |
+| `data.posts[].createdUtc` | number | yes | When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either. |
+| `data.posts[].hasAudio` | boolean or null | no | Whether the video carries an audio track. |
+| `data.posts[].hashtags` | array | no | Hashtags carried in the caption, each including its leading #. |
+| `data.posts[].height` | integer | no | Media height in pixels. |
+| `data.posts[].id` | string | yes | The post's numeric Instagram media ID, as a string. |
+| `data.posts[].image` | string | no | Post image or video thumbnail URL, as Instagram's CDN serves it. |
+| `data.posts[].likes` | integer | yes | Number of likes on the post. |
+| `data.posts[].locationId` | string | no | Instagram location id the post is tagged at. |
+| `data.posts[].locationLat` | number | no | Latitude of the tagged location, in decimal degrees. |
+| `data.posts[].locationLng` | number | no | Longitude of the tagged location, in decimal degrees. |
+| `data.posts[].locationName` | string | no | Name of the location the post is tagged at. |
+| `data.posts[].mediaType` | string | no | What the post is: photo, video or carousel. |
+| `data.posts[].mentions` | array | no | Accounts @mentioned in the caption, each including its leading @. |
+| `data.posts[].paidPartnership` | boolean | no | Whether the post is tagged as a paid partnership. |
+| `data.posts[].productType` | string | no | Instagram's own surface label for the post, such as feed, clips or carousel_container. |
+| `data.posts[].shortcode` | string | no | The post's short code, the segment Instagram puts in its URL. |
+| `data.posts[].soundAuthor` | string | no | Credited artist of a licensed track, or the username of the account whose original audio it is. Absent when the post has no sound. |
+| `data.posts[].soundTitle` | string | no | Name of the sound. "Original audio" means the creator's own audio rather than a licensed track. Absent when the post has no sound. |
+| `data.posts[].taggedUsers` | array | no | Accounts tagged in the media. |
+| `data.posts[].taggedUsers[].displayName` | string | no | Account display name. |
+| `data.posts[].taggedUsers[].userId` | string | no | Instagram's numeric account id, as a string. |
+| `data.posts[].taggedUsers[].username` | string | yes | Instagram username without the leading @. |
+| `data.posts[].url` | string | yes | Canonical URL of the post. |
+| `data.posts[].videoUrl` | string | no | Direct video file URL, present on video posts and reels only. |
+| `data.posts[].width` | integer | no | Media width in pixels. |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of posts, or null when there are no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "posts": {
+              "description": "Public posts tagged at the location. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "altText": {
+                    "description": "Instagram's generated accessibility description of the media.",
+                    "type": "string"
+                  },
+                  "audioId": {
+                    "description": "Instagram audio id of the sound; pass it to instagram.audio_reels as audioId to list reels that use it. Absent when the post has no sound.",
+                    "type": "string"
+                  },
+                  "author": {
+                    "description": "Username of the account that posted it, without the leading @. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorId": {
+                    "description": "The author's numeric Instagram account id, as a string.",
+                    "type": "string"
+                  },
+                  "authorPrivate": {
+                    "description": "Whether the author's account is private.",
+                    "type": "boolean"
+                  },
+                  "authorVerified": {
+                    "description": "Whether the author carries Instagram's verified badge.",
+                    "type": "boolean"
+                  },
+                  "avatarUrl": {
+                    "description": "Author's profile picture URL, as Instagram's CDN serves it.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "caption": {
+                    "description": "Post caption text.",
+                    "type": "string"
+                  },
+                  "captionEdited": {
+                    "description": "Whether the caption has been edited since posting.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "carouselCount": {
+                    "description": "Number of slides, present on carousel posts only.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "coauthors": {
+                    "description": "Accounts listed as coauthors of the post.",
+                    "items": {
+                      "properties": {
+                        "avatarUrl": {
+                          "description": "Coauthor's profile picture URL, as Instagram's CDN serves it.",
+                          "format": "uri",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "fbcdn.net",
+                            "cdninstagram.com"
+                          ]
+                        },
+                        "userId": {
+                          "description": "Instagram's numeric account id, as a string.",
+                          "type": "string"
+                        },
+                        "username": {
+                          "description": "Instagram username without the leading @.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "username"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "comments": {
+                    "description": "Instagram comments on the post, excluding the Facebook comments of a post shared to Facebook, except from a source whose capabilities.fieldMeanings declares comments as includes_facebook: that source's count also includes them, because its data does not separate them.",
+                    "type": "integer"
+                  },
+                  "countsHidden": {
+                    "description": "Whether the author has hidden the like and view counts.",
+                    "type": "boolean"
+                  },
+                  "createdUtc": {
+                    "description": "When Instagram says the post was published, as a UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Instagram holds two dates for some reels, the day the reel first appeared and a later one, and a source can return either.",
+                    "type": "number"
+                  },
+                  "hasAudio": {
+                    "description": "Whether the video carries an audio track.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "hashtags": {
+                    "description": "Hashtags carried in the caption, each including its leading #. Populated whenever the provider has data for the entity.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "x-anyapi-must-populate": true
+                  },
+                  "height": {
+                    "description": "Media height in pixels.",
+                    "type": "integer"
+                  },
+                  "id": {
+                    "description": "The post's numeric Instagram media ID, as a string. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Post image or video thumbnail URL, as Instagram's CDN serves it. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "likes": {
+                    "description": "Number of likes on the post.",
+                    "type": "integer"
+                  },
+                  "locationId": {
+                    "description": "Instagram location id the post is tagged at.",
+                    "type": "string"
+                  },
+                  "locationLat": {
+                    "description": "Latitude of the tagged location, in decimal degrees.",
+                    "type": "number"
+                  },
+                  "locationLng": {
+                    "description": "Longitude of the tagged location, in decimal degrees.",
+                    "type": "number"
+                  },
+                  "locationName": {
+                    "description": "Name of the location the post is tagged at.",
+                    "type": "string"
+                  },
+                  "mediaType": {
+                    "description": "What the post is: photo, video or carousel.",
+                    "type": "string"
+                  },
+                  "mentions": {
+                    "description": "Accounts @mentioned in the caption, each including its leading @.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "paidPartnership": {
+                    "description": "Whether the post is tagged as a paid partnership.",
+                    "type": "boolean"
+                  },
+                  "productType": {
+                    "description": "Instagram's own surface label for the post, such as feed, clips or carousel_container.",
+                    "type": "string"
+                  },
+                  "shortcode": {
+                    "description": "The post's short code, the segment Instagram puts in its URL.",
+                    "type": "string"
+                  },
+                  "soundAuthor": {
+                    "description": "Credited artist of a licensed track, or the username of the account whose original audio it is. Absent when the post has no sound.",
+                    "type": "string"
+                  },
+                  "soundTitle": {
+                    "description": "Name of the sound. \"Original audio\" means the creator's own audio rather than a licensed track. Absent when the post has no sound.",
+                    "type": "string"
+                  },
+                  "taggedUsers": {
+                    "description": "Accounts tagged in the media.",
+                    "items": {
+                      "properties": {
+                        "displayName": {
+                          "description": "Account display name.",
+                          "type": "string"
+                        },
+                        "userId": {
+                          "description": "Instagram's numeric account id, as a string.",
+                          "type": "string"
+                        },
+                        "username": {
+                          "description": "Instagram username without the leading @.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "username"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "url": {
+                    "description": "Canonical URL of the post. Populated whenever the provider has data for the entity.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": "instagram.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "videoUrl": {
+                    "description": "Direct video file URL, present on video posts and reels only.",
+                    "format": "uri",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "fbcdn.net",
+                      "cdninstagram.com"
+                    ]
+                  },
+                  "width": {
+                    "description": "Media width in pixels.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "author",
+                  "caption",
+                  "likes",
+                  "comments",
+                  "createdUtc"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "posts",
+            "nextCursor"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Instagram Location Posts output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `author`
+- `hashtags`
+- `id`
+- `image`
+- `posts`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `posts` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "locationId": "103912118089363",
+  "sort": "recent"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

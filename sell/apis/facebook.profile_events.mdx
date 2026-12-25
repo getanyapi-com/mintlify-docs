@@ -1,0 +1,242 @@
+---
+title: "Facebook Page Events"
+description: "Sell facebook.profile_events on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List upcoming and past events hosted by any public Facebook page by URL (name, schedule, venue, and host) as normalized JSON.
+
+This page is the seller-facing summary of one catalog API, `facebook.profile_events`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Pagination cursor from a previous response. |
+| `url` | string | yes | The Facebook page link whose events to list, e.g. https://www.facebook.com/brickyardoldtown. Accepted: facebook.com/&lt;name&gt;, /p/&lt;name&gt;-&lt;id&gt;, /pages/&lt;name&gt;/&lt;id&gt;, /pg/&lt;name&gt;, /people/&lt;name&gt;/&lt;id&gt; and profile.php?id=&lt;id&gt;, on facebook.com or fb.com with or without www, m, mbasic, web, business or a language subdomain. Anything after the page, such as a tab, is fine: only the page is read. Any other Facebook link, such as a single event, group, share link, reel, video, hashtag, search or login page, is refused as invalid input, with no charge; facebook.event_details reads one event. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.profile_events.input.json",
+  "example": {
+    "url": "https://www.facebook.com/brickyardoldtown"
+  },
+  "title": "Facebook Page Events input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]?://)?(?:(?:[Ww][Ww][Ww]|[Mm]|[Mm][Bb][Aa][Ss][Ii][Cc]|[Ww][Ee][Bb]|[Bb][Uu][Ss][Ii][Nn][Ee][Ss][Ss]|[A-Za-z]{2}-[A-Za-z]{2})\\.)?(?:[Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk]|[Ff][Bb])\\.[Cc][Oo][Mm]/+[^/?#]",
+      "not": {
+        "pattern": "^(?:[A-Za-z]+://)?[^/?#]*/+(?:(?:events|groups|reels?|videos|watch|stories|hashtag|search|sharer|photo|plugins|legal|login|help|privacy|media|share)(?:[/?#]|$)|(?:[^/?#]{0,6}|[^/?#]{8,}|[^p/?#][^/?#]{6}|p[^r/?#][^/?#]{5}|pr[^o/?#][^/?#]{4}|pro[^f/?#][^/?#]{3}|prof[^i/?#][^/?#]{2}|profi[^l/?#][^/?#]|profil[^e/?#])\\.php(?:[/?#]|$))"
+      },
+      "description": "The Facebook page link whose events to list, e.g. https://www.facebook.com/brickyardoldtown. Accepted: facebook.com/<name>, /p/<name>-<id>, /pages/<name>/<id>, /pg/<name>, /people/<name>/<id> and profile.php?id=<id>, on facebook.com or fb.com with or without www, m, mbasic, web, business or a language subdomain. Anything after the page, such as a tab, is fine: only the page is read. Any other Facebook link, such as a single event, group, share link, reel, video, hashtag, search or login page, is refused as invalid input, with no charge; facebook.event_details reads one event."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Pagination cursor from a previous response."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.events` | array | yes |  |
+| `data.events[].city` | string | yes |  |
+| `data.events[].creatorName` | string | yes |  |
+| `data.events[].dayTimeSentence` | string | yes |  |
+| `data.events[].id` | string | yes |  |
+| `data.events[].isCanceled` | boolean | yes |  |
+| `data.events[].isOnline` | boolean | yes |  |
+| `data.events[].isPast` | boolean | yes |  |
+| `data.events[].name` | string | yes |  |
+| `data.events[].placeName` | string | yes |  |
+| `data.events[].startTimestamp` | integer | yes |  |
+| `data.events[].url` | string | yes |  |
+| `data.hasNextPage` | boolean | yes |  |
+| `data.nextCursor` | string or null | yes | Opaque cursor for the next page of events, or null when this lane has no more. Pass it back as cursor to continue. |
+| `data.totalCount` | integer | yes |  |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "events": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "creatorName": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "dayTimeSentence": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "isCanceled": {
+                    "type": "boolean"
+                  },
+                  "isOnline": {
+                    "type": "boolean"
+                  },
+                  "isPast": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "placeName": {
+                    "type": "string"
+                  },
+                  "startTimestamp": {
+                    "type": "integer"
+                  },
+                  "url": {
+                    "description": "Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "facebook.com",
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "url",
+                  "dayTimeSentence",
+                  "startTimestamp",
+                  "placeName",
+                  "city",
+                  "creatorName",
+                  "isOnline",
+                  "isPast",
+                  "isCanceled"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextCursor": {
+              "description": "Opaque cursor for the next page of events, or null when this lane has no more. Pass it back as cursor to continue.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "totalCount": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "nextCursor",
+            "hasNextPage",
+            "totalCount",
+            "events"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook Page Events output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `creatorName`
+- `events`
+- `id`
+- `name`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `events` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "url": "https://www.facebook.com/brickyardoldtown"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
