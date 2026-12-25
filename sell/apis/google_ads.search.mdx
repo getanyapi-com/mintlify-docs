@@ -1,0 +1,248 @@
+---
+title: "Google Ads Transparency"
+description: "Sell google_ads.search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Pull the ads an advertiser is running from the Google Ads Transparency Center (creative details, formats, run dates, and headline and text where Google publishes them) as clean JSON. Each ad's detail page is read, so a 20-ad call can take a minute or more; many text ads come back only as an image of the ad.
+
+This page is the seller-facing summary of one catalog API, `google_ads.search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `limit` | integer | no | Maximum number of results to return (1-20, default 20). You are billed per result returned, so a lower limit costs less. |
+| `url` | string | yes | A Google Ads Transparency Center URL for a selected advertiser or domain (e.g. https://adstransparency.google.com/advertiser/AR01614014350098432001?region=US). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/google_ads.search.input.json",
+  "example": {
+    "url": "https://adstransparency.google.com/?region=US&domain=nike.com",
+    "limit": 3
+  },
+  "title": "Google Ads Transparency search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Maximum number of results to return (1-20, default 20). You are billed per result returned, so a lower limit costs less."
+    },
+    "url": {
+      "type": "string",
+      "description": "A Google Ads Transparency Center URL for a selected advertiser or domain (e.g. https://adstransparency.google.com/advertiser/AR01614014350098432001?region=US)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The result wrapper, or null when nothing was found. |
+| `data.items` | array | yes | Ad records from the Transparency Center: advertiser, ad format, creative details, preview URL, and first/last shown dates. |
+| `data.items[].advertiser` | string | no | Advertiser display name. |
+| `data.items[].advertiserId` | string | no | Google Ads advertiser identifier. |
+| `data.items[].firstShownUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the ad was first shown. |
+| `data.items[].format` | string | no | Ad format, e.g. TEXT, IMAGE, VIDEO. |
+| `data.items[].id` | string | yes | Google Ads creative identifier. |
+| `data.items[].lastShownUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the ad was last shown. |
+| `data.items[].numServedDays` | integer | no | Number of days the ad has been served. |
+| `data.items[].previewUrl` | string | no | URL to a rendered preview of the creative. |
+| `data.items[].url` | string | yes | Ads Transparency Center URL for the creative. |
+| `data.items[].variations` | array | no | Creative variations for the ad, each with image, headline, and body text where present. |
+| `data.items[].variations[].headline` | string | no | Creative headline text. |
+| `data.items[].variations[].imageUrl` | string | no | Creative image URL. |
+| `data.items[].variations[].text` | string | no | Creative body/description text. |
+| `found` | boolean | yes | True when at least one ad record was returned. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The result wrapper, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Ad records from the Transparency Center: advertiser, ad format, creative details, preview URL, and first/last shown dates. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "advertiser": {
+                    "description": "Advertiser display name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "advertiserId": {
+                    "description": "Google Ads advertiser identifier.",
+                    "type": "string"
+                  },
+                  "firstShownUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the ad was first shown.",
+                    "type": "number"
+                  },
+                  "format": {
+                    "description": "Ad format, e.g. TEXT, IMAGE, VIDEO.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Google Ads creative identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "lastShownUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the ad was last shown.",
+                    "type": "number"
+                  },
+                  "numServedDays": {
+                    "description": "Number of days the ad has been served.",
+                    "type": "integer"
+                  },
+                  "previewUrl": {
+                    "description": "URL to a rendered preview of the creative.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "googlesyndication.com",
+                      "gstatic.com",
+                      "2mdn.net",
+                      "ytimg.com",
+                      "displayads-formats.googleusercontent.com"
+                    ]
+                  },
+                  "url": {
+                    "description": "Ads Transparency Center URL for the creative. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": "adstransparency.google.com",
+                    "x-anyapi-must-populate": true
+                  },
+                  "variations": {
+                    "description": "Creative variations for the ad, each with image, headline, and body text where present.",
+                    "items": {
+                      "properties": {
+                        "headline": {
+                          "description": "Creative headline text.",
+                          "type": "string"
+                        },
+                        "imageUrl": {
+                          "description": "Creative image URL.",
+                          "type": "string",
+                          "x-anyapi-domain": [
+                            "googlesyndication.com",
+                            "gstatic.com",
+                            "2mdn.net"
+                          ]
+                        },
+                        "text": {
+                          "description": "Creative body/description text.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "url"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when at least one ad record was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Google Ads Transparency search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `advertiser`
+- `id`
+- `items`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "url": "https://adstransparency.google.com/?region=US&domain=nike.com",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
