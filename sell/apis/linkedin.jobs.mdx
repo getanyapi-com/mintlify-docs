@@ -25,7 +25,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
 | `postedLimit` | string | no | Only jobs posted within this window (past hour, 24 hours, week, or month). One of: `1h`, `24h`, `week`, `month`. |
 | `query` | string | yes | Job title or keywords to search. Supports LinkedIn boolean operators. |
 | `salary` | string | no | Filter by minimum base salary band (US dollars). One of: `40k+`, `60k+`, `80k+`, `100k+`, `120k+`, `140k+`, `160k+`, `180k+`, `200k+`. |
-| `sortBy` | string | no | Sort order: most recent (date) or best match (relevance). One of: `date`, `relevance`. |
+| `sortBy` | string | no | Sort order: best match (relevance). The value date will be removed from December 27, 2026: no source applies it, so it changes nothing. A request that still sends it is then refused without charge. For recent jobs, set postedLimit. One of: `date`, `relevance`. |
 | `under10Applicants` | boolean | no | When true, only return jobs with fewer than 10 applicants (lower competition). |
 | `workplaceType` | string | no | Filter by workplace type (remote, hybrid, or onsite). From December 27, 2026, 12:00 UTC, a source that applies this filter serves the request, at $0.0312 a call instead of $0.0195. Until then results can include jobs outside it. One of: `remote`, `hybrid`, `onsite`. |
 
@@ -133,7 +133,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
         "date",
         "relevance"
       ],
-      "description": "Sort order: most recent (date) or best match (relevance)."
+      "description": "Sort order: best match (relevance). The value date will be removed from December 27, 2026: no source applies it, so it changes nothing. A request that still sends it is then refused without charge. For recent jobs, set postedLimit."
     },
     "easyApply": {
       "type": "boolean",
@@ -190,7 +190,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
 | `data.items[].state` | string | no | State or region of the job location. |
 | `data.items[].title` | string | yes | Job title. |
 | `data.items[].url` | string | yes | Canonical LinkedIn job listing URL. |
-| `data.items[].views` | integer | no | Number of views LinkedIn reports for the posting. |
+| `data.items[].views` | integer | no | Number of views LinkedIn reports for the posting. Absent when the source does not report it, which means unknown rather than 0. |
 | `data.items[].workplaceType` | string | no | Workplace type (e.g. remote, on_site, hybrid). |
 | `data.nextCursor` | string or null | no | Opaque cursor for the next page of job listings, or null when there are no more. Pass it back as cursor to continue. |
 | `found` | boolean | yes | True when at least one job listing was returned. |
@@ -380,7 +380,7 @@ Send only these fields: an extra field in a result is removed before the custome
                     "x-anyapi-domain": "linkedin.com"
                   },
                   "views": {
-                    "description": "Number of views LinkedIn reports for the posting.",
+                    "description": "Number of views LinkedIn reports for the posting. Absent when the source does not report it, which means unknown rather than 0.",
                     "type": "integer"
                   },
                   "workplaceType": {
