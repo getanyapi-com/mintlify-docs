@@ -1,0 +1,492 @@
+---
+title: "Shopify Store Products"
+description: "Sell shopify.products on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+List the products of any public Shopify store by its domain, a page at a time, with title, vendor, type, tags, price range, sale price, stock, images, options and every variant's SKU, price and stock. Filter by vendor, type, tag, title, SKU, price, sale, stock or recent arrivals. A domain that is not a public Shopify store comes back not found.
+
+This page is the seller-facing summary of one catalog API, `shopify.products`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `limit` | integer | no | Products the store is asked for per page (1-250, default 250). The filters below are applied to that page, so a filtered page can hold fewer, even none while hasMore is true. Default `250`. |
+| `maxPrice` | number | no | Only products priced at or below this, in the store's currency. |
+| `minPrice` | number | no | Only products priced at or above this, in the store's currency. |
+| `onlyInStock` | boolean | no | Only products with at least one variant in stock. Default `false`. |
+| `onlyOnSale` | boolean | no | Only products with at least one discounted variant. Default `false`. |
+| `page` | integer | no | 1-based page of the store's product list. Each page is billed as one request. Shopify serves only a store's first 25,000 products, so page times limit can reach at most 25,000. Default `1`. |
+| `productType` | string | no | Only products whose product type contains this text, e.g. "Shoes". |
+| `publishedWithinDays` | integer | no | Only products published to the store within the last this many days. |
+| `skuContains` | string | no | Only products with a variant whose SKU code contains this text. |
+| `store` | string | yes | Domain or URL of a public Shopify store, e.g. allbirds.com or https://kith.com. A store on its own domain is addressed by that domain. |
+| `tags` | array | no | Only products carrying at least one of these tags. |
+| `titleContains` | string | no | Only products whose title contains this text. |
+| `vendor` | string | no | Only products whose vendor (brand) contains this text. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/shopify.products.input.json",
+  "example": {
+    "store": "allbirds.com"
+  },
+  "title": "Shopify store products input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "store"
+  ],
+  "properties": {
+    "store": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "Domain or URL of a public Shopify store, e.g. allbirds.com or https://kith.com. A store on its own domain is addressed by that domain."
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "1-based page of the store's product list. Each page is billed as one request. Shopify serves only a store's first 25,000 products, so page times limit can reach at most 25,000."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 250,
+      "default": 250,
+      "description": "Products the store is asked for per page (1-250, default 250). The filters below are applied to that page, so a filtered page can hold fewer, even none while hasMore is true."
+    },
+    "vendor": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only products whose vendor (brand) contains this text."
+    },
+    "productType": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only products whose product type contains this text, e.g. \"Shoes\"."
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Only products carrying at least one of these tags."
+    },
+    "titleContains": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only products whose title contains this text."
+    },
+    "skuContains": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only products with a variant whose SKU code contains this text."
+    },
+    "minPrice": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Only products priced at or above this, in the store's currency."
+    },
+    "maxPrice": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Only products priced at or below this, in the store's currency."
+    },
+    "onlyOnSale": {
+      "type": "boolean",
+      "default": false,
+      "description": "Only products with at least one discounted variant."
+    },
+    "onlyInStock": {
+      "type": "boolean",
+      "default": false,
+      "description": "Only products with at least one variant in stock."
+    },
+    "publishedWithinDays": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Only products published to the store within the last this many days."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | Product page wrapper, or null when found is false. Filters apply page by page, so a filtered page can come back with an empty items list and hasMore true; keep requesting the next page. |
+| `data.hasMore` | boolean or null | no | True when another page of the store's products follows this one (request it with page + 1), even when filters left this page empty; null when not reported. |
+| `data.items` | array | yes | Products on the requested page, after any filters. |
+| `data.items[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) when the product was created. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].currency` | string or null | no | Price currency code, e.g. "USD", or null when the store does not state it. |
+| `data.items[].description` | string or null | no | Product description as plain text, or null when the product has none. |
+| `data.items[].handle` | string | yes | Product handle, the slug after /products/ in the product URL; pass it to the Shopify Product SKU for the full product. |
+| `data.items[].image` | string or null | no | Main product image URL, or null when the product has no image. |
+| `data.items[].images` | array | no | All product image URLs, main image first; empty when the product has none. |
+| `data.items[].inStock` | boolean | yes | True when at least one variant can be bought now. |
+| `data.items[].listPrice` | number or null | no | Lowest regular (compare-at) price when the product is on sale, or null when it is not discounted. |
+| `data.items[].onSale` | boolean | yes | True when at least one variant is priced below its regular price. |
+| `data.items[].options` | array | no | Options the variants differ by, e.g. Size or Color, each with its values; empty when the product has a single variant. |
+| `data.items[].options[].name` | string | yes | Option name, e.g. "Size". |
+| `data.items[].options[].values` | array | yes | Values the option takes, in the store's order. |
+| `data.items[].price` | number | yes | Lowest variant price in the store's currency. |
+| `data.items[].priceMax` | number | yes | Highest variant price in the store's currency; equals price when every variant costs the same. |
+| `data.items[].productId` | string | yes | Shopify product id. |
+| `data.items[].productType` | string or null | no | Product type the store assigns, e.g. "Shoes", or null when it sets none. |
+| `data.items[].publishedUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) when the product was published to the store. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].tags` | array | no | Tags the store attaches to the product, as the store writes them; empty when it has none. |
+| `data.items[].title` | string | yes | Product title. |
+| `data.items[].updatedUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) when the product was last updated. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].url` | string | yes | Product page URL with tracking query parameters removed. |
+| `data.items[].variants` | array | no | Every purchasable variant of the product, e.g. one per size and color. |
+| `data.items[].variants[].inStock` | boolean | yes | True when this variant can be bought now. |
+| `data.items[].variants[].listPrice` | number or null | no | Regular (compare-at) price when the variant's product is on sale, or null when it is not discounted. |
+| `data.items[].variants[].options` | array | no | This variant's value for each of the product's options, in option order. |
+| `data.items[].variants[].price` | number | yes | Variant price in the store's currency. |
+| `data.items[].variants[].sku` | string or null | no | The store's SKU code for the variant, or null when it sets none. |
+| `data.items[].variants[].title` | string | yes | Variant title, its option values joined, e.g. "10 / Black". |
+| `data.items[].variants[].variantId` | string | yes | Shopify variant id. |
+| `data.items[].vendor` | string or null | no | Vendor (brand) the store lists the product under, or null when it sets none. |
+| `found` | boolean | yes | True when the page holds at least one product, or when your filters removed every product on this page but later pages remain (items is then empty and hasMore is true). False when this page holds no products and no later pages remain. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "Product page wrapper, or null when found is false. Filters apply page by page, so a filtered page can come back with an empty items list and hasMore true; keep requesting the next page.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hasMore": {
+              "description": "True when another page of the store's products follows this one (request it with page + 1), even when filters left this page empty; null when not reported.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "items": {
+              "description": "Products on the requested page, after any filters. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) when the product was created. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "description": "Price currency code, e.g. \"USD\", or null when the store does not state it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "description": "Product description as plain text, or null when the product has none.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "handle": {
+                    "description": "Product handle, the slug after /products/ in the product URL; pass it to the Shopify Product SKU for the full product. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Main product image URL, or null when the product has no image. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "images": {
+                    "description": "All product image URLs, main image first; empty when the product has none. Populated whenever the provider has data for the entity.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "x-anyapi-must-populate": true
+                  },
+                  "inStock": {
+                    "description": "True when at least one variant can be bought now. Populated whenever the provider has data for the entity.",
+                    "type": "boolean",
+                    "x-anyapi-must-populate": true
+                  },
+                  "listPrice": {
+                    "description": "Lowest regular (compare-at) price when the product is on sale, or null when it is not discounted.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "onSale": {
+                    "description": "True when at least one variant is priced below its regular price. Populated whenever the provider has data for the entity.",
+                    "type": "boolean",
+                    "x-anyapi-must-populate": true
+                  },
+                  "options": {
+                    "description": "Options the variants differ by, e.g. Size or Color, each with its values; empty when the product has a single variant.",
+                    "items": {
+                      "properties": {
+                        "name": {
+                          "description": "Option name, e.g. \"Size\".",
+                          "type": "string"
+                        },
+                        "values": {
+                          "description": "Values the option takes, in the store's order.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "values"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "price": {
+                    "description": "Lowest variant price in the store's currency. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "priceMax": {
+                    "description": "Highest variant price in the store's currency; equals price when every variant costs the same. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "productId": {
+                    "description": "Shopify product id. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "productType": {
+                    "description": "Product type the store assigns, e.g. \"Shoes\", or null when it sets none.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "publishedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) when the product was published to the store. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "tags": {
+                    "description": "Tags the store attaches to the product, as the store writes them; empty when it has none. Populated whenever the provider has data for the entity.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Product title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "updatedUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time) when the product was last updated. Multiply by 1000 for a JS Date in milliseconds.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "Product page URL with tracking query parameters removed. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "variants": {
+                    "description": "Every purchasable variant of the product, e.g. one per size and color. Populated whenever the provider has data for the entity.",
+                    "items": {
+                      "properties": {
+                        "inStock": {
+                          "description": "True when this variant can be bought now.",
+                          "type": "boolean"
+                        },
+                        "listPrice": {
+                          "description": "Regular (compare-at) price when the variant's product is on sale, or null when it is not discounted.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "options": {
+                          "description": "This variant's value for each of the product's options, in option order.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "price": {
+                          "description": "Variant price in the store's currency.",
+                          "type": "number"
+                        },
+                        "sku": {
+                          "description": "The store's SKU code for the variant, or null when it sets none.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "title": {
+                          "description": "Variant title, its option values joined, e.g. \"10 / Black\".",
+                          "type": "string"
+                        },
+                        "variantId": {
+                          "description": "Shopify variant id.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "variantId",
+                        "title",
+                        "price",
+                        "inStock"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "x-anyapi-must-populate": true
+                  },
+                  "vendor": {
+                    "description": "Vendor (brand) the store lists the product under, or null when it sets none. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  }
+                },
+                "required": [
+                  "productId",
+                  "title",
+                  "handle",
+                  "url",
+                  "price",
+                  "priceMax",
+                  "inStock",
+                  "onSale"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when the page holds at least one product, or when your filters removed every product on this page but later pages remain (items is then empty and hasMore is true). False when this page holds no products and no later pages remain.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Shopify store products output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `handle`
+- `image`
+- `images`
+- `inStock`
+- `items`
+- `onSale`
+- `price`
+- `priceMax`
+- `productId`
+- `tags`
+- `title`
+- `url`
+- `variants`
+- `vendor`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> True when the page holds at least one product, or when your filters removed every product on this page but later pages remain (items is then empty and hasMore is true). False when this page holds no products and no later pages remain.
+>
+> A domain that is not a public Shopify store comes back not found.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "store": "allbirds.com"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
