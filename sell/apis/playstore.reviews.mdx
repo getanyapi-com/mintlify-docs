@@ -1,0 +1,276 @@
+---
+title: "Google Play Reviews"
+description: "Sell playstore.reviews on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Fetch Google Play reviews for any Android app by package name or store URL: ratings, review text, dates, and helpfulness votes.
+
+This page is the seller-facing summary of one catalog API, `playstore.reviews`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `appId` | string | yes | Android app package name or full Google Play store URL (e.g. com.supercell.brawlstars). |
+| `appVersion` | array | no | Only return reviews left on these app versions (e.g. ["2.24.1", "2.24.2"]). |
+| `deviceType` | string | no | Only return reviews from this device type (e.g. "tablet"); omit for the provider default. One of: `mobile`, `tablet`, `chromebook`. |
+| `endDate` | string | no | Only return reviews on or before this date, inclusive, in YYYY-MM-DD format (e.g. 2026-06-30). |
+| `keywords` | array | no | Only return reviews whose text contains one of these keywords (e.g. ["crash", "login"]). |
+| `languages` | array | no | Only return reviews in these ISO 639-1 languages (e.g. ["en", "es"]). |
+| `limit` | integer | no | Maximum number of results to return (1-100, default 100). |
+| `rating` | integer | no | Only return reviews with this exact star rating from 1 to 5 (e.g. 1); omit for all ratings. |
+| `recentDays` | integer | no | Only return reviews from the last N days (e.g. 30); omit for no time limit. |
+| `sortBy` | string | no | Review ordering: mostRelevant, newest, or rating (e.g. newest). |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/playstore.reviews.input.json",
+  "example": {
+    "appId": "com.whatsapp",
+    "limit": 3
+  },
+  "title": "Google Play reviews input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "appId"
+  ],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Maximum number of results to return (1-100, default 100)."
+    },
+    "appId": {
+      "type": "string",
+      "description": "Android app package name or full Google Play store URL (e.g. com.supercell.brawlstars)."
+    },
+    "sortBy": {
+      "type": "string",
+      "description": "Review ordering: mostRelevant, newest, or rating (e.g. newest)."
+    },
+    "rating": {
+      "type": "integer",
+      "description": "Only return reviews with this exact star rating from 1 to 5 (e.g. 1); omit for all ratings."
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return reviews whose text contains one of these keywords (e.g. [\"crash\", \"login\"])."
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return reviews in these ISO 639-1 languages (e.g. [\"en\", \"es\"])."
+    },
+    "appVersion": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return reviews left on these app versions (e.g. [\"2.24.1\", \"2.24.2\"])."
+    },
+    "recentDays": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Only return reviews from the last N days (e.g. 30); omit for no time limit."
+    },
+    "endDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Only return reviews on or before this date, inclusive, in YYYY-MM-DD format (e.g. 2026-06-30)."
+    },
+    "deviceType": {
+      "type": "string",
+      "enum": [
+        "mobile",
+        "tablet",
+        "chromebook"
+      ],
+      "description": "Only return reviews from this device type (e.g. \"tablet\"); omit for the provider default."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes | The result wrapper, or null when nothing was found. |
+| `data.items` | array | yes | Review records: star rating, review text, reviewer name, app version, helpfulness votes, and review date. |
+| `data.items[].appId` | string | no | Google Play package name the review belongs to. |
+| `data.items[].author` | string | no | Reviewer display name. |
+| `data.items[].authorAvatarUrl` | string | no | Reviewer profile photo URL. |
+| `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the review was posted. |
+| `data.items[].helpfulVotes` | integer | no | Number of helpful votes on the review. |
+| `data.items[].id` | string | no | Review identifier. |
+| `data.items[].rating` | number | yes | Star rating, 1 to 5. |
+| `data.items[].text` | string | yes | Review body text. |
+| `data.items[].title` | string | no | Review title, when the store provides one. |
+| `data.items[].version` | string | no | App version the review was left on. |
+| `found` | boolean | yes | True when at least one review record was returned. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "description": "The result wrapper, or null when nothing was found.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "description": "Review records: star rating, review text, reviewer name, app version, helpfulness votes, and review date. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "appId": {
+                    "description": "Google Play package name the review belongs to.",
+                    "type": "string"
+                  },
+                  "author": {
+                    "description": "Reviewer display name. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "authorAvatarUrl": {
+                    "description": "Reviewer profile photo URL.",
+                    "type": "string",
+                    "x-anyapi-domain": "googleusercontent.com"
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. When the review was posted. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "helpfulVotes": {
+                    "description": "Number of helpful votes on the review.",
+                    "type": "integer"
+                  },
+                  "id": {
+                    "description": "Review identifier. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "rating": {
+                    "description": "Star rating, 1 to 5. Populated whenever the provider has data for the entity.",
+                    "type": "number",
+                    "x-anyapi-must-populate": true
+                  },
+                  "text": {
+                    "description": "Review body text. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "title": {
+                    "description": "Review title, when the store provides one.",
+                    "type": "string"
+                  },
+                  "version": {
+                    "description": "App version the review was left on.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rating",
+                  "text"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "True when at least one review record was returned.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Google Play reviews output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `author`
+- `createdUtc`
+- `id`
+- `items`
+- `rating`
+- `text`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `items` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "appId": "com.whatsapp",
+  "limit": 3
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
