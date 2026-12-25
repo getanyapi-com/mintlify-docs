@@ -1,0 +1,255 @@
+---
+title: "Spotify Album"
+description: "Sell spotify.album on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Fetch a Spotify album's tracklist, play counts, label, and release details by album URL or ID.
+
+This page is the seller-facing summary of one catalog API, `spotify.album`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `id` | string | no | Spotify album ID (alternative to url). |
+| `url` | string | no | Spotify album URL (e.g. https://open.spotify.com/album/0pgrg7phBbnwGJ2HBEl9EG). A /album/ link with no album id after it names no album and is refused as invalid input, with no charge, as is the bare Spotify home link. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/spotify.album.input.json",
+  "example": {
+    "url": "https://open.spotify.com/album/0pgrg7phBbnwGJ2HBEl9EG"
+  },
+  "title": "Spotify Album input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "type": "string",
+      "not": {
+        "pattern": "^[^?#]*/album/*(?:[?#]|$)|^(?:[Hh][Tt][Tt][Pp][Ss]?://)?(?:[Oo][Pp][Ee][Nn]\\.)?[Ss][Pp][Oo][Tt][Ii][Ff][Yy]\\.[Cc][Oo][Mm]/*(?:[?#]|$)"
+      },
+      "description": "Spotify album URL (e.g. https://open.spotify.com/album/0pgrg7phBbnwGJ2HBEl9EG). A /album/ link with no album id after it names no album and is refused as invalid input, with no charge, as is the bare Spotify home link."
+    },
+    "id": {
+      "type": "string",
+      "description": "Spotify album ID (alternative to url)."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.artistName` | string | no | Name of the primary artist. |
+| `data.id` | string | yes |  |
+| `data.image` | string | no | URL of the cover art image. |
+| `data.label` | string | yes |  |
+| `data.name` | string | yes |  |
+| `data.popularity` | integer | yes | Spotify's popularity score for the album, from 0 to 100. |
+| `data.releaseDate` | string | yes | Release date in ISO 8601, such as 2015-09-25T00:00:00Z. |
+| `data.tracks` | array | yes | The album's tracks in order. On an album with more than 50 tracks, only the first 50 may be returned. |
+| `data.tracks[].artistName` | string | no | Name of the primary artist. |
+| `data.tracks[].durationMs` | integer | yes |  |
+| `data.tracks[].name` | string | yes |  |
+| `data.tracks[].playcount` | integer | yes | Total plays of the track, as Spotify shows them. |
+| `data.tracks[].trackNumber` | integer | no | Position of the track within the album. |
+| `data.tracks[].uri` | string | yes |  |
+| `data.type` | string | yes | Kind of release in upper case, such as ALBUM, SINGLE or COMPILATION. |
+| `data.uri` | string | yes |  |
+| `data.url` | string | no | Canonical Spotify web URL, tracking query parameters stripped. |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "artistName": {
+              "description": "Name of the primary artist.",
+              "type": "string"
+            },
+            "id": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "image": {
+              "description": "URL of the cover art image.",
+              "type": "string",
+              "x-anyapi-domain": [
+                "scdn.co",
+                "spotifycdn.com"
+              ]
+            },
+            "label": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "name": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "popularity": {
+              "description": "Spotify's popularity score for the album, from 0 to 100.",
+              "type": "integer"
+            },
+            "releaseDate": {
+              "description": "Release date in ISO 8601, such as 2015-09-25T00:00:00Z. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "tracks": {
+              "description": "The album's tracks in order. On an album with more than 50 tracks, only the first 50 may be returned. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "artistName": {
+                    "description": "Name of the primary artist.",
+                    "type": "string"
+                  },
+                  "durationMs": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "playcount": {
+                    "description": "Total plays of the track, as Spotify shows them.",
+                    "type": "integer"
+                  },
+                  "trackNumber": {
+                    "description": "Position of the track within the album.",
+                    "type": "integer"
+                  },
+                  "uri": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "playcount",
+                  "durationMs",
+                  "uri"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "type": {
+              "description": "Kind of release in upper case, such as ALBUM, SINGLE or COMPILATION. Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "uri": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "url": {
+              "description": "Canonical Spotify web URL, tracking query parameters stripped.",
+              "type": "string",
+              "x-anyapi-domain": "open.spotify.com"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "type",
+            "label",
+            "popularity",
+            "releaseDate",
+            "uri",
+            "tracks"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Spotify Album output",
+  "type": "object",
+  "x-anyapi-result-list": false
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `id`
+- `label`
+- `name`
+- `releaseDate`
+- `tracks`
+- `type`
+- `uri`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "url": "https://open.spotify.com/album/0pgrg7phBbnwGJ2HBEl9EG"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).

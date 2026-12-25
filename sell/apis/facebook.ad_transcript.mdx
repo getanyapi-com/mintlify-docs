@@ -1,0 +1,159 @@
+---
+title: "Facebook Ad Transcript"
+description: "Sell facebook.ad_transcript on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Get the spoken-word transcript of a Meta Ad Library video ad by ad ID or URL.
+
+This page is the seller-facing summary of one catalog API, `facebook.ad_transcript`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `id` | string | no | Meta Ad Library ad ID (e.g. "3152243841584775"). Provide either id or url. |
+| `url` | string | no | Meta Ad Library ad URL (e.g. "https://www.facebook.com/ads/library?id=3152243841584775"). Provide either id or url. |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/facebook.ad_transcript.input.json",
+  "example": {
+    "id": "496484015967240"
+  },
+  "title": "Facebook ad transcript input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Meta Ad Library ad ID (e.g. \"3152243841584775\"). Provide either id or url."
+    },
+    "url": {
+      "type": "string",
+      "description": "Meta Ad Library ad URL (e.g. \"https://www.facebook.com/ads/library?id=3152243841584775\"). Provide either id or url."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.adId` | string | yes |  |
+| `data.transcript` | string | yes | Transcribed ad audio text. |
+| `data.transcriptAvailable` | boolean | yes |  |
+| `data.url` | string | yes |  |
+| `found` | boolean | yes |  |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "properties": {
+            "adId": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-must-populate": true
+            },
+            "transcript": {
+              "description": "Transcribed ad audio text.",
+              "type": "string"
+            },
+            "transcriptAvailable": {
+              "type": "boolean"
+            },
+            "url": {
+              "description": "Populated whenever the provider has data for the entity.",
+              "type": "string",
+              "x-anyapi-domain": "facebook.com",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "adId",
+            "url",
+            "transcript",
+            "transcriptAvailable"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found",
+        "too_long"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Facebook ad transcript output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `adId`
+- `url`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+The schema allows these `reason` values: `not_found`, `too_long`.
+
+## Example request
+
+```json
+{
+  "id": "496484015967240"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
