@@ -1,16 +1,11 @@
 name: sync-openapi
 
-# Keeps the committed openapi.json in sync with the live gateway spec, which is
-# generated from the registry and is the source of truth. Mintlify deploys this
-# repo on push, so a commit here ships the refreshed API reference. Triggers:
-#   - repository_dispatch (catalog-changed): fired by the gateway deploy in
-#     kev1n/anyapi right after a successful prod rollout - near-instant sync.
-#   - schedule: a safety net so the snapshot can never drift far, no matter how
-#     the catalog changed (PR, hotfix, manual DB edit).
-#   - workflow_dispatch: manual run.
+# A safety net for openapi.json. getanyapi-com/anyapi brings it and the seller
+# guides up to date after every green gateway deploy (docs-sync.yml there); this
+# run catches what changed without one, such as a catalog edit in the database.
+# The live gateway generates the spec from its registry and is the source of
+# truth. Mintlify deploys this repo on push, so a commit here ships.
 on:
-  repository_dispatch:
-    types: [catalog-changed]
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
