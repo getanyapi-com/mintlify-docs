@@ -1,0 +1,296 @@
+---
+title: "YouTube Search Within Channel"
+description: "Sell youtube.channel_search on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search one YouTube channel's videos by keyword (title, views, length, publish time), by channel handle or channel ID.
+
+This page is the seller-facing summary of one catalog API, `youtube.channel_search`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `channelId` | string | no | YouTube channel ID (UC...). Send this or handle, not both. A channel link (https://www.youtube.com/channel/UC...) is accepted too and reduced to the ID. |
+| `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page. |
+| `handle` | string | no | YouTube channel handle, with or without the @ (e.g. "@NASA"). Send this or channelId, not both. |
+| `query` | string | yes | Words to search the channel's videos for, e.g. "moon". |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/youtube.channel_search.input.json",
+  "example": {
+    "handle": "@NASA",
+    "query": "moon"
+  },
+  "title": "YouTube Search Within Channel input",
+  "type": "object",
+  "x-anyapi-input-normalizers": {
+    "channelId": "youtube_channel_url"
+  },
+  "additionalProperties": false,
+  "x-aliases": {
+    "username": "handle"
+  },
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "handle": {
+      "type": "string",
+      "description": "YouTube channel handle, with or without the @ (e.g. \"@NASA\"). Send this or channelId, not both."
+    },
+    "channelId": {
+      "type": "string",
+      "description": "YouTube channel ID (UC...). Send this or handle, not both. A channel link (https://www.youtube.com/channel/UC...) is accepted too and reduced to the ID."
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Words to search the channel's videos for, e.g. \"moon\"."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Opaque pagination cursor from a previous response's nextCursor. Omit for the first page."
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "handle"
+      ],
+      "not": {
+        "required": [
+          "channelId"
+        ]
+      }
+    },
+    {
+      "required": [
+        "channelId"
+      ],
+      "not": {
+        "required": [
+          "handle"
+        ]
+      }
+    }
+  ]
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.nextCursor` | string or null | no | Cursor for the next page; pass it back as cursor. Null when there are no more results. |
+| `data.videos` | array | yes | One page of the channel's matching videos, in YouTube's order. |
+| `data.videos[].authorId` | string or null | no | YouTube channel ID of the channel searched. |
+| `data.videos[].channel` | string or null | no | Name of the channel searched; every row is from it. |
+| `data.videos[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Estimated from the relative publish time, so it can be off by up to that label's unit (a day, a month, a year). |
+| `data.videos[].id` | string | yes | YouTube video ID. |
+| `data.videos[].image` | string or null | no | Thumbnail image URL. |
+| `data.videos[].lengthText` | string or null | no | Video length as YouTube shows it, e.g. 3:24 or 1:03:24. Null for a live stream or when not shown. |
+| `data.videos[].publishedTime` | string or null | no | Relative publish time as YouTube shows it, e.g. "17y ago". Null when not shown. |
+| `data.videos[].title` | string | yes | Video title. |
+| `data.videos[].url` | string | yes | Watch URL of the video. |
+| `data.videos[].views` | integer or null | no | View count, rounded by YouTube ("2.5B" becomes 2500000000). Null when not shown. |
+| `found` | boolean | yes | False when the requested item was not found. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nextCursor": {
+              "description": "Cursor for the next page; pass it back as cursor. Null when there are no more results.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "videos": {
+              "description": "One page of the channel's matching videos, in YouTube's order. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "authorId": {
+                    "description": "YouTube channel ID of the channel searched.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "channel": {
+                    "description": "Name of the channel searched; every row is from it. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Estimated from the relative publish time, so it can be off by up to that label's unit (a day, a month, a year).",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "description": "YouTube video ID. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "image": {
+                    "description": "Thumbnail image URL.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": [
+                      "ytimg.com",
+                      "youtube.com",
+                      "lh3.googleusercontent.com"
+                    ]
+                  },
+                  "lengthText": {
+                    "description": "Video length as YouTube shows it, e.g. 3:24 or 1:03:24. Null for a live stream or when not shown.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "publishedTime": {
+                    "description": "Relative publish time as YouTube shows it, e.g. \"17y ago\". Null when not shown.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "description": "Video title. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "url": {
+                    "description": "Watch URL of the video. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-domain": [
+                      "youtube.com",
+                      "youtu.be"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "views": {
+                    "description": "View count, rounded by YouTube (\"2.5B\" becomes 2500000000). Null when not shown.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "title"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            }
+          },
+          "required": [
+            "videos"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "False when the requested item was not found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "YouTube Search Within Channel output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `channel`
+- `id`
+- `title`
+- `url`
+- `videos`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> False when the requested item was not found.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `videos` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "handle": "@NASA",
+  "query": "moon"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
