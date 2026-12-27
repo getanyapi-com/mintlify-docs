@@ -17,7 +17,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs_thin`.
 | --- | --- | --- | --- |
 | `companyId` | string | no | Filter to a specific company by its LinkedIn numeric company id. |
 | `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of job listings. |
-| `employmentType` | string | no | Filter by employment type. Only full-time is offered: it goes only to a source that applies it, and while none can answer, the request is refused without charge. LinkedIn matches it by meaning, so results can include other types. For those, use linkedin.jobs. One of: `full-time`. |
+| `employmentType` | string | no | Filter by employment type. Only full-time is offered. Sources that apply it are asked first; if none can answer, another source answers without it, and hint says so. LinkedIn matches it by meaning, so results can include other types. For those, use linkedin.jobs. One of: `full-time`. |
 | `geoId` | string | no | LinkedIn geo id to target a precise location (e.g. 103644278 for the United States); more exact than the free-text location. |
 | `limit` | integer | no | Accepted for compatibility and ignored: each call returns one full source page (10 or 25 jobs depending on source); follow nextCursor for more. |
 | `location` | string | no | City, region, or country to search within. |
@@ -90,7 +90,8 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs_thin`.
       "enum": [
         "full-time"
       ],
-      "description": "Filter by employment type. Only full-time is offered: it goes only to a source that applies it, and while none can answer, the request is refused without charge. LinkedIn matches it by meaning, so results can include other types. For those, use linkedin.jobs."
+      "description": "Filter by employment type. Only full-time is offered. Sources that apply it are asked first; if none can answer, another source answers without it, and hint says so. LinkedIn matches it by meaning, so results can include other types. For those, use linkedin.jobs.",
+      "x-anyapi-ignored-note": "employmentType had no effect on this answer, which holds jobs of every type: its source does not apply it."
     },
     "workplaceType": {
       "type": "string",
@@ -286,7 +287,7 @@ The registration tests send this example to your endpoint, with the API's other 
 
 ## Behavior
 
-- workplaceType and employmentType go only to endpoints that say they apply them, because no job in the answer shows whether they were applied. If yours returns only remote jobs for the first, add &#123; "field": "workplaceType", "allowed": ["remote"] &#125; to its inputConstraints; if it applies the second, add &#123; "field": "employmentType", "allowed": ["full-time"] &#125;. If it doesn't, leave that out: you then get no requests that ask for it, and nothing else changes.
+- workplaceType and employmentType go first to endpoints that say they apply them, because no job in the answer shows whether they were applied. If yours returns only remote jobs for the first, add &#123; "field": "workplaceType", "allowed": ["remote"] &#125; to its inputConstraints; if it applies the second, add &#123; "field": "employmentType", "allowed": ["full-time"] &#125;. If it doesn't, leave that out: you then get no requests for remote jobs, and one for full-time jobs only when no endpoint that applies it can answer. It reaches you without employmentType.
 - companyUrl is the company's LinkedIn address whole, as LinkedIn writes it, including an apostrophe: `https://www.linkedin.com/company/domino's-pizza`, never `https://www.linkedin.com/company/domino/`.
 
 ## Next

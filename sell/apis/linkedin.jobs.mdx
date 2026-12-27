@@ -19,7 +19,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
 | `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page; pass it to fetch the next page of job listings. |
 | `easyApply` | boolean | no | When true, only return jobs offering LinkedIn Easy Apply. |
 | `employmentType` | string | no | Filter by employment type. This can raise your price: the cheapest source cannot apply it, so a dearer source serves, and you are quoted and charged its price. LinkedIn matches it by meaning, so a result can carry another employment type. One of: `full-time`, `part-time`, `contract`, `internship`. |
-| `experienceLevel` | string | no | Filter by required seniority/experience level. This can raise your price: the cheapest source cannot apply it, so a dearer source serves, and you are quoted and charged its price. internship and mid-senior go only to a source that applies them: while none can answer, the request is refused without charge. The others are matched by meaning, and many results name no level. One of: `internship`, `entry`, `mid-senior`, `director`, `executive`. |
+| `experienceLevel` | string | no | Filter by required seniority/experience level. This can raise your price: the cheapest source cannot apply it, so a dearer source serves, and you are quoted and charged its price. If no source that applies the level can answer, another source answers without it, and hint says so. entry, director and executive are matched by meaning, and many results name no level. One of: `internship`, `entry`, `mid-senior`, `director`, `executive`. |
 | `limit` | integer | no | Accepted for compatibility and ignored: each call returns one full page of up to 25 jobs at one flat price per call; follow nextCursor for more. |
 | `location` | string | no | City, region, or country to search within (e.g. United States, San Francisco). |
 | `postedLimit` | string | no | Only jobs posted within this window (past hour, 24 hours, week, or month). One of: `1h`, `24h`, `week`, `month`. |
@@ -116,7 +116,8 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
         "director",
         "executive"
       ],
-      "description": "Filter by required seniority/experience level. This can raise your price: the cheapest source cannot apply it, so a dearer source serves, and you are quoted and charged its price. internship and mid-senior go only to a source that applies them: while none can answer, the request is refused without charge. The others are matched by meaning, and many results name no level."
+      "description": "Filter by required seniority/experience level. This can raise your price: the cheapest source cannot apply it, so a dearer source serves, and you are quoted and charged its price. If no source that applies the level can answer, another source answers without it, and hint says so. entry, director and executive are matched by meaning, and many results name no level.",
+      "x-anyapi-ignored-note": "experienceLevel had no effect on this answer, which holds jobs of every level: its source does not apply it."
     },
     "salary": {
       "type": "string",
@@ -492,7 +493,7 @@ The registration tests send this example to your endpoint, with the API's other 
 
 ## Behavior
 
-- employmentType, workplaceType and experienceLevel go only to endpoints that say they apply them, because LinkedIn's public job list ignores all three. If yours applies one, add it to its inputConstraints with the values it applies, for example &#123; "field": "workplaceType", "allowed": ["remote"] &#125;. If it doesn't, leave it out: you then get no requests that ask for it, and nothing else changes.
+- employmentType, workplaceType and experienceLevel go first to endpoints that say they apply them, because LinkedIn's public job list ignores all three. If yours applies one, add it to its inputConstraints with the values it applies, for example &#123; "field": "workplaceType", "allowed": ["remote"] &#125;. If it doesn't, leave it out: you then get no requests that ask for the first two, and one with experienceLevel only when no endpoint that applies it can answer. It reaches you without it.
 
 ## Next
 
