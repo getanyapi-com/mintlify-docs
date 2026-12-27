@@ -25,7 +25,7 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
 | `postedLimit` | string | no | Only jobs posted within this window (past hour, 24 hours, week, or month). One of: `1h`, `24h`, `week`, `month`. |
 | `query` | string | yes | Job title or keywords to search. Supports LinkedIn boolean operators. |
 | `salary` | string | no | Filter by minimum base salary band (US dollars). One of: `40k+`, `60k+`, `80k+`, `100k+`, `120k+`, `140k+`, `160k+`, `180k+`, `200k+`. |
-| `sortBy` | string | no | Sort order: best match (relevance). The value date will be removed from December 27, 2026: no source applies it, so it changes nothing. A request that still sends it then runs without it. For recent jobs, set postedLimit. One of: `date`, `relevance`. |
+| `sortBy` | string | no | Sort order: best match (relevance), the only one a source offers. For recent jobs, set postedLimit. One of: `relevance`. |
 | `under10Applicants` | boolean | no | When true, only return jobs with fewer than 10 applicants (lower competition). |
 | `workplaceType` | string | no | Filter by workplace type (remote, hybrid, or onsite). This can raise your price: the cheapest source cannot apply it, so a dearer source serves, and you are quoted and charged its price. One of: `remote`, `hybrid`, `onsite`. |
 
@@ -57,6 +57,13 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
         "associate": ""
       },
       "note": "experienceLevel \"associate\" had no effect on this answer, which holds jobs of every level: no source applies it, so this API no longer offers it."
+    },
+    "sortBy": {
+      "ignore": true,
+      "values": {
+        "date": ""
+      },
+      "note": "sortBy \"date\" had no effect on this answer: no source sorts these jobs by date, so this API no longer offers it. For recent jobs, set postedLimit."
     }
   },
   "required": [
@@ -143,10 +150,9 @@ This page is the seller-facing summary of one catalog API, `linkedin.jobs`. The 
     "sortBy": {
       "type": "string",
       "enum": [
-        "date",
         "relevance"
       ],
-      "description": "Sort order: best match (relevance). The value date will be removed from December 27, 2026: no source applies it, so it changes nothing. A request that still sends it then runs without it. For recent jobs, set postedLimit."
+      "description": "Sort order: best match (relevance), the only one a source offers. For recent jobs, set postedLimit."
     },
     "easyApply": {
       "type": "boolean",
@@ -483,6 +489,10 @@ The schema allows these `reason` values: `not_found`.
 ```
 
 The registration tests send this example to your endpoint, with the API's other test inputs. After that, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Behavior
+
+- employmentType, workplaceType and experienceLevel go only to endpoints that say they apply them, because LinkedIn's public job list ignores all three. If yours applies one, add it to its inputConstraints with the values it applies, for example &#123; "field": "workplaceType", "allowed": ["remote"] &#125;. If it doesn't, leave it out: you then get no requests that ask for it, and nothing else changes.
 
 ## Next
 
