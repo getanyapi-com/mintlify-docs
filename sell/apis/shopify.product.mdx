@@ -65,7 +65,7 @@ This page is the seller-facing summary of one catalog API, `shopify.product`. Th
 | `data.items[].handle` | string | yes | Product handle, the slug after /products/ in the product URL; pass it to the Shopify Product SKU for the full product. |
 | `data.items[].image` | string or null | no | Main product image URL, or null when the product has no image. |
 | `data.items[].images` | array | no | All product image URLs, main image first; empty when the product has none. |
-| `data.items[].inStock` | boolean | yes | True when at least one variant can be bought now. |
+| `data.items[].inStock` | boolean or null | yes | True when at least one variant can be bought now, false when every variant is known to be sold out, or null when that isn't known, usually because the store hides its stock. |
 | `data.items[].listPrice` | number or null | no | Lowest regular (compare-at) price when the product is on sale, or null when it is not discounted. |
 | `data.items[].onSale` | boolean | yes | True when at least one variant is priced below its regular price. |
 | `data.items[].options` | array | no | Options a buyer chooses between, e.g. Size or Color, each with its values; empty when the product has none. |
@@ -81,7 +81,7 @@ This page is the seller-facing summary of one catalog API, `shopify.product`. Th
 | `data.items[].updatedUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) when the product was last updated. Multiply by 1000 for a JS Date in milliseconds. |
 | `data.items[].url` | string | yes | Product page URL with tracking query parameters removed. |
 | `data.items[].variants` | array | no | Every purchasable variant of the product, e.g. one per size and color. |
-| `data.items[].variants[].inStock` | boolean | yes | True when this variant can be bought now. |
+| `data.items[].variants[].inStock` | boolean or null | yes | True when this variant can be bought now, false when it is sold out, or null when that isn't known, usually because the store hides its stock. |
 | `data.items[].variants[].listPrice` | number or null | no | Regular (compare-at) price when the variant's product is on sale, or null when it is not discounted. |
 | `data.items[].variants[].options` | array | no | This variant's value for each of the product's options, in option order. |
 | `data.items[].variants[].price` | number | yes | Variant price in the store's currency. |
@@ -155,8 +155,11 @@ Send only these fields: an extra field in a result is removed before the custome
                     "x-anyapi-must-populate": true
                   },
                   "inStock": {
-                    "description": "True when at least one variant can be bought now. Populated whenever the provider has data for the entity.",
-                    "type": "boolean",
+                    "description": "True when at least one variant can be bought now, false when every variant is known to be sold out, or null when that isn't known, usually because the store hides its stock. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
                     "x-anyapi-must-populate": true
                   },
                   "listPrice": {
@@ -254,8 +257,11 @@ Send only these fields: an extra field in a result is removed before the custome
                     "items": {
                       "properties": {
                         "inStock": {
-                          "description": "True when this variant can be bought now.",
-                          "type": "boolean"
+                          "description": "True when this variant can be bought now, false when it is sold out, or null when that isn't known, usually because the store hides its stock.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         },
                         "listPrice": {
                           "description": "Regular (compare-at) price when the variant's product is on sale, or null when it is not discounted.",
