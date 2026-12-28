@@ -248,8 +248,8 @@ product fails.
   automatically at once and gets no requests; the same request asked again counts once. The
   endpoint's page and the email you get say it was stopped automatically and give the count
   and the API. Answers from before an earlier stop for wrong answers are not counted again. Fix
-  the endpoint, then run the re-test with `POST /v1/operator/endpoints/{id}/retest`. A re-test
-  counts only from 24 hours after the stop (the endpoint's `retestFrom`). Automatic return
+  the endpoint. A re-test counts only from 24 hours after the stop (the endpoint's `retestFrom`), and
+  [AnyAPI starts the first one itself](#after-a-stop-the-re-test-and-its-real-request-check). Automatic return
   also requires a [real-request check on requests your endpoint has never been sent](#after-a-stop-the-re-test-and-its-real-request-check). When a lookup cannot be completed, answer with an error, not with "not found"
   or an empty answer. An error is unpaid but never counts as a wrong answer; many errors can
   pause the endpoint, but that pause has no 24-hour wait.
@@ -273,7 +273,7 @@ product fails.
   `GET /v1/operator/events` tell you which fields changed and why.
   If any of those fields is one every seller must fill, AnyAPI stops the endpoint at once.
   The endpoint page and email name each field with both counts. Fill the field whenever the
-  platform shows it, then run the re-test with `POST /v1/operator/endpoints/{id}/retest`. Once
+  platform shows it. [AnyAPI starts the first re-test itself](#after-a-stop-the-re-test-and-its-real-request-check). Once
   the registration tests pass, the re-test sends requests your endpoint served before the stop
   to your endpoint and to AnyAPI's own sources. A field passes when both answers
   fill it on the same record or when AnyAPI no longer requires it. It fails once AnyAPI's
@@ -660,14 +660,16 @@ was its own fault is free.
 
 ### After a stop: the re-test and its real-request check
 
-After you fix the problem, run the re-test (`POST /v1/operator/endpoints/{id}/retest`).
+Fix the problem. If no re-test has run since the stop once the endpoint's
+`retestFrom` has passed, AnyAPI starts one itself, provided the endpoint is switched on. To see the
+result sooner, start one yourself (`POST /v1/operator/endpoints/{id}/retest`).
 Once the registration tests pass, AnyAPI replays eligible requests your endpoint answered
 wrong before. None of them may still get a wrong answer, and at least one must now be right.
 For a false "not found", return actual results. For a wrong field, return the correct value
 on the same record. A request that gets an error, also when AnyAPI sends it again, or that AnyAPI
 cannot judge counts neither way.
 
-You run the re-test again only after you fix or change something: a wrong answer, errors the run's
+After that first one, you run the re-test again only after you fix or change something: a wrong answer, errors the run's
 `reason` asks you to fix, or an endpoint whose URL, path, signing secret or ticked fields you changed while the re-test ran.
 AnyAPI runs it again itself, and nothing is needed from you, when:
 
