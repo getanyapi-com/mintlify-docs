@@ -1,0 +1,255 @@
+---
+title: "Reddit Comment Search"
+description: "Sell reddit.search_comments on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
+---
+
+Search Reddit comments across all subreddits by keyword: text, author, score, time, subreddit and the post each is on.
+
+This page is the seller-facing summary of one catalog API, `reddit.search_comments`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
+
+## The price you compete with
+
+[The earnings calculator](https://getanyapi.com/sell) shows the least and the most this API can be listed at today. [How requests reach your endpoint](/sell/operator-endpoint-contract#how-requests-reach-your-endpoint) says what a lower price brings you.
+
+## The request your endpoint receives
+
+| Field | Type | Required | What it means |
+| --- | --- | --- | --- |
+| `cursor` | string | no | Opaque pagination cursor from a previous response's nextCursor. Omit for the first page. |
+| `query` | string | yes | Words to search for in comments, e.g. "coffee". |
+
+<Accordion title="Full input JSON Schema">
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getanyapi.com/schemas/reddit.search_comments.input.json",
+  "example": {
+    "query": "coffee"
+  },
+  "title": "Reddit Comment Search input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Words to search for in comments, e.g. \"coffee\"."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Opaque pagination cursor from a previous response's nextCursor. Omit for the first page."
+    }
+  }
+}
+```
+
+</Accordion>
+
+## The response your endpoint must return
+
+| Field | Type | Always present | What it means |
+| --- | --- | --- | --- |
+| `data` | null or object | yes |  |
+| `data.comments` | array | yes | One page of matching comments, best match first. |
+| `data.comments[].author` | string or null | no | Commenter's username. Null or [deleted] when the account is gone. |
+| `data.comments[].body` | string | yes | Comment text. |
+| `data.comments[].createdUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. |
+| `data.comments[].id` | string | yes | Comment ID (without the t1_ prefix). |
+| `data.comments[].postId` | string or null | no | ID of the post the comment is on (without t3_). Null when this source does not report it. |
+| `data.comments[].postTitle` | string or null | no | Title of the post the comment is on. Null when this source does not report it. |
+| `data.comments[].postUrl` | string or null | no | Link to the post the comment is on, with its subreddit, ready to pass as url to reddit.post or reddit.post_comments. Null when this source does not report it. |
+| `data.comments[].score` | integer or null | no | Score (upvotes minus downvotes) as Reddit shows it. |
+| `data.comments[].subreddit` | string or null | no | Subreddit name, without r/. |
+| `data.comments[].url` | string or null | no | The comment's permalink. Null when this source does not report it. |
+| `data.nextCursor` | string or null | no | Cursor for the next page; pass it back as cursor. Null when there are no more results. |
+| `found` | boolean | yes | False when the requested item was not found. |
+
+Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
+
+<Accordion title="Full output JSON Schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "comments": {
+              "description": "One page of matching comments, best match first. Populated whenever the provider has data for the entity.",
+              "items": {
+                "properties": {
+                  "author": {
+                    "description": "Commenter's username. Null or [deleted] when the account is gone. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "body": {
+                    "description": "Comment text. Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "createdUtc": {
+                    "description": "UTC epoch timestamp in seconds (Unix time). Multiply by 1000 for a JS Date in milliseconds. Populated whenever the provider has data for the entity.",
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "x-anyapi-must-populate": true
+                  },
+                  "id": {
+                    "description": "Comment ID (without the t1_ prefix). Populated whenever the provider has data for the entity.",
+                    "type": "string",
+                    "x-anyapi-must-populate": true
+                  },
+                  "postId": {
+                    "description": "ID of the post the comment is on (without t3_). Null when this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "postTitle": {
+                    "description": "Title of the post the comment is on. Null when this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "postUrl": {
+                    "description": "Link to the post the comment is on, with its subreddit, ready to pass as url to reddit.post or reddit.post_comments. Null when this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": [
+                      "reddit.com"
+                    ]
+                  },
+                  "score": {
+                    "description": "Score (upvotes minus downvotes) as Reddit shows it.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "subreddit": {
+                    "description": "Subreddit name, without r/.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "description": "The comment's permalink. Null when this source does not report it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-anyapi-domain": [
+                      "reddit.com"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "body"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "x-anyapi-must-populate": true
+            },
+            "nextCursor": {
+              "description": "Cursor for the next page; pass it back as cursor. Null when there are no more results.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "comments"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "found": {
+      "description": "False when the requested item was not found.",
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "not_found"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "found",
+    "data"
+  ],
+  "title": "Reddit Comment Search output",
+  "type": "object"
+}
+```
+
+</Accordion>
+
+## Fields that must never come back empty
+
+- `author`
+- `body`
+- `comments`
+- `createdUtc`
+- `id`
+
+The repository marks these fields as ones every source must be able to fill. An empty value is only correct when the entity itself genuinely has nothing there.
+
+## Not found, and how it differs from empty
+
+When the entity does not exist, answer 2xx with the not-found shape:
+
+```json
+{
+  "found": false,
+  "data": null
+}
+```
+
+This API says what comes back as not found:
+
+> False when the requested item was not found.
+
+Follow that rule: where it calls a case not found, answer with the not-found shape above. Otherwise, an empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `comments` array.
+
+The schema allows these `reason` values: `not_found`.
+
+## Example request
+
+```json
+{
+  "query": "coffee"
+}
+```
+
+The registration tests send this example to your endpoint, with the API's other test inputs. Read what they ask for before you register: `GET https://api.getanyapi.com/v1/operator/sellable-apis/reddit.search_comments/expectations.md` with your AnyAPI key lists the requirements, and so does **Register endpoint** in the [dashboard](https://getanyapi.com/dashboard/sell/endpoints). After the tests, the real-request check sends your endpoint real past customer inputs, and an AI reviewer compares each answer with AnyAPI's own answer to the same input.
+
+## Next
+
+- [The operator endpoint contract](/sell/operator-endpoint-contract) for signing, budgets, and the real-request check.
+- [Every API open to sellers](/sell/apis/index).
+- Want to sell an API that is not on that list? Email [support@getanyapi.com](mailto:support@getanyapi.com).
