@@ -442,13 +442,13 @@ Through the API, the same figures come from two reads that take `?range=7d`, `30
   figures can still rise slightly. It answers 503 `stats_not_ready` when no hour can be
   counted yet.
   `atYourLimit` is what the endpoint's own limits sent elsewhere over the range: `requests`,
-  the customer requests another source answered because a limit you declared was full,
-  once each; `requestsAtOnce` and `requestsPerSecond`, the same split by which limit was full;
+  the customer requests your endpoint missed while your limit was fully used, once each;
+  `requestsAtOnce` and `requestsPerSecond`, the same split by which limit it was;
   `missedUsd`, about what you would have been paid for them at your price; and
-  `tooBusyAnswers`, the requests your endpoint refused with a 429. It counts only
-  requests your declared limit turned away by itself, so the real number can be higher: not
-  those held back by AnyAPI's defaults, its own servers' share of your limit, a traffic share or
-  a rest after a 429, and not requests paid per call (x402). With many `tooBusyAnswers`, raising a limit brings more refusals.
+  `tooBusyAnswers`, the requests your endpoint refused with a 429. Requests
+  sent elsewhere while your limit had room are not in it (AnyAPI still learning what your
+  endpoint takes, a traffic share, a rest after a 429), nor any at AnyAPI's default limits, nor
+  those paid per call (x402). With many `tooBusyAnswers`, raising a limit brings more refusals.
   `since` is the first hour counted, when that is later than the range's start, and
   `atYourLimit` is `null` for a range from before AnyAPI began to count.
 
@@ -521,7 +521,7 @@ other source serves the API.
 
 **Served and missed, hour by hour.** **Settings** shows your last 24 complete UTC hours as bars:
 the customer requests your endpoint served and, in red, those that went to another source because
-a limit you declared was full. Point at an hour to see which limit was full. The same
+your limit was fully used. Point at an hour to see which limit was full. The same
 figures are in `lastDay`, `null` while no hour can be counted yet:
 
 | Field | What it means |
