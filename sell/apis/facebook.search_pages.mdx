@@ -3,7 +3,7 @@ title: "Facebook Page Search"
 description: "Sell facebook.search_pages on AnyAPI: the request your endpoint receives, the response it must return, and what the real-request check judges."
 ---
 
-Search Facebook Pages by keyword, optionally narrowed to a location, and get structured page profiles (name, category, followers, contact details).
+Search Facebook Pages by keyword, optionally narrowed to a location, and get structured page profiles (name, category, followers, contact details). Pages are found through a web search of Facebook and each one is then read on facebook.com, so the same search can return different Pages at different times.
 
 This page is the seller-facing summary of one catalog API, `facebook.search_pages`. The transport rules that apply to every API a seller serves - signed requests, the response envelope, timeouts, and body limits - are on [the operator endpoint contract](/sell/operator-endpoint-contract).
 
@@ -64,16 +64,16 @@ This page is the seller-facing summary of one catalog API, `facebook.search_page
 | `data.items` | array | yes | Matching Facebook Page records for the query. |
 | `data.items[].about` | string | no | The page's intro text. |
 | `data.items[].adLibraryPageId` | string | no | The page's Facebook Ad Library id, the `pageId` facebook.company_ads takes. It differs from `id`. Absent when Facebook shows none. |
-| `data.items[].adStatus` | string | no | Facebook Ad Library status sentence for the page, e.g. whether it is currently running ads. |
-| `data.items[].categories` | array | no | Categories Facebook lists the page under. |
+| `data.items[].adStatus` | string | no | Facebook Ad Library status sentence for the page, e.g. whether it is currently running ads. Not every source has it for every page; name it in `requireFields` to be served by one that does. |
+| `data.items[].categories` | array | no | Categories Facebook lists the page under. Some sources give the primary one only; name it in `requireFields` for all of them. |
 | `data.items[].category` | string | no | The page's primary category (e.g. "Sportswear Store"). Empty when the upstream omits it. |
 | `data.items[].coverPhotoUrl` | string | no | Cover photo image URL of the page. |
-| `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the page was created. Multiply by 1000 for a JS Date in milliseconds. |
+| `data.items[].createdUtc` | number | no | UTC epoch timestamp in seconds (Unix time) the page was created. Multiply by 1000 for a JS Date in milliseconds. Not every source has it for every page; name it in `requireFields` to be served by one that does. |
 | `data.items[].followers` | integer | no | The page's follower count. |
 | `data.items[].id` | string | yes | The page's numeric Facebook ID, as a string. |
 | `data.items[].image` | string | no | URL of the page's profile picture, a signed CDN URL whose query must be kept. Empty when the upstream omits it. |
 | `data.items[].likes` | integer | no | The page's like count. |
-| `data.items[].owner` | string | no | Confirmed owner of the page, when Facebook publishes one. |
+| `data.items[].owner` | string | no | Confirmed owner of the page, when Facebook publishes one. Not every source reports it; name it in `requireFields` to be served by one that does. |
 | `data.items[].pageAlias` | string | no | The page's vanity URL alias, e.g. "nikesportswear". |
 | `data.items[].phone` | string | no | The page's public phone number. Empty when the upstream omits it. |
 | `data.items[].title` | string | yes | The page's public name. |
@@ -110,11 +110,11 @@ Send only these fields: an extra field in a result is removed before the custome
                     "type": "string"
                   },
                   "adStatus": {
-                    "description": "Facebook Ad Library status sentence for the page, e.g. whether it is currently running ads.",
+                    "description": "Facebook Ad Library status sentence for the page, e.g. whether it is currently running ads. Not every source has it for every page; name it in `requireFields` to be served by one that does.",
                     "type": "string"
                   },
                   "categories": {
-                    "description": "Categories Facebook lists the page under.",
+                    "description": "Categories Facebook lists the page under. Some sources give the primary one only; name it in `requireFields` for all of them.",
                     "items": {
                       "type": "string"
                     },
@@ -134,7 +134,7 @@ Send only these fields: an extra field in a result is removed before the custome
                     ]
                   },
                   "createdUtc": {
-                    "description": "UTC epoch timestamp in seconds (Unix time) the page was created. Multiply by 1000 for a JS Date in milliseconds.",
+                    "description": "UTC epoch timestamp in seconds (Unix time) the page was created. Multiply by 1000 for a JS Date in milliseconds. Not every source has it for every page; name it in `requireFields` to be served by one that does.",
                     "type": "number"
                   },
                   "followers": {
@@ -160,7 +160,7 @@ Send only these fields: an extra field in a result is removed before the custome
                     "type": "integer"
                   },
                   "owner": {
-                    "description": "Confirmed owner of the page, when Facebook publishes one.",
+                    "description": "Confirmed owner of the page, when Facebook publishes one. Not every source reports it; name it in `requireFields` to be served by one that does.",
                     "type": "string"
                   },
                   "pageAlias": {
