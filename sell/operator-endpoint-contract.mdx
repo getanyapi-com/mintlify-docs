@@ -437,7 +437,8 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   (`judgedRequests`), and both figures declared and covering what its API needs
   (`capacityCovers`, absent while not known). Time paused, by you or by AnyAPI for failing, or
   otherwise not serving counts against availability, and so do too-busy answers and failures;
-  failures on every source at once do not. Blocking a page during your own pause lowers
+  failures on every source at once do not, and neither does a `400` or `422` on a request that
+  ends as a confirmed not-found. Blocking a page during your own pause lowers
   availability but does not add to `judgedRequests`. `measuring` is `true` while AnyAPI has not finished
   measuring what the API needs. `recordGaps` is `true` while AnyAPI's uptime record has gaps in
   the last 7 days, so no endpoint's requests and availability can be judged. An endpoint listed
@@ -482,6 +483,9 @@ again the same way. Each AnyAPI gateway learns the limit from its own requests, 
   that pause whether or not another source then answered the request. Requests turned away
   during the pause your `429` set count only when no other source answered the request and the
   request did not end as a confirmed not-found.
+  A `400` or `422` that refuses the input counts neither way when the request then ends as a
+  confirmed not-found, for example when a link names no video or points to another site. It still
+  counts when another source answers the request, or when no other source was tried.
 - **When the automatic pause happens.** AnyAPI pauses an endpoint when, over the last 24 hours
   and since its status last changed, it had at least 20 requests, at least 10 of
   them failed, one failure in the last hour, and more than 20% failed. It also pauses an
