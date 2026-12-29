@@ -448,8 +448,7 @@ Through the API, the same figures come from two reads that take `?range=7d`, `30
   `tooBusyAnswers`, the requests your endpoint refused with a 429. Requests AnyAPI held back
   itself are not in it: while it learns how many your endpoint takes, at a traffic share, or
   during a rest after a 429. With many `tooBusyAnswers`, raising a limit brings more refusals.
-  Hours before AnyAPI began to count this read 0. **Settings** shows the last 24 hours beside the
-  two limits when they cost the endpoint enough to matter.
+  Hours before AnyAPI began to count this read 0.
 
 **One endpoint.** An endpoint's page opens with its price, where that price puts it, its
 uptime and what it earned, and then has one section per subject: **Overview** (where it is on
@@ -460,7 +459,7 @@ the way to going live, and what to do next), **Check and misses**, **Price**, **
 below it, and each bar with your endpoint's own figure (`undercut` in
 `GET /v1/operator/endpoints/{id}`; see
 [listing below the lowest price](/sell/operator-endpoint-contract#listing-below-the-lowest-price)).
-The four sections below read `GET /v1/operator/endpoints/{id}/insights`.
+The five sections below read `GET /v1/operator/endpoints/{id}/insights`.
 
 **Misses by cause.** Every answer judged wrong across all of the endpoint's checks, earlier
 ones included, grouped by what went wrong and listed most frequent first. `misses.causes`
@@ -517,6 +516,22 @@ Every price is in USD per 1,000 requests, at the most one request can cost.
 tied, or another source charges the same as you or less on some requests. For an endpoint priced
 per result, it is read at every request size. `pricePosition` is `null` when no
 other source serves the API.
+
+**Served and missed, hour by hour.** **Settings** shows your last 24 complete UTC hours as bars:
+the customer requests your endpoint served and, in red, those that went to another source because
+the endpoint was at a limit you set. Point at an hour to see which limit was full. The same
+figures are in `lastDay`:
+
+| Field | What it means |
+| --- | --- |
+| `from`, `asOf` | The start and end of the hours counted. |
+| `served` | Customer requests your endpoint answered. |
+| `atYourLimit` | Requests your own limits sent elsewhere, by limit, and `missedUsd`, about what you would have been paid for them. The same fields as in `GET /v1/operator/endpoint-stats`. `null` while AnyAPI has counted no hour of the day. |
+| `missedSince` | The first hour counted, while AnyAPI has counted for less than the whole day. |
+| `hours` | One entry an hour, oldest first: `hour`, `served`, `requestsAtOnce` and `requestsPerSecond`. The last two are `null` for an hour before AnyAPI began to count them. |
+
+If your endpoint can take more, raise the limit that was full. See
+[how many requests you can serve at once](/sell/operator-endpoint-contract#how-many-requests-you-can-serve-at-once).
 
 **Reliability and speed over time.** `history.days` has one entry per UTC day with a customer
 request, over the last `history.windowDays` days (30): `answered`, `failed`, `uptimePct` (the
