@@ -441,14 +441,18 @@ Through the API, the same figures come from two reads that take `?range=7d`, `30
   back. A request that finishes late is counted in the hour it was asked, so a recent hour's
   figures can still rise slightly. It answers 503 `stats_not_ready` when no hour can be
   counted yet.
-  `atYourLimit` is what the endpoint's own limits sent elsewhere over the range: `requests`,
-  the customer requests your endpoint missed while your limit was fully used, once each;
+  `atYourLimit` is what the endpoint's own limits made it miss over the range: `requests`,
+  the customer requests your endpoint missed while your limit was fully used, once each (another
+  source answered them, or the request failed on another source's paid "not found" because yours
+  could not be asked);
   `requestsAtOnce` and `requestsPerSecond`, the same split by which limit it was;
-  `missedUsd`, an estimate of what they would have paid you at your price, not a promise; and
+  `missedUsd`, an estimate of what they would have paid you at your price, not a promise (a failed
+  request counts at your price for a "not found"); and
   `tooBusyAnswers`, the requests your endpoint refused with a 429. Requests
   sent elsewhere while your limit had room are not in it (AnyAPI still learning what your
   endpoint takes, a traffic share, a rest after a 429), nor any at AnyAPI's default limits, nor
-  those paid per call (x402). With many `tooBusyAnswers`, raising a limit brings more refusals.
+  those paid per call (x402), nor any you would have earned nothing for. With
+  many `tooBusyAnswers`, raising a limit brings more refusals.
   `since` is the first hour counted, when that is later than the range's start, and
   `atYourLimit` is `null` for a range from before AnyAPI began to count.
 
@@ -520,15 +524,15 @@ per result, it is read at every request size. `pricePosition` is `null` when no
 other source serves the API.
 
 **Served and missed, hour by hour.** **Settings** shows your last 24 complete UTC hours as bars:
-the customer requests your endpoint served and, in red, those that went to another source because
-your limit was fully used. Point at an hour to see which limit was full. The same
+the customer requests your endpoint served and, in red, those it missed because your limit was
+fully used. Point at an hour to see which limit was full. The same
 figures are in `lastDay`, `null` while no hour can be counted yet:
 
 | Field | What it means |
 | --- | --- |
 | `from`, `asOf` | The start and end of the hours counted. |
 | `served` | Customer requests your endpoint answered. |
-| `atYourLimit` | Requests your own limits sent elsewhere, by limit, and `missedUsd`, an estimate of what they would have paid you, not a promise. The same fields as in `GET /v1/operator/endpoint-stats`. `null` while AnyAPI has counted no hour of the day. |
+| `atYourLimit` | Requests your own limits made you miss, by limit, and `missedUsd`, an estimate of what they would have paid you, not a promise. The same fields as in `GET /v1/operator/endpoint-stats`. `null` while AnyAPI has counted no hour of the day. |
 | `hours` | One entry an hour, oldest first: `hour`, `served`, `requestsAtOnce` and `requestsPerSecond`. The last two are `null` for an hour before AnyAPI began to count them. A request is counted in the hour it ended in. |
 
 If your endpoint can take more, raise the limit that was full. See
