@@ -55,10 +55,20 @@ This page is the seller-facing summary of one catalog API, `tiktok_shop.product`
 | `data` | null or object | yes |  |
 | `data.brand` | string | no | Brand as the seller listed it. Omitted when not listed or when the serving source does not report it. |
 | `data.category` | string | no | Top-level TikTok Shop category, e.g. "Health". Omitted when the serving source does not report it. |
+| `data.coupons` | array or null | no | The coupons on the product's price that TikTok Shop offered the visitor `price` is for. `takenOffPrice` says which are already in `price`. Shipping coupons are left out. Empty when there are none, null when the serving source does not report them. |
+| `data.coupons[].amountOff` | number or null | no | Fixed amount taken off, in `currency`. Null for a percentage coupon. |
+| `data.coupons[].couponId` | string | yes | TikTok Shop's id of this coupon. |
+| `data.coupons[].maxAmountOff` | number or null | no | The most a percentage coupon takes off, in `currency`. Null for a coupon of a fixed amount. |
+| `data.coupons[].minimumOrder` | number or null | no | Order value from which the coupon works, in `currency`. Null when there is no minimum. |
+| `data.coupons[].newCustomersOnly` | boolean or null | no | True when only first-time TikTok Shop customers can use it, false when everyone can. |
+| `data.coupons[].percentOff` | number or null | no | Percentage taken off, e.g. 60. Null for a coupon of a fixed amount. |
+| `data.coupons[].takenOffPrice` | boolean | no | True when this coupon is already taken off `price`, false when it was only offered, for example because the order is below its minimum. |
 | `data.currency` | string | yes |  |
+| `data.flashSaleEndsUtc` | number or null | no | UTC epoch timestamp in seconds (Unix time) when the running flash sale ends. Multiply by 1000 for milliseconds. Null when no flash sale is running or the serving source does not report it. |
 | `data.images` | array | no | Product photo URLs, main photo first. |
-| `data.originalPrice` | string | yes |  |
-| `data.price` | string | yes |  |
+| `data.originalPrice` | string | yes | The struck-through list price the seller sets, as displayed. Customers usually pay less than this even without a coupon. |
+| `data.price` | string | yes | The price TikTok Shop showed one visitor for the cheapest variant, as displayed, with the coupons that visitor gets already taken off. That is often a coupon for first-time customers, so it can be well below what others see and can change from call to call. For the price without coupons, read `priceBeforeCoupons`. |
+| `data.priceBeforeCoupons` | number or null | no | What the product costs without any coupon, in `currency`: the price a returning customer without a coupon pays. A running flash sale is included, because everyone gets it. Equal to `price` when no coupon was taken off. For a product with variants it is the lowest of their prices without coupons, which can be another variant than the one `price` belongs to; `variants` has each. Null means unknown, never that there is no coupon: some sources for the US, the UK and Southeast Asia do not report it. Name it in `requireFields` to be served only by a source that does. |
 | `data.productId` | string | yes |  |
 | `data.rating` | number | yes |  |
 | `data.reviewCount` | integer | yes |  |
@@ -71,6 +81,15 @@ This page is the seller-facing summary of one catalog API, `tiktok_shop.product`
 | `data.specifications[].value` | string | yes | Attribute value as the seller entered it. |
 | `data.title` | string | yes |  |
 | `data.url` | string | no | Product detail page URL. |
+| `data.variants` | array or null | no | Every variant of the product, such as one per color and size, each with its own price. A product can have several hundred. Null when the serving source does not report variant prices. |
+| `data.variants[].options` | array | no | The choices that make up this variant, such as its color and size. |
+| `data.variants[].options[].name` | string | yes | Name of the choice, e.g. Size. |
+| `data.variants[].options[].value` | string | yes | The value chosen, e.g. M. |
+| `data.variants[].originalPrice` | number or null | no | This variant's struck-through list price, in `currency`. |
+| `data.variants[].price` | number or null | no | This variant's price for one visitor in `currency`, with that visitor's coupons already taken off. |
+| `data.variants[].priceBeforeCoupons` | number or null | no | This variant's price without any coupon, in `currency`. Equal to `price` when no coupon was taken off. Null means unknown, not that there is no coupon. |
+| `data.variants[].stock` | integer or null | no | Units of this variant in stock. |
+| `data.variants[].variantId` | string | yes | TikTok Shop's id of this variant. |
 | `found` | boolean | yes |  |
 
 Send only these fields: an extra field in a result is removed before the customer sees it, and a missing declared field fails the answer.
@@ -96,10 +115,75 @@ Send only these fields: an extra field in a result is removed before the custome
               "description": "Top-level TikTok Shop category, e.g. \"Health\". Omitted when the serving source does not report it.",
               "type": "string"
             },
+            "coupons": {
+              "description": "The coupons on the product's price that TikTok Shop offered the visitor `price` is for. `takenOffPrice` says which are already in `price`. Shipping coupons are left out. Empty when there are none, null when the serving source does not report them.",
+              "items": {
+                "properties": {
+                  "amountOff": {
+                    "description": "Fixed amount taken off, in `currency`. Null for a percentage coupon.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "couponId": {
+                    "description": "TikTok Shop's id of this coupon.",
+                    "type": "string"
+                  },
+                  "maxAmountOff": {
+                    "description": "The most a percentage coupon takes off, in `currency`. Null for a coupon of a fixed amount.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "minimumOrder": {
+                    "description": "Order value from which the coupon works, in `currency`. Null when there is no minimum.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "newCustomersOnly": {
+                    "description": "True when only first-time TikTok Shop customers can use it, false when everyone can.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "percentOff": {
+                    "description": "Percentage taken off, e.g. 60. Null for a coupon of a fixed amount.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "takenOffPrice": {
+                    "description": "True when this coupon is already taken off `price`, false when it was only offered, for example because the order is below its minimum.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "couponId"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
             "currency": {
               "description": "Populated whenever the provider has data for the entity.",
               "type": "string",
               "x-anyapi-must-populate": true
+            },
+            "flashSaleEndsUtc": {
+              "description": "UTC epoch timestamp in seconds (Unix time) when the running flash sale ends. Multiply by 1000 for milliseconds. Null when no flash sale is running or the serving source does not report it.",
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "images": {
               "description": "Product photo URLs, main photo first. Populated whenever the provider has data for the entity.",
@@ -118,14 +202,21 @@ Send only these fields: an extra field in a result is removed before the custome
               "x-anyapi-must-populate": true
             },
             "originalPrice": {
-              "description": "Populated whenever the provider has data for the entity.",
+              "description": "The struck-through list price the seller sets, as displayed. Customers usually pay less than this even without a coupon. Populated whenever the provider has data for the entity.",
               "type": "string",
               "x-anyapi-must-populate": true
             },
             "price": {
-              "description": "Populated whenever the provider has data for the entity.",
+              "description": "The price TikTok Shop showed one visitor for the cheapest variant, as displayed, with the coupons that visitor gets already taken off. That is often a coupon for first-time customers, so it can be well below what others see and can change from call to call. For the price without coupons, read `priceBeforeCoupons`. Populated whenever the provider has data for the entity.",
               "type": "string",
               "x-anyapi-must-populate": true
+            },
+            "priceBeforeCoupons": {
+              "description": "What the product costs without any coupon, in `currency`: the price a returning customer without a coupon pays. A running flash sale is included, because everyone gets it. Equal to `price` when no coupon was taken off. For a product with variants it is the lowest of their prices without coupons, which can be another variant than the one `price` belongs to; `variants` has each. Null means unknown, never that there is no coupon: some sources for the US, the UK and Southeast Asia do not report it. Name it in `requireFields` to be served only by a source that does.",
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "productId": {
               "description": "Populated whenever the provider has data for the entity.",
@@ -189,6 +280,74 @@ Send only these fields: an extra field in a result is removed before the custome
               "type": "string",
               "x-anyapi-domain": "tiktok.com",
               "x-anyapi-must-populate": true
+            },
+            "variants": {
+              "description": "Every variant of the product, such as one per color and size, each with its own price. A product can have several hundred. Null when the serving source does not report variant prices.",
+              "items": {
+                "properties": {
+                  "options": {
+                    "description": "The choices that make up this variant, such as its color and size.",
+                    "items": {
+                      "properties": {
+                        "name": {
+                          "description": "Name of the choice, e.g. Size.",
+                          "type": "string"
+                        },
+                        "value": {
+                          "description": "The value chosen, e.g. M.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "originalPrice": {
+                    "description": "This variant's struck-through list price, in `currency`.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "price": {
+                    "description": "This variant's price for one visitor in `currency`, with that visitor's coupons already taken off.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "priceBeforeCoupons": {
+                    "description": "This variant's price without any coupon, in `currency`. Equal to `price` when no coupon was taken off. Null means unknown, not that there is no coupon.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "stock": {
+                    "description": "Units of this variant in stock.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "variantId": {
+                    "description": "TikTok Shop's id of this variant.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "variantId"
+                ],
+                "type": "object"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
             }
           },
           "required": [
