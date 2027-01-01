@@ -174,7 +174,8 @@ Send only these fields: an extra field in a result is removed before the custome
     },
     "reason": {
       "enum": [
-        "not_found"
+        "not_found",
+        "sign_in_required"
       ],
       "type": "string"
     }
@@ -213,9 +214,11 @@ When the entity does not exist, answer 2xx with the not-found shape:
 
 An empty list is not a not-found: when the entity exists and has nothing to return, answer 2xx with `found: true` and an empty `comments` array.
 
-The schema allows these `reason` values: `not_found`.
+The schema allows these `reason` values: `not_found`, `sign_in_required`.
 
-On this API a few sources can read things the others cannot. After a `found: false` AnyAPI may ask one more seller, the one that finds the most of them in AnyAPI's own test, or the next best if that one cannot tell. If a seller asked then has the data, its answer is served and paid, and no `found: false` is. If not, the first `found: false` is the answer, and only the source that gave it is paid. When that was one of AnyAPI's own sources, no seller is paid.
+When the target exists but the platform shows it only to signed-in users and your source cannot read it, answer `found: false` with `reason: "sign_in_required"`. That answer is not paid and is never the answer. AnyAPI tries another eligible source if one is available. AnyAPI then checks it on a source of its own that reads the platform signed out, or on the platform's own page: if that meets the sign-in wall too, your answer counts as a success; if that shows the target, your answer counts as an error; if it cannot tell, your answer counts neither way. So never use it for a call that failed. When the platform shows you the same page for something deleted and something hidden, answer `sign_in_required` too: if the target is deleted, that does not count against you.
+
+On this API a few sources can read things the others cannot. After a plain `found: false` AnyAPI may ask one more seller, the one that finds the most of them in AnyAPI's own test, or the next best if that one cannot tell. If a seller asked then has the data, its answer is served and paid, and no `found: false` is. If not, the first `found: false` is the answer, and only the source that gave it is paid. When that was one of AnyAPI's own sources, no seller is paid.
 
 ## Example request
 
